@@ -121,7 +121,9 @@ pub(crate) struct Playout {
 	/// `queue` as they come, and asked to conceal (libopus Deep PLC) when the
 	/// queue runs dry, in place of the waveform expansion below, which is for
 	/// audio that arrives already decoded (MLow).
-	pub(crate) opus: Option<crate::calls::opus_jitter::OpusJitter>,
+	/// Shared with the decode thread (calls/peer_decode.rs), which decodes
+	/// the packets; here it only fills in.
+	pub(crate) opus: Option<crate::calls::peer_decode::SharedJitter>,
 	history: VecDeque<f32>,
 	expansion: Option<Expansion>,
 	/// Samples left of the merge from the expansion into arriving audio.
@@ -164,14 +166,24 @@ impl Playout {
 	/// sit, so a pitch cycle may be cut.
 	pub(crate) fn next(&mut self, backlog: bool) -> f32 {
 		if self.queue.is_empty()
-			&& let Some(opus) = self.opus.as_mut()
-			&& opus.started()
+			&& let Some(opus) = self.opus.clone()
 		{
-			// The decoder fills in: decodes what's due, rebuilds a lost
-			// packet, or conceals while a late one is on its way.
-			opus.produce(&mut self.queue);
-			self.side.extend(opus.side.drain(..));
-			self.refilling = false;
+			match opus.try_lock() {
+				Ok(mut opus) => {
+					if opus.started() {
+						// The decoder fills in: decodes what's due, rebuilds a
+						// lost packet, or conceals while a late one is on its way.
+						opus.produce(&mut self.queue);
+						self.side.extend(opus.side.drain(..));
+						self.refilling = false;
+					}
+				}
+				// The decode thread is busy with a packet that is about to
+				// arrive: never wait for it on the audio thread. A sample of
+				// our own expansion covers the moment.
+				Err(std::sync::TryLockError::WouldBlock) if !self.refilling => return self.conceal(),
+				Err(_) => {}
+			}
 		}
 		self.line_up_side();
 		if self.refilling {
@@ -276,6 +288,24 @@ impl Playout {
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn a_busy_decode_thread_is_never_waited_for() {
+		let mut p = Playout::new(480, 16000);
+		let jitter = std::sync::Arc::new(std::sync::Mutex::new(
+			crate::calls::opus_jitter::OpusJitter::new(16000).expect("libopus decoder"),
+		));
+		p.opus = Some(jitter.clone());
+		p.queue.extend((0..960).map(voice));
+		for _ in 0..960 {
+			p.next(false);
+		}
+		let _decoding = jitter.lock().unwrap();
+		let concealed = p.concealed;
+		p.next(false);
+		assert_eq!(p.concealed, concealed + 1, "the moment wasn't covered");
+		assert!(!p.refilling, "a busy decoder made playback wait for a refill");
+	}
 
 	fn voice(at: usize) -> f32 {
 		// A 200 Hz vowel-like tone with a harmonic.

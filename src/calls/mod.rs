@@ -3,6 +3,7 @@ pub mod call_rows;
 pub mod helpers;
 pub mod hotkeys;
 pub mod opus_jitter;
+pub mod peer_decode;
 pub mod playout;
 pub mod screen_capture;
 pub mod swb_uplink;

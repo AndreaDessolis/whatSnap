@@ -935,21 +935,7 @@ const PLAYOUT_LOW_POINT_WINDOW: u64 = PLAYOUT_RATE as u64 * 3;
 /// The call's sound, from the network to the output device: the playout
 /// (calls/playout.rs: WhatsApp's NetEQ-style expand, merge and accelerate) at
 /// 48 kHz, then linear resampling to the device's rate.
-/// What the backend sends the playout: audio it decoded (MLow, group mixes),
-/// or one of the peer's standard Opus packets, which the playout decodes
-/// itself (calls/opus_jitter.rs).
-pub(crate) enum Incoming {
-	Pcm(Vec<f32>),
-	Opus {
-		sequence: u16,
-		timestamp: u32,
-		packet: Vec<u8>,
-	},
-	/// The call's audio rate changed (16000, 24000 or 48000).
-	AudioRate(u32),
-	/// Whether to encode with DTX ([4][on u8]).
-	AudioDTX(bool),
-}
+pub(crate) use crate::calls::peer_decode::Incoming;
 
 /// One datagram from the backend's audio bridge (backend/audio_udp.go):
 /// `[1][f32 LE samples...]`, `[2][ssrc u32][seq u16][timestamp u32][Opus packet]`,
@@ -1051,28 +1037,15 @@ impl RenderDsp {
 					queue.extend(&self.upsampled);
 					side.resize(queue.len(), 0.0);
 				}
-				Incoming::Opus { sequence, timestamp, packet } => {
-					if opus.is_none() {
-						match crate::calls::opus_jitter::OpusJitter::new(PLAYOUT_RATE) {
-							Ok(jitter) => {
-								log_line(
-									"playout: the peer sends standard Opus; decoding it here at 48 kHz (Deep PLC, NoLACE, bandwidth extension)",
-								);
-								*opus = Some(jitter);
-							}
-							Err(e) => log_line(&format!("playout: no Opus decoder: {e}")),
-						}
-					}
-					if let Some(jitter) = opus.as_mut() {
-						jitter.set_enhanced(!call_raw_audio());
-						jitter.push(sequence, timestamp, packet);
-						side.resize(queue.len(), 0.0);
-						jitter.drain_ready(queue);
-						side.extend(jitter.side.drain(..));
-					}
+				Incoming::OpusStream(jitter) => *opus = Some(jitter),
+				Incoming::Decoded { pcm, side: decoded_side } => {
+					side.resize(queue.len(), 0.0);
+					queue.extend(&pcm);
+					side.extend(&decoded_side);
 				}
-				// Taken by the reader thread; never queued.
-				Incoming::AudioRate(_) | Incoming::AudioDTX(_) => {}
+				// Decoded by the decode thread before it gets here; the rate
+				// and DTX are taken by the reader thread. Never queued.
+				Incoming::Opus { .. } | Incoming::AudioRate(_) | Incoming::AudioDTX(_) => {}
 			}
 		}
 		while queue.len() > self.max_buffered_src {
@@ -1126,7 +1099,11 @@ impl RenderDsp {
 		if self.rounds_since_report >= 1000 {
 			self.rounds_since_report = 0;
 			let p = &self.playout;
-			let (plc, fec, late) = p.opus.as_ref().map_or((0, 0, 0), |j| (j.concealed, j.recovered, j.dropped_late));
+			let (plc, fec, late) = p
+				.opus
+				.as_ref()
+				.and_then(|j| j.try_lock().ok())
+				.map_or((0, 0, 0), |j| (j.concealed, j.recovered, j.dropped_late));
 			log_line(&format!(
 				"playout: queued={} ms concealed={} ms (expand {} ms, opus plc {} ms) fec_rebuilt={} ms late_dropped={} accelerated={} ms",
 				p.queue.len() / 48,
@@ -1483,6 +1460,9 @@ pub fn start_audio_streams(
 	// thread; a plain background thread blocks on the socket and hands decoded
 	// frames to the render thread through a small bounded channel, which the
 	// render loop only ever drains with a non-blocking try_recv.
+	// The peer's Opus is decoded on a thread of its own in between
+	// (calls/peer_decode.rs), so the render thread never waits on a decoder.
+	let (packet_tx, packet_rx) = mpsc::sync_channel::<Incoming>(64);
 	let (frame_tx, frame_rx) = mpsc::sync_channel::<Incoming>(16);
 	let stop = Arc::new(AtomicBool::new(false));
 	let reader_stop_thread = Arc::clone(&stop);
@@ -1524,7 +1504,7 @@ pub fn start_audio_streams(
 						CALL_SEND_DTX.store(on, Ordering::Relaxed);
 						continue;
 					}
-					if frame_tx.try_send(frame).is_err() {
+					if packet_tx.try_send(frame).is_err() {
 						tx_drop_count_thread.fetch_add(1, Ordering::Relaxed);
 					}
 				}
@@ -1537,6 +1517,20 @@ pub fn start_audio_streams(
 			}
 		}
 		log_line("reader thread exiting (reader_stop set)");
+	});
+
+	crate::util::spawn_named("call audio decode", move || {
+		let mut decoder = crate::calls::peer_decode::PeerDecoder::new(PLAYOUT_RATE);
+		// Ends with the reader, which drops the sending side; a render thread
+		// that is gone ends it too.
+		while let Ok(item) = packet_rx.recv() {
+			let mut gone = false;
+			decoder.handle(item, !call_raw_audio(), &mut |item| gone |= frame_tx.send(item).is_err());
+			if gone {
+				break;
+			}
+		}
+		log_line("decode thread exiting");
 	});
 
 	{
@@ -1850,6 +1844,8 @@ mod tests {
 	fn opus_from_the_peer_plays_through_loss_and_lateness_without_silence() {
 		let mut dsp = render_dsp();
 		let (tx, rx) = mpsc::sync_channel::<Incoming>(64);
+		let mut decoder = crate::calls::peer_decode::PeerDecoder::new(PLAYOUT_RATE);
+		let mut send = |item: Incoming| decoder.handle(item, true, &mut |item| tx.send(item).unwrap());
 		let mut encoder = new_call_opus_encoder().expect("libopus encoder");
 		let _ = encoder.set_packet_loss_perc(20);
 		let mut out = vec![0.0f32; 160];
@@ -1863,7 +1859,7 @@ mod tests {
 			match n {
 				20 => {}                 // lost
 				30 => late = Some(item), // held back 40 ms
-				_ => tx.send(item).unwrap(),
+				_ => send(item),
 			}
 			// 60 ms of playback per packet, 10 ms at a time.
 			for round in 0..6 {
@@ -1871,13 +1867,13 @@ mod tests {
 					&& round == 4
 					&& let Some(item) = late.take()
 				{
-					tx.send(item).unwrap();
+					send(item);
 				}
 				dsp.process(&mut out, &rx);
 				played.extend_from_slice(&out);
 			}
 		}
-		let jitter = dsp.playout.opus.as_ref().expect("no Opus decoder");
+		let jitter = dsp.playout.opus.as_ref().expect("no Opus decoder").lock().unwrap();
 		assert!(jitter.recovered + jitter.concealed > 0, "nothing was concealed or rebuilt");
 		// From the first packet on, no 10 ms stretch is silent.
 		let start = played.iter().position(|&s| s != 0.0).expect("nothing played");
