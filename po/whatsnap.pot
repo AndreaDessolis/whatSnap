@@ -20,6 +20,15 @@ msgstr ""
 msgid " (Super Admin)"
 msgstr ""
 
+msgid " (including "
+msgstr ""
+
+msgid " (including 1 guest)"
+msgstr ""
+
+msgid " 1 vote"
+msgstr ""
+
 msgid " Downloading {} more."
 msgstr ""
 
@@ -29,22 +38,52 @@ msgstr ""
 msgid " You can send up to {} files at once; {} files weren't sent."
 msgstr ""
 
+msgid " You can't go."
+msgstr ""
+
 msgid " You liked this."
 msgstr ""
 
 msgid " You reacted {}."
 msgstr ""
 
+msgid " You said maybe."
+msgstr ""
+
+msgid " You're going."
+msgstr ""
+
 msgid " and "
 msgstr ""
 
+msgid " can't go."
+msgstr ""
+
+msgid " going"
+msgstr ""
+
+msgid " guests)"
+msgstr ""
+
 msgid " in {}"
+msgstr ""
+
+msgid " maybe, "
+msgstr ""
+
+msgid " people voted"
 msgstr ""
 
 msgid " started by {}"
 msgstr ""
 
 msgid " to "
+msgstr ""
+
+msgid " votes"
+msgstr ""
+
+msgid " votes in all"
 msgstr ""
 
 msgid " {} couldn't be saved."
@@ -89,7 +128,13 @@ msgstr ""
 msgid "&Add to contacts"
 msgstr ""
 
+msgid "&Archive Chat"
+msgstr ""
+
 msgid "&Archive chat"
+msgstr ""
+
+msgid "&Archived Chats"
 msgstr ""
 
 msgid "&Audio"
@@ -105,6 +150,9 @@ msgid "&Call"
 msgstr ""
 
 msgid "&Call {}"
+msgstr ""
+
+msgid "&Calls"
 msgstr ""
 
 msgid "&Caption (optional):"
@@ -179,6 +227,9 @@ msgstr ""
 msgid "&Edit name and description..."
 msgstr ""
 
+msgid "&End Call"
+msgstr ""
+
 msgid "&Event"
 msgstr ""
 
@@ -221,6 +272,9 @@ msgstr ""
 msgid "&Like"
 msgstr ""
 
+msgid "&Lock Chat"
+msgstr ""
+
 msgid "&Lock chat"
 msgstr ""
 
@@ -239,6 +293,9 @@ msgstr ""
 msgid "&Mute"
 msgstr ""
 
+msgid "&Mute Chat"
+msgstr ""
+
 msgid "&Mute notifications"
 msgstr ""
 
@@ -246,6 +303,9 @@ msgid "&Mute {}"
 msgstr ""
 
 msgid "&Mute {}'s status updates"
+msgstr ""
+
+msgid "&New Chat"
 msgstr ""
 
 msgid "&Next"
@@ -278,6 +338,9 @@ msgstr ""
 msgid "&Photos and videos"
 msgstr ""
 
+msgid "&Pin Chat"
+msgstr ""
+
 msgid "&Pin chat"
 msgstr ""
 
@@ -291,6 +354,9 @@ msgid "&Previous"
 msgstr ""
 
 msgid "&React..."
+msgstr ""
+
+msgid "&Reconnect Now"
 msgstr ""
 
 msgid "&Record"
@@ -332,10 +398,16 @@ msgstr ""
 msgid "&Schedule message..."
 msgstr ""
 
+msgid "&Search"
+msgstr ""
+
 msgid "&Send"
 msgstr ""
 
 msgid "&Send sticker"
+msgstr ""
+
+msgid "&Settings..."
 msgstr ""
 
 msgid "&Silent"
@@ -344,7 +416,13 @@ msgstr ""
 msgid "&Star"
 msgstr ""
 
+msgid "&Star Message"
+msgstr ""
+
 msgid "&Star all"
+msgstr ""
+
+msgid "&Status"
 msgstr ""
 
 msgid "&Sticker"
@@ -458,6 +536,9 @@ msgstr ""
 msgid ", only works on your phone"
 msgstr ""
 
+msgid ", out of stock"
+msgstr ""
+
 msgid ", phone number {}"
 msgstr ""
 
@@ -500,6 +581,12 @@ msgstr ""
 msgid ". In progress, press Enter to return to it"
 msgstr ""
 
+msgid ". No votes yet"
+msgstr ""
+
+msgid ". No votes yet."
+msgstr ""
+
 msgid "0 selected"
 msgstr ""
 
@@ -515,10 +602,16 @@ msgstr ""
 msgid "1 chat"
 msgstr ""
 
+msgid "1 chat chosen."
+msgstr ""
+
 msgid "1 chat selected."
 msgstr ""
 
 msgid "1 contact"
+msgstr ""
+
+msgid "1 contact excluded."
 msgstr ""
 
 msgid "1 emoji: {}"
@@ -533,16 +626,25 @@ msgstr ""
 msgid "1 invite waiting to be accepted"
 msgstr ""
 
+msgid "1 member"
+msgstr ""
+
 msgid "1 new message"
 msgstr ""
 
 msgid "1 option"
 msgstr ""
 
+msgid "1 person voted"
+msgstr ""
+
 msgid "1 reaction"
 msgstr ""
 
 msgid "1 sticker."
+msgstr ""
+
+msgid "1 unread chat in other accounts"
 msgstr ""
 
 msgid "1 unread message"
@@ -552,6 +654,9 @@ msgid "1 view"
 msgstr ""
 
 msgid "1 vote"
+msgstr ""
+
+msgid "1 vote in all"
 msgstr ""
 
 msgid "30 seconds reached. Recording stopped."
@@ -567,6 +672,9 @@ msgid "A poll can have at most 12 options."
 msgstr ""
 
 msgid "A poll needs at least two options, one per line."
+msgstr ""
+
+msgid "A&ccounts..."
 msgstr ""
 
 msgid "About"
@@ -615,6 +723,9 @@ msgid "Add &text status update..."
 msgstr ""
 
 msgid "Add Account"
+msgstr ""
+
+msgid "Add Attachment"
 msgstr ""
 
 msgid "Add Chats to {}"
@@ -675,6 +786,18 @@ msgid "Adding to call..."
 msgstr ""
 
 msgid "Adding {}..."
+msgstr ""
+
+msgid "Admin invite cancelled."
+msgstr ""
+
+msgid "Admin invite sent."
+msgstr ""
+
+msgid "Admin invites sent to {} people."
+msgstr ""
+
+msgid "Admin removed."
 msgstr ""
 
 msgid "Advanced & Blocked Contacts"
@@ -740,7 +863,16 @@ msgstr ""
 msgid "Also save to my phone's WhatsApp contacts"
 msgstr ""
 
+msgid "Always show the Locked Chats button, even when locked chats are hidden on the phone"
+msgstr ""
+
+msgid "An option added to a poll was removed"
+msgstr ""
+
 msgid "An option is too long. Each option allows up to 100 characters."
+msgstr ""
+
+msgid "Announce Chat Sta&tus"
 msgstr ""
 
 msgid "Announce when someone is recording a voice message"
@@ -753,6 +885,9 @@ msgid "Announcements"
 msgstr ""
 
 msgid "Answer"
+msgstr ""
+
+msgid "Answer Incoming Call"
 msgstr ""
 
 msgid "Answer event"
@@ -768,6 +903,9 @@ msgid "Answering..."
 msgstr ""
 
 msgid "Anyone with WhatsApp can use this link to join your {} call."
+msgstr ""
+
+msgid "Anyone with the link can join right away."
 msgstr ""
 
 msgid "Anyone with the link can now join straight away."
@@ -950,7 +1088,13 @@ msgstr ""
 msgid "C&hannel post"
 msgstr ""
 
+msgid "C&hannels"
+msgstr ""
+
 msgid "C&lear call log..."
+msgstr ""
+
+msgid "C&ommunities"
 msgstr ""
 
 msgid "C&onversation"
@@ -1016,6 +1160,9 @@ msgstr ""
 msgid "Call notifications: show notifications for incoming calls"
 msgstr ""
 
+msgid "Call ringtone"
+msgstr ""
+
 msgid "Call waiting"
 msgstr ""
 
@@ -1043,6 +1190,9 @@ msgstr ""
 msgid "Calls"
 msgstr ""
 
+msgid "Calls aren't available yet."
+msgstr ""
+
 msgid "Camera"
 msgstr ""
 
@@ -1062,6 +1212,21 @@ msgid "Camera on."
 msgstr ""
 
 msgid "Can't connect to WhatsApp."
+msgstr ""
+
+msgid "Can't create the event: {}"
+msgstr ""
+
+msgid "Can't pin this post: it hasn't finished loading from the channel."
+msgstr ""
+
+msgid "Can't reach WhatsApp. Check your internet connection."
+msgstr ""
+
+msgid "Can't react to this post: it hasn't finished loading from the channel."
+msgstr ""
+
+msgid "Can't vote in this poll: it hasn't finished loading from the channel."
 msgstr ""
 
 msgid "Cancel"
@@ -1148,6 +1313,15 @@ msgstr ""
 msgid "Channel name"
 msgstr ""
 
+msgid "Channel picture changed."
+msgstr ""
+
+msgid "Channel picture removed."
+msgstr ""
+
+msgid "Channel updated."
+msgstr ""
+
 msgid "Channel {} created."
 msgstr ""
 
@@ -1169,6 +1343,9 @@ msgstr ""
 msgid "Channels show vote totals, not who voted. Admins can see voters from the Channel post menu."
 msgstr ""
 
+msgid "Chat &Info"
+msgstr ""
+
 msgid "Chat Lock"
 msgstr ""
 
@@ -1182,6 +1359,9 @@ msgid "Chat exported to {}. {} media files included."
 msgstr ""
 
 msgid "Chat history"
+msgstr ""
+
+msgid "Chat list template"
 msgstr ""
 
 msgid "Chat overview"
@@ -1253,6 +1433,9 @@ msgstr ""
 msgid "Choose Who Can See My Status Updates..."
 msgstr ""
 
+msgid "Choose a date and a time for the message."
+msgstr ""
+
 msgid "Choose a folder to save the files into"
 msgstr ""
 
@@ -1277,10 +1460,16 @@ msgstr ""
 msgid "Choose a sticker to send"
 msgstr ""
 
+msgid "Choose a time at least {} minutes from now and no more than {} days ahead."
+msgstr ""
+
 msgid "Choose an emoji to insert:"
 msgstr ""
 
 msgid "Choose at least one chat to send to."
+msgstr ""
+
+msgid "Choose at least one contact to exclude."
 msgstr ""
 
 msgid "Choose at least one contact to share with."
@@ -1421,6 +1610,9 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
+msgid "Conversation"
+msgstr ""
+
 msgid "Conversation data"
 msgstr ""
 
@@ -1496,16 +1688,88 @@ msgstr ""
 msgid "Could not register the call key {}; another program is using it"
 msgstr ""
 
+msgid "Could not start pairing: {}"
+msgstr ""
+
+msgid "Couldn't accept the invite: {}"
+msgstr ""
+
 msgid "Couldn't add an account: {}"
 msgstr ""
 
 msgid "Couldn't add that person to the call."
 msgstr ""
 
+msgid "Couldn't add {}"
+msgstr ""
+
+msgid "Couldn't add {}: WhatsApp hasn't sent the call details needed to invite someone yet. Try again in a moment."
+msgstr ""
+
+msgid "Couldn't add {}: the call is full."
+msgstr ""
+
+msgid "Couldn't add {}: they have no device that can take a call."
+msgstr ""
+
+msgid "Couldn't answer the event: {}"
+msgstr ""
+
+msgid "Couldn't answer the join requests: {}"
+msgstr ""
+
 msgid "Couldn't be scheduled, {}: {}"
 msgstr ""
 
 msgid "Couldn't block {}: {}"
+msgstr ""
+
+msgid "Couldn't cancel the invite: {}"
+msgstr ""
+
+msgid "Couldn't change a group setting: {}"
+msgstr ""
+
+msgid "Couldn't change advanced chat privacy: {}"
+msgstr ""
+
+msgid "Couldn't change disappearing messages: {}"
+msgstr ""
+
+msgid "Couldn't change link previews: {}"
+msgstr ""
+
+msgid "Couldn't change muted status updates: {}"
+msgstr ""
+
+msgid "Couldn't change the channel's admins: {}"
+msgstr ""
+
+msgid "Couldn't change the channel: {}"
+msgstr ""
+
+msgid "Couldn't change the default message timer: {}"
+msgstr ""
+
+msgid "Couldn't change this channel's mute setting: {}"
+msgstr ""
+
+msgid "Couldn't change who sees your status: {}"
+msgstr ""
+
+msgid "Couldn't change your favorite stickers: {}"
+msgstr ""
+
+msgid "Couldn't change your profile photo: {}"
+msgstr ""
+
+msgid "Couldn't change your tag: {}"
+msgstr ""
+
+msgid "Couldn't complete the secure connection to WhatsApp."
+msgstr ""
+
+msgid "Couldn't connect to WhatsApp."
 msgstr ""
 
 msgid "Couldn't copy the code."
@@ -1517,16 +1781,154 @@ msgstr ""
 msgid "Couldn't copy to clipboard."
 msgstr ""
 
+msgid "Couldn't create the call link: {}"
+msgstr ""
+
+msgid "Couldn't create the channel: {}"
+msgstr ""
+
+msgid "Couldn't create the community: {}"
+msgstr ""
+
+msgid "Couldn't deactivate the community: {}"
+msgstr ""
+
+msgid "Couldn't delete scheduled message."
+msgstr ""
+
+msgid "Couldn't delete scheduled message. Connect to the internet and try again."
+msgstr ""
+
+msgid "Couldn't delete the channel: {}"
+msgstr ""
+
+msgid "Couldn't delete the contact: {}"
+msgstr ""
+
+msgid "Couldn't delete the status: {}"
+msgstr ""
+
+msgid "Couldn't find this channel."
+msgstr ""
+
+msgid "Couldn't forward the media: {}"
+msgstr ""
+
+msgid "Couldn't get the invite link: {}"
+msgstr ""
+
 msgid "Couldn't get the security code with {}. {}"
+msgstr ""
+
+msgid "Couldn't join the call: {}"
+msgstr ""
+
+msgid "Couldn't join this group: its community isn't known. Open the community's groups list and try again."
+msgstr ""
+
+msgid "Couldn't join this group: {}"
+msgstr ""
+
+msgid "Couldn't keep the message: {}"
+msgstr ""
+
+msgid "Couldn't like the status: {}"
+msgstr ""
+
+msgid "Couldn't load WhatsApp's sticker packs: {}"
+msgstr ""
+
+msgid "Couldn't load channels: {}"
+msgstr ""
+
+msgid "Couldn't load member changes: {}"
+msgstr ""
+
+msgid "Couldn't load reported messages: {}"
+msgstr ""
+
+msgid "Couldn't load similar channels: {}"
+msgstr ""
+
+msgid "Couldn't load the catalogue. This business may not have one."
+msgstr ""
+
+msgid "Couldn't load the channel's followers: {}"
+msgstr ""
+
+msgid "Couldn't load the community's groups: {}"
+msgstr ""
+
+msgid "Couldn't load the group's members to mention: {}"
+msgstr ""
+
+msgid "Couldn't load the group: {}"
+msgstr ""
+
+msgid "Couldn't load the groups in common: {}"
+msgstr ""
+
+msgid "Couldn't load the join requests: {}"
+msgstr ""
+
+msgid "Couldn't load the order's details."
+msgstr ""
+
+msgid "Couldn't load the pending admin invites: {}"
+msgstr ""
+
+msgid "Couldn't load the pinned messages."
+msgstr ""
+
+msgid "Couldn't load this channel's posts: {}"
+msgstr ""
+
+msgid "Couldn't load this channel: {}"
+msgstr ""
+
+msgid "Couldn't load this sticker pack."
+msgstr ""
+
+msgid "Couldn't load who reacted: {}"
+msgstr ""
+
+msgid "Couldn't load who voted: {}"
 msgstr ""
 
 msgid "Couldn't load who's excluded from {} right now, so it can't be changed. Try again later. ({})"
 msgstr ""
 
+msgid "Couldn't load your groups: {}"
+msgstr ""
+
 msgid "Couldn't mark {} as read. Check your connection and try again."
 msgstr ""
 
+msgid "Couldn't open this invite link: {}"
+msgstr ""
+
+msgid "Couldn't pin: {}"
+msgstr ""
+
+msgid "Couldn't react to the status: {}"
+msgstr ""
+
+msgid "Couldn't react: {}"
+msgstr ""
+
+msgid "Couldn't read the group's settings: {}"
+msgstr ""
+
 msgid "Couldn't receive video from"
+msgstr ""
+
+msgid "Couldn't recover this message's text to send it now."
+msgstr ""
+
+msgid "Couldn't refresh WhatsApp's connection token."
+msgstr ""
+
+msgid "Couldn't report to the admins: {}"
 msgstr ""
 
 msgid "Couldn't restart whatSnap automatically:\n{}\n\nPlease close and reopen the app manually."
@@ -1535,10 +1937,31 @@ msgstr ""
 msgid "Couldn't save the contact: {}"
 msgstr ""
 
+msgid "Couldn't save the excluded contacts: {}"
+msgstr ""
+
 msgid "Couldn't save the file: {}"
 msgstr ""
 
+msgid "Couldn't send an admin invite to {}"
+msgstr ""
+
 msgid "Couldn't send the message history."
+msgstr ""
+
+msgid "Couldn't send the message history: {}"
+msgstr ""
+
+msgid "Couldn't send the report: {}"
+msgstr ""
+
+msgid "Couldn't send the sticker: {}"
+msgstr ""
+
+msgid "Couldn't send the vote: {}"
+msgstr ""
+
+msgid "Couldn't send your answer: {}"
 msgstr ""
 
 msgid "Couldn't share the screen on this call."
@@ -1559,7 +1982,22 @@ msgstr ""
 msgid "Couldn't unblock {}: {}"
 msgstr ""
 
+msgid "Couldn't update participant(s): {}"
+msgstr ""
+
+msgid "Couldn't use that photo: {}"
+msgstr ""
+
+msgid "Couldn't use the picture: {}"
+msgstr ""
+
+msgid "Couldn't vote: {}"
+msgstr ""
+
 msgid "Couldn't work out when this message can be scheduled."
+msgstr ""
+
+msgid "Couldn't {}"
 msgstr ""
 
 msgid "Country:"
@@ -1781,7 +2219,16 @@ msgstr ""
 msgid "Discard"
 msgstr ""
 
+msgid "Discard Voice Recording"
+msgstr ""
+
 msgid "Discard voice message"
+msgstr ""
+
+msgid "Disconnected: Connection lost. Attempting to reconnect..."
+msgstr ""
+
+msgid "Disconnected: Logged out from primary device."
 msgstr ""
 
 msgid "Dismiss"
@@ -1916,6 +2363,9 @@ msgstr ""
 msgid "Elephant"
 msgstr ""
 
+msgid "Em&oji..."
+msgstr ""
+
 msgid "Email"
 msgstr ""
 
@@ -1973,6 +2423,9 @@ msgstr ""
 msgid "Event name"
 msgstr ""
 
+msgid "Events can't be posted in channels."
+msgstr ""
+
 msgid "Exit fullscreen"
 msgstr ""
 
@@ -1986,6 +2439,12 @@ msgid "Export chat as"
 msgstr ""
 
 msgid "Export chat text as"
+msgstr ""
+
+msgid "Export failed while finalizing archive: {}"
+msgstr ""
+
+msgid "Export failed: {}"
 msgstr ""
 
 msgid "Export just the message text as a Markdown file, no media"
@@ -2009,16 +2468,34 @@ msgstr ""
 msgid "Failed to answer call."
 msgstr ""
 
+msgid "Failed to answer call: {}"
+msgstr ""
+
+msgid "Failed to clear chat: {}"
+msgstr ""
+
 msgid "Failed to copy file to clipboard."
 msgstr ""
 
+msgid "Failed to delete chat: {}"
+msgstr ""
+
 msgid "Failed to format settings:\n{}"
+msgstr ""
+
+msgid "Failed to leave group: {}"
+msgstr ""
+
+msgid "Failed to parse message protobuf for forwarding"
 msgstr ""
 
 msgid "Failed to parse settings"
 msgstr ""
 
 msgid "Failed to place call."
+msgstr ""
+
+msgid "Failed to post status: {}"
 msgstr ""
 
 msgid "Failed to read backup file:\n{}"
@@ -2028,6 +2505,9 @@ msgid "Failed to resume recording."
 msgstr ""
 
 msgid "Failed to send"
+msgstr ""
+
+msgid "Failed to send QR image"
 msgstr ""
 
 msgid "Failed to start audio stream."
@@ -2120,6 +2600,9 @@ msgstr ""
 msgid "Give the channel a name."
 msgstr ""
 
+msgid "Go"
+msgstr ""
+
 msgid "Go back and forward in voice messages by"
 msgstr ""
 
@@ -2150,6 +2633,12 @@ msgstr ""
 msgid "Group added to the community."
 msgstr ""
 
+msgid "Group call ringtone"
+msgstr ""
+
+msgid "Group created"
+msgstr ""
+
 msgid "Group description"
 msgstr ""
 
@@ -2159,7 +2648,13 @@ msgstr ""
 msgid "Group name"
 msgstr ""
 
+msgid "Group name changed to \"{}\""
+msgstr ""
+
 msgid "Group name is required."
+msgstr ""
+
+msgid "Group notification tone"
 msgstr ""
 
 msgid "Group notifications: show notifications for new group messages"
@@ -2378,6 +2873,9 @@ msgstr ""
 msgid "Join this group call"
 msgstr ""
 
+msgid "Joined your call link"
+msgstr ""
+
 msgid "Joined {}."
 msgstr ""
 
@@ -2388,6 +2886,12 @@ msgid "Joining group..."
 msgstr ""
 
 msgid "July"
+msgstr ""
+
+msgid "Jump to &Messages List"
+msgstr ""
+
+msgid "Jump to Message Fi&eld"
 msgstr ""
 
 msgid "June"
@@ -2424,6 +2928,9 @@ msgid "Left and deleted chat {}."
 msgstr ""
 
 msgid "Left group {}."
+msgstr ""
+
+msgid "Left the group, but failed to delete the chat: {}"
 msgstr ""
 
 msgid "Let in"
@@ -2573,6 +3080,12 @@ msgstr ""
 msgid "Logged Out"
 msgstr ""
 
+msgid "Logged out from primary device."
+msgstr ""
+
+msgid "Logout failed: {}"
+msgstr ""
+
 msgid "Looking for chats, contacts or messages…"
 msgstr ""
 
@@ -2637,6 +3150,9 @@ msgid "Manage channel..."
 msgstr ""
 
 msgid "March"
+msgstr ""
+
+msgid "Mark as &Unread"
 msgstr ""
 
 msgid "Mark as &read"
@@ -2732,9 +3248,6 @@ msgstr ""
 msgid "Message forwarded to {}."
 msgstr ""
 
-msgid "Message forwarded."
-msgstr ""
-
 msgid "Message from {}"
 msgstr ""
 
@@ -2742,6 +3255,15 @@ msgid "Message history sent to {}: {}."
 msgstr ""
 
 msgid "Message kept."
+msgstr ""
+
+msgid "Message not found for forwarding"
+msgstr ""
+
+msgid "Message not found for retry"
+msgstr ""
+
+msgid "Message notification tone"
 msgstr ""
 
 msgid "Message notifications: show desktop notifications for new messages"
@@ -2769,6 +3291,9 @@ msgid "Messages"
 msgstr ""
 
 msgid "Messages can only be scheduled in one-on-one chats and groups."
+msgstr ""
+
+msgid "Messages can't be scheduled in this chat."
 msgstr ""
 
 msgid "Messages members reported to the admins"
@@ -2903,10 +3428,16 @@ msgstr ""
 msgid "Name: {}\nPhone: {}\n{}WhatsApp Name: Loading...\nAbout/Status: Loading..."
 msgstr ""
 
+msgid "Ne&xt Spelling Error"
+msgstr ""
+
 msgid "Never mark this word again"
 msgstr ""
 
 msgid "New"
+msgstr ""
+
+msgid "New &Group"
 msgstr ""
 
 msgid "New C&ommunity..."
@@ -2940,6 +3471,9 @@ msgid "New messages in this chat will be read aloud."
 msgstr ""
 
 msgid "New messages in this chat won't be read aloud."
+msgstr ""
+
+msgid "New participants will wait until you let them in."
 msgstr ""
 
 msgid "New people now wait for you to let them in."
@@ -2987,10 +3521,16 @@ msgstr ""
 msgid "No chat open."
 msgstr ""
 
+msgid "No chats chosen."
+msgstr ""
+
 msgid "No chats selected."
 msgstr ""
 
 msgid "No chats, contacts or messages found"
+msgstr ""
+
+msgid "No contacts excluded."
 msgstr ""
 
 msgid "No emoji found."
@@ -3056,6 +3596,9 @@ msgstr ""
 msgid "No response - the call could not be answered."
 msgstr ""
 
+msgid "No responses yet."
+msgstr ""
+
 msgid "No results"
 msgstr ""
 
@@ -3083,6 +3626,12 @@ msgstr ""
 msgid "No unread chats"
 msgstr ""
 
+msgid "No unread messages"
+msgstr ""
+
+msgid "No votes yet"
+msgstr ""
+
 msgid "No votes yet."
 msgstr ""
 
@@ -3101,7 +3650,16 @@ msgstr ""
 msgid "Not in your contacts"
 msgstr ""
 
+msgid "Not on WhatsApp or query failed"
+msgstr ""
+
+msgid "Not responding."
+msgstr ""
+
 msgid "Not set"
+msgstr ""
+
+msgid "Note: {}"
 msgstr ""
 
 msgid "Notification se&ttings..."
@@ -3162,6 +3720,12 @@ msgid "Only checked contacts will see your status updates"
 msgstr ""
 
 msgid "Only contacts can be blocked."
+msgstr ""
+
+msgid "Only group admins can see this group's invite link."
+msgstr ""
+
+msgid "Only this channel's admins can post in it."
 msgstr ""
 
 msgid "Open"
@@ -3227,7 +3791,13 @@ msgstr ""
 msgid "Open your chat with this member"
 msgstr ""
 
+msgid "Options were removed from a poll"
+msgstr ""
+
 msgid "Options, one per line (2 to 12)"
+msgstr ""
+
+msgid "Options: "
 msgstr ""
 
 msgid "Order"
@@ -3269,6 +3839,9 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
+msgid "Ownership handed over. You're now an admin."
+msgstr ""
+
 msgid "P&oll"
 msgstr ""
 
@@ -3281,13 +3854,22 @@ msgstr ""
 msgid "Pairing code updated: {}"
 msgstr ""
 
+msgid "Pairing failed: {}"
+msgstr ""
+
 msgid "Parse error: {} for json: {}"
+msgstr ""
+
+msgid "Participant {} is not on WhatsApp"
 msgstr ""
 
 msgid "Pasted files"
 msgstr ""
 
 msgid "Pause"
+msgstr ""
+
+msgid "Pause Recording"
 msgstr ""
 
 msgid "Pause preview"
@@ -3321,6 +3903,12 @@ msgid "Personalization"
 msgstr ""
 
 msgid "Phone Number"
+msgstr ""
+
+msgid "Phone could not re-upload the expired media"
+msgstr ""
+
+msgid "Phone could not re-upload the media"
 msgstr ""
 
 msgid "Phone number must have at least 7 digits."
@@ -3389,6 +3977,9 @@ msgstr ""
 msgid "Place a voice call"
 msgstr ""
 
+msgid "Placed {}"
+msgstr ""
+
 msgid "Placing call..."
 msgstr ""
 
@@ -3414,6 +4005,9 @@ msgid "Play the message sound but show no notification"
 msgstr ""
 
 msgid "Play voice message"
+msgstr ""
+
+msgid "Play/Pause Voice Preview"
 msgstr ""
 
 msgid "Played"
@@ -3473,7 +4067,13 @@ msgstr ""
 msgid "Post Voice Status"
 msgstr ""
 
+msgid "Post pinned."
+msgstr ""
+
 msgid "Post text status. Type your status update, press Next Colour or Next Font to style, or Ctrl+Enter to post."
+msgstr ""
+
+msgid "Post unpinned."
 msgstr ""
 
 msgid "Post voice status. Press Record to start, then Stop, then Post Status or Ctrl+Enter."
@@ -3519,6 +4119,9 @@ msgid "Profile"
 msgstr ""
 
 msgid "Profile Photo"
+msgstr ""
+
+msgid "Protect IP address in calls: calls always go through WhatsApp's servers, on all your devices"
 msgstr ""
 
 msgid "Put Link in &Message Box"
@@ -3626,6 +4229,9 @@ msgstr ""
 msgid "Read"
 msgstr ""
 
+msgid "Read Ne&w Messages Aloud"
+msgstr ""
+
 msgid "Read at"
 msgstr ""
 
@@ -3657,6 +4263,9 @@ msgid "Recent Calls"
 msgstr ""
 
 msgid "Recent calls"
+msgstr ""
+
+msgid "Recent message history was shared with {}"
 msgstr ""
 
 msgid "Recent updates"
@@ -3693,6 +4302,9 @@ msgid "Recording..."
 msgstr ""
 
 msgid "Reject"
+msgstr ""
+
+msgid "Reject Incoming Call"
 msgstr ""
 
 msgid "Reject everyone ({})"
@@ -3804,6 +4416,9 @@ msgid "Replace text with emoji as you type, like :-) or (y)"
 msgstr ""
 
 msgid "Replace text with emoji turns these into emoji as soon as you type their last character. Press Backspace straight after to get the text back. You can turn it off on the Chats tab of Settings."
+msgstr ""
+
+msgid "Reply"
 msgstr ""
 
 msgid "Reply sent to {}."
@@ -3956,6 +4571,9 @@ msgstr ""
 msgid "Ringtone"
 msgstr ""
 
+msgid "S&tarred Messages"
+msgstr ""
+
 msgid "Sale price"
 msgstr ""
 
@@ -4013,13 +4631,22 @@ msgstr ""
 msgid "Saving..."
 msgstr ""
 
+msgid "Say only the status and time"
+msgstr ""
+
 msgid "Say when a word you type is misspelled"
+msgstr ""
+
+msgid "Sc&hedule Message..."
 msgstr ""
 
 msgid "Scan this QR Code with WhatsApp:"
 msgstr ""
 
 msgid "Schedule message"
+msgstr ""
+
+msgid "Scheduled Messa&ges..."
 msgstr ""
 
 msgid "Scheduled for {}: {}"
@@ -4080,6 +4707,9 @@ msgid "Search conversation"
 msgstr ""
 
 msgid "Search emoji"
+msgstr ""
+
+msgid "Search in &Chat"
 msgstr ""
 
 msgid "Search in conversation"
@@ -4196,6 +4826,9 @@ msgstr ""
 msgid "Selection mode off."
 msgstr ""
 
+msgid "Selection mode on or off"
+msgstr ""
+
 msgid "Selection mode. Press Space to select a message. 0 messages selected."
 msgstr ""
 
@@ -4209,6 +4842,9 @@ msgid "Send Message History"
 msgstr ""
 
 msgid "Send Pasted Files"
+msgstr ""
+
+msgid "Send Voice Message"
 msgstr ""
 
 msgid "Send a favorite, recent or WhatsApp sticker, or a sticker file"
@@ -4415,10 +5051,16 @@ msgstr ""
 msgid "Similar channels..."
 msgstr ""
 
+msgid "Some participants have privacy settings that prevent being added directly. An invite link was sent to them instead."
+msgstr ""
+
 msgid "Someone"
 msgstr ""
 
 msgid "Someone in the call muted you."
+msgstr ""
+
+msgid "Someone joined your call link"
 msgstr ""
 
 msgid "Something went wrong."
@@ -4466,6 +5108,9 @@ msgstr ""
 msgid "Star"
 msgstr ""
 
+msgid "Star or unstar"
+msgstr ""
+
 msgid "Star or unstar this message"
 msgstr ""
 
@@ -4476,6 +5121,9 @@ msgid "Starred Messages"
 msgstr ""
 
 msgid "Starred messages"
+msgstr ""
+
+msgid "Start Recording"
 msgstr ""
 
 msgid "Start a call with this message's sender"
@@ -4592,6 +5240,9 @@ msgstr ""
 msgid "Status: {} Reconnecting..."
 msgstr ""
 
+msgid "Stic&kers..."
+msgstr ""
+
 msgid "Sticker"
 msgstr ""
 
@@ -4610,6 +5261,9 @@ msgstr ""
 msgid "Stop marking this word until whatSnap restarts"
 msgstr ""
 
+msgid "Stop ringing {}"
+msgstr ""
+
 msgid "Stop sharing screen"
 msgstr ""
 
@@ -4617,6 +5271,9 @@ msgid "Stop this contact messaging and calling you"
 msgstr ""
 
 msgid "Stopped"
+msgstr ""
+
+msgid "Stopped ringing {}."
 msgstr ""
 
 msgid "Stopped sharing your screen."
@@ -4676,7 +5333,13 @@ msgstr ""
 msgid "Text that turns into emoji"
 msgstr ""
 
+msgid "That call has already ended."
+msgstr ""
+
 msgid "That call has ended."
+msgstr ""
+
+msgid "That call is no longer available."
 msgstr ""
 
 msgid "That is not a date. Use year-month-day, like 2026-03-27."
@@ -4685,13 +5348,31 @@ msgstr ""
 msgid "That isn't a WhatsApp call link."
 msgstr ""
 
+msgid "That isn't a sticker that can be added to favorites."
+msgstr ""
+
 msgid "That message isn't on this computer, so it can't be shown."
+msgstr ""
+
+msgid "That scheduled message is already gone."
+msgstr ""
+
+msgid "That status update isn't here any more."
+msgstr ""
+
+msgid "The answer is "
 msgstr ""
 
 msgid "The camera isn't ready yet - wait for the call to connect."
 msgstr ""
 
 msgid "The channel"
+msgstr ""
+
+msgid "The community \"{}\" was deactivated"
+msgstr ""
+
+msgid "The community was created, but its description couldn't be set: {}"
 msgstr ""
 
 msgid "The file does not appear to contain whatSnap settings"
@@ -4706,13 +5387,22 @@ msgstr ""
 msgid "The notification tone is shared with WhatsApp on your other computers, unless it is a custom sound file; the rest only change this computer. To mute this chat on all your devices, use Mute in its menu."
 msgstr ""
 
+msgid "The original file is no longer available to retry."
+msgstr ""
+
 msgid "The other person"
+msgstr ""
+
+msgid "The pairing code expired. Ask for a new one to try again."
 msgstr ""
 
 msgid "The question is too long. Polls allow up to 255 characters."
 msgstr ""
 
 msgid "The selected file could not be restored:\n{}"
+msgstr ""
+
+msgid "The time has to be at least {} minutes from now and no more than {} days ahead."
 msgstr ""
 
 msgid "The video couldn't be decoded. The file may be damaged."
@@ -4725,6 +5415,9 @@ msgid "The {} has a mistake: {}"
 msgstr ""
 
 msgid "Theme"
+msgstr ""
+
+msgid "There's no one else in this group to call."
 msgstr ""
 
 msgid "These apply while another account is on screen. Each chat's own notification settings still count, and the account on screen always uses the normal settings."
@@ -4751,10 +5444,43 @@ msgstr ""
 msgid "This contact can't be displayed in whatSnap. Download it to open it with another app on your computer?"
 msgstr ""
 
+msgid "This contact card can't be opened here."
+msgstr ""
+
 msgid "This copy of whatSnap doesn't include the Share menu helper. Reinstall whatSnap and try again."
 msgstr ""
 
+msgid "This copy of whatSnap doesn't include the Share menu package. Reinstall whatSnap and try again."
+msgstr ""
+
+msgid "This event can't be opened here."
+msgstr ""
+
+msgid "This event was cancelled."
+msgstr ""
+
 msgid "This group"
+msgstr ""
+
+msgid "This group invite has expired."
+msgstr ""
+
+msgid "This group needs an admin to approve new members. Your request to join was sent."
+msgstr ""
+
+msgid "This group was added to the community \"{}\""
+msgstr ""
+
+msgid "This group was removed from the community \"{}\""
+msgstr ""
+
+msgid "This invite is no longer valid: {}"
+msgstr ""
+
+msgid "This invite link isn't valid."
+msgstr ""
+
+msgid "This invite link was reset by a group admin and no longer works."
 msgstr ""
 
 msgid "This invite to be an admin of {} has expired."
@@ -4772,16 +5498,31 @@ msgstr ""
 msgid "This is the start of the chat."
 msgstr ""
 
+msgid "This kind of message can't be forwarded."
+msgstr ""
+
 msgid "This message can no longer be edited - the 15 minute edit window has passed."
 msgstr ""
 
 msgid "This message can no longer be edited - the 30 day edit window has passed."
 msgstr ""
 
+msgid "This message can only be forwarded to {} chat(s) at a time."
+msgstr ""
+
+msgid "This message has no buttons."
+msgstr ""
+
+msgid "This message isn't a contact card."
+msgstr ""
+
 msgid "This message was deleted"
 msgstr ""
 
 msgid "This message will not be sent. This action cannot be undone."
+msgstr ""
+
+msgid "This message's buttons can't be opened here."
 msgstr ""
 
 msgid "This pack has no stickers."
@@ -4796,13 +5537,37 @@ msgstr ""
 msgid "This photo couldn't be shown."
 msgstr ""
 
+msgid "This poll can't be opened here."
+msgstr ""
+
+msgid "This poll hasn't finished loading from the channel."
+msgstr ""
+
+msgid "This post hasn't finished loading from the channel."
+msgstr ""
+
+msgid "This version of whatSnap is outdated. Please update it."
+msgstr ""
+
 msgid "This video's format can't be played here."
 msgstr ""
 
 msgid "Thursday"
 msgstr ""
 
+msgid "Timeout waiting for phone to re-upload media"
+msgstr ""
+
 msgid "Today"
+msgstr ""
+
+msgid "Today, {}"
+msgstr ""
+
+msgid "Toggle &Mute"
+msgstr ""
+
+msgid "Tomorrow, {}"
 msgstr ""
 
 msgid "Tuesday"
@@ -4946,6 +5711,9 @@ msgstr ""
 msgid "Unnamed channel"
 msgstr ""
 
+msgid "Unnamed group"
+msgstr ""
+
 msgid "Unnamed product"
 msgstr ""
 
@@ -5018,6 +5786,9 @@ msgstr ""
 msgid "Video"
 msgstr ""
 
+msgid "Video Call"
+msgstr ""
+
 msgid "Video call"
 msgstr ""
 
@@ -5045,6 +5816,9 @@ msgstr ""
 msgid "View &Business"
 msgstr ""
 
+msgid "View Message Text"
+msgstr ""
+
 msgid "View channel..."
 msgstr ""
 
@@ -5055,6 +5829,12 @@ msgid "View delivery info, or a poll's votes"
 msgstr ""
 
 msgid "View once"
+msgstr ""
+
+msgid "View once media opens outside the viewer."
+msgstr ""
+
+msgid "View once messages can't be forwarded."
 msgstr ""
 
 msgid "View once voice message sent."
@@ -5072,6 +5852,12 @@ msgstr ""
 msgid "Viewed By"
 msgstr ""
 
+msgid "Viewed by 1 person"
+msgstr ""
+
+msgid "Viewed by {} people"
+msgstr ""
+
 msgid "Viewed updates"
 msgstr ""
 
@@ -5082,6 +5868,12 @@ msgid "Visible to your configured status audience."
 msgstr ""
 
 msgid "Vivid Violet"
+msgstr ""
+
+msgid "Voice"
+msgstr ""
+
+msgid "Voice Call"
 msgstr ""
 
 msgid "Voice Messages"
@@ -5097,6 +5889,21 @@ msgid "Voice message"
 msgstr ""
 
 msgid "Voice message sent."
+msgstr ""
+
+msgid "Voice message: faster"
+msgstr ""
+
+msgid "Voice message: go back"
+msgstr ""
+
+msgid "Voice message: go forward"
+msgstr ""
+
+msgid "Voice message: slower"
+msgstr ""
+
+msgid "Voice message: stop"
 msgstr ""
 
 msgid "Voice messages are always downloaded automatically. Other media downloads by itself only from contacts and chats you've written in."
@@ -5150,6 +5957,9 @@ msgstr ""
 msgid "Votes: {}"
 msgstr ""
 
+msgid "Wait for the call to connect before adding someone."
+msgstr ""
+
 msgid "Waiting call declined."
 msgstr ""
 
@@ -5157,6 +5967,12 @@ msgid "Waiting for someone in the call to let you in."
 msgstr ""
 
 msgid "Waiting for someone in the call to let you in..."
+msgstr ""
+
+msgid "Want to join your call link"
+msgstr ""
+
+msgid "Wants to join your call link"
 msgstr ""
 
 msgid "Warning: voice messages sent in stereo might not play on iPhones. WhatsApp's own apps always send them in mono. Only useful with a stereo microphone."
@@ -5192,7 +6008,16 @@ msgstr ""
 msgid "WhatsApp Name"
 msgstr ""
 
+msgid "WhatsApp error 479: Failed to delete for everyone. The message key mismatch or the revoke time limit expired."
+msgstr ""
+
+msgid "WhatsApp has rejected this version of whatSnap as outdated. Please update whatSnap to reconnect."
+msgstr ""
+
 msgid "WhatsApp hasn't shared this person's phone number, so they can't be saved as a contact."
+msgstr ""
+
+msgid "WhatsApp hasn't turned on pinning channel posts for your account yet."
 msgstr ""
 
 msgid "WhatsApp hasn't turned on scheduling messages for your account yet."
@@ -5258,6 +6083,9 @@ msgstr ""
 msgid "Window"
 msgstr ""
 
+msgid "Window title template"
+msgstr ""
+
 msgid "Windows default"
 msgstr ""
 
@@ -5273,16 +6101,28 @@ msgstr ""
 msgid "You"
 msgstr ""
 
+msgid "You added this group to the community \"{}\""
+msgstr ""
+
+msgid "You added {}"
+msgstr ""
+
 msgid "You are already on a call. End the current call before placing a new one."
 msgstr ""
 
 msgid "You aren't an admin of any group that could be added. A group can be in one community at a time."
 msgstr ""
 
+msgid "You blocked this contact."
+msgstr ""
+
 msgid "You blocked this contact. Click to unblock."
 msgstr ""
 
 msgid "You blocked {}. Unblock them to message or call them?"
+msgstr ""
+
+msgid "You can only forward to channels you run."
 msgstr ""
 
 msgid "You can only send to {} chats at once. {} not selected."
@@ -5294,6 +6134,9 @@ msgstr ""
 msgid "You can send up to {} files at once; {} files weren't added."
 msgstr ""
 
+msgid "You can't add yourself to the call."
+msgstr ""
+
 msgid "You can't send messages to this group because you're no longer a member"
 msgstr ""
 
@@ -5301,6 +6144,48 @@ msgid "You can't send messages to this group because you're no longer a member."
 msgstr ""
 
 msgid "You cannot send messages to this chat."
+msgstr ""
+
+msgid "You changed the group description"
+msgstr ""
+
+msgid "You changed the group name to \"{}\""
+msgstr ""
+
+msgid "You changed this group's icon"
+msgstr ""
+
+msgid "You changed this group's settings to allow all members to add others to this group"
+msgstr ""
+
+msgid "You changed this group's settings to allow all members to edit this group's info"
+msgstr ""
+
+msgid "You changed this group's settings to allow all members to send messages to this group"
+msgstr ""
+
+msgid "You changed this group's settings to allow only admins to add others to this group"
+msgstr ""
+
+msgid "You changed this group's settings to allow only admins to edit this group's info"
+msgstr ""
+
+msgid "You changed this group's settings to allow only admins to send messages to this group"
+msgstr ""
+
+msgid "You created the group"
+msgstr ""
+
+msgid "You created this group"
+msgstr ""
+
+msgid "You deleted the group description"
+msgstr ""
+
+msgid "You deleted this group"
+msgstr ""
+
+msgid "You deleted this group's icon"
 msgstr ""
 
 msgid "You deleted this message"
@@ -5312,10 +6197,28 @@ msgstr ""
 msgid "You follow this channel"
 msgstr ""
 
+msgid "You got it right: the answer is "
+msgstr ""
+
 msgid "You have no locked chats"
 msgstr ""
 
+msgid "You have reached the maximum number of messages you can schedule."
+msgstr ""
+
 msgid "You invited {} to be an admin of {}. Cancel this invite?"
+msgstr ""
+
+msgid "You joined"
+msgstr ""
+
+msgid "You joined the group"
+msgstr ""
+
+msgid "You joined using this group's invite link"
+msgstr ""
+
+msgid "You left"
 msgstr ""
 
 msgid "You left the group."
@@ -5324,10 +6227,73 @@ msgstr ""
 msgid "You lowered your hand."
 msgstr ""
 
+msgid "You made {} a group admin"
+msgstr ""
+
+msgid "You must configure a Secret Code for Chat Lock on your primary phone before you can lock or unlock chats from this device."
+msgstr ""
+
 msgid "You own this channel"
 msgstr ""
 
+msgid "You pinned a message"
+msgstr ""
+
 msgid "You reacted {}."
+msgstr ""
+
+msgid "You received a view once message. For added privacy, you can only open it on your phone."
+msgstr ""
+
+msgid "You removed an option that was added to a poll"
+msgstr ""
+
+msgid "You removed options from a poll"
+msgstr ""
+
+msgid "You removed this group from the community \"{}\""
+msgstr ""
+
+msgid "You removed {}"
+msgstr ""
+
+msgid "You removed {} as group admin"
+msgstr ""
+
+msgid "You reset this group's invite link"
+msgstr ""
+
+msgid "You scheduled a message"
+msgstr ""
+
+msgid "You sent a view once message from another device."
+msgstr ""
+
+msgid "You shared recent message history"
+msgstr ""
+
+msgid "You shared recent message history with {}"
+msgstr ""
+
+msgid "You turned off admin approval to join this group"
+msgstr ""
+
+msgid "You turned off advanced chat privacy"
+msgstr ""
+
+msgid "You turned off disappearing messages."
+msgstr ""
+
+msgid "You turned on admin approval to join this group"
+msgstr ""
+
+msgid "You turned on advanced chat privacy"
+msgstr ""
+
+msgid "You turned on disappearing messages. New messages will disappear from this chat {} after they're sent."
+msgstr ""
+
+msgid "You unblocked this contact."
 msgstr ""
 
 msgid "You're all caught up."
@@ -5339,13 +6305,25 @@ msgstr ""
 msgid "You're an admin of this channel"
 msgstr ""
 
+msgid "You're now an admin of this channel."
+msgstr ""
+
 msgid "You're sharing a window:"
 msgstr ""
 
 msgid "You're sharing your screen."
 msgstr ""
 
+msgid "You've already answered this quiz."
+msgstr ""
+
 msgid "You've already answered this quiz: {}."
+msgstr ""
+
+msgid "You've already opened this view once message."
+msgstr ""
+
+msgid "You've already played this view once voice message."
 msgstr ""
 
 msgid "You: "
@@ -5399,6 +6377,9 @@ msgstr ""
 msgid "Your screen is visible to the others now."
 msgstr ""
 
+msgid "Your security code with {} changed."
+msgstr ""
+
 msgid "Your status update can't exceed 700 characters or 10 lines."
 msgstr ""
 
@@ -5423,7 +6404,118 @@ msgstr ""
 msgid "Zip archive (*.zip)|*.zip"
 msgstr ""
 
+msgid "[Asked for your phone number]"
+msgstr ""
+
+msgid "[Audio]"
+msgstr ""
+
+msgid "[Audio] {}"
+msgstr ""
+
+msgid "[Channel Admin Invite]"
+msgstr ""
+
+msgid "[Channel Admin Invite] {}"
+msgstr ""
+
+msgid "[Channel Invite]"
+msgstr ""
+
+msgid "[Channel Invite] {}"
+msgstr ""
+
+msgid "[Event cancelled]"
+msgstr ""
+
+msgid "[Event cancelled] {}"
+msgstr ""
+
+msgid "[Event]"
+msgstr ""
+
+msgid "[Event] {}"
+msgstr ""
+
+msgid "[Group Invite]"
+msgstr ""
+
+msgid "[Group Invite] {}"
+msgstr ""
+
+msgid "[Mentioned you in a status update]"
+msgstr ""
+
+msgid "[Order]"
+msgstr ""
+
+msgid "[Order] {}"
+msgstr ""
+
+msgid "[Payment] Open WhatsApp on your phone to see this payment."
+msgstr ""
+
+msgid "[Poll results]"
+msgstr ""
+
+msgid "[Poll results] {}"
+msgstr ""
+
+msgid "[Product]"
+msgstr ""
+
+msgid "[Product] {}"
+msgstr ""
+
+msgid "[Protocol Message]"
+msgstr ""
+
+msgid "[Reaction]"
+msgstr ""
+
+msgid "[Scheduled Call]"
+msgstr ""
+
+msgid "[Scheduled Call] {}"
+msgstr ""
+
+msgid "[Sticker Pack]"
+msgstr ""
+
+msgid "[Sticker Pack] {}"
+msgstr ""
+
+msgid "[Unsupported Message]"
+msgstr ""
+
+msgid "[Video Note]"
+msgstr ""
+
+msgid "[Video Note] {}"
+msgstr ""
+
+msgid "[View once] Opened"
+msgstr ""
+
+msgid "[View once] {}"
+msgstr ""
+
+msgid "[Voice Message]"
+msgstr ""
+
+msgid "[Voice Message] {}"
+msgstr ""
+
 msgid "a channel"
+msgstr ""
+
+msgid "a poll can have at most twelve options"
+msgstr ""
+
+msgid "a poll needs at least two options"
+msgstr ""
+
+msgid "a poll option is too long"
 msgstr ""
 
 msgid "admin"
@@ -5432,10 +6524,16 @@ msgstr ""
 msgid "and"
 msgstr ""
 
+msgid "announcements"
+msgstr ""
+
 msgid "as set in Settings"
 msgstr ""
 
 msgid "channel"
+msgstr ""
+
+msgid "chosen"
 msgstr ""
 
 msgid "couldn't allocate a surface for the window"
@@ -5468,7 +6566,13 @@ msgstr ""
 msgid "didn't answer."
 msgstr ""
 
+msgid "excluded"
+msgstr ""
+
 msgid "following"
+msgstr ""
+
+msgid "general chat"
 msgstr ""
 
 msgid "group video call from"
@@ -5486,7 +6590,16 @@ msgstr ""
 msgid "in the call"
 msgstr ""
 
+msgid "invalid jid"
+msgstr ""
+
+msgid "invalid participant number(s), skipped: {}"
+msgstr ""
+
 msgid "invited"
+msgstr ""
+
+msgid "joined"
 msgstr ""
 
 msgid "joined the call."
@@ -5496,6 +6609,9 @@ msgid "joining"
 msgstr ""
 
 msgid "left the call."
+msgstr ""
+
+msgid "messages"
 msgstr ""
 
 msgid "muted"
@@ -5508,6 +6624,18 @@ msgid "no admins besides the owner"
 msgstr ""
 
 msgid "no one"
+msgstr ""
+
+msgid "not chosen"
+msgstr ""
+
+msgid "not excluded"
+msgstr ""
+
+msgid "not joined"
+msgstr ""
+
+msgid "not logged in"
 msgstr ""
 
 msgid "not selected"
@@ -5541,6 +6669,9 @@ msgid "photo"
 msgstr ""
 
 msgid "played"
+msgstr ""
+
+msgid "poll options must all be different"
 msgstr ""
 
 msgid "quoted message"
@@ -5585,6 +6716,15 @@ msgstr ""
 msgid "the group"
 msgstr ""
 
+msgid "the poll needs a question"
+msgstr ""
+
+msgid "the poll question is too long"
+msgstr ""
+
+msgid "the quiz's correct answer isn't one of its options"
+msgstr ""
+
 msgid "the screen couldn't be read"
 msgstr ""
 
@@ -5618,7 +6758,13 @@ msgstr ""
 msgid "unknown error"
 msgstr ""
 
+msgid "unknown participant action: {}"
+msgstr ""
+
 msgid "unread"
+msgstr ""
+
+msgid "user info not found"
 msgstr ""
 
 msgid "verified"
@@ -5633,6 +6779,12 @@ msgstr ""
 msgid "voice call from"
 msgstr ""
 
+msgid "whatSnap couldn't be added to the Share menu.\n\nSigning failed: {}"
+msgstr ""
+
+msgid "whatSnap couldn't be added to the Share menu.\n\n{}"
+msgstr ""
+
 msgid "whatSnap couldn't be added to the Share menu. Try again, or reinstall whatSnap."
 msgstr ""
 
@@ -5645,7 +6797,13 @@ msgstr ""
 msgid "whatSnap is linked to WhatsApp on your phone as one of its linked devices. Accounts switches between, adds and removes accounts, and sets how each one alerts you. Log Out unlinks the account on screen from this computer. Both close Settings."
 msgstr ""
 
+msgid "whatSnap is now in the Windows Share menu."
+msgstr ""
+
 msgid "whatSnap was logged out of WhatsApp: {}"
+msgstr ""
+
+msgid "whatSnap wasn't added to the Share menu, because that needs an administrator to approve it once. You can still send files with Send to in Explorer's menu."
 msgstr ""
 
 msgid "yes"
@@ -5666,10 +6824,19 @@ msgstr ""
 msgid "{} / 700 characters"
 msgstr ""
 
+msgid "{} added this group to the community \"{}\""
+msgstr ""
+
 msgid "{} added to favorites."
 msgstr ""
 
 msgid "{} added to {}."
+msgstr ""
+
+msgid "{} added you"
+msgstr ""
+
+msgid "{} added {}"
 msgstr ""
 
 msgid "{} admins"
@@ -5684,10 +6851,46 @@ msgstr ""
 msgid "{} blocked."
 msgstr ""
 
+msgid "{} bytes"
+msgstr ""
+
+msgid "{} changed the group description"
+msgstr ""
+
+msgid "{} changed the group name to \"{}\""
+msgstr ""
+
+msgid "{} changed their phone number"
+msgstr ""
+
+msgid "{} changed this group's icon"
+msgstr ""
+
+msgid "{} changed this group's settings to allow all members to add others to this group"
+msgstr ""
+
+msgid "{} changed this group's settings to allow all members to edit this group's info"
+msgstr ""
+
+msgid "{} changed this group's settings to allow all members to send messages to this group"
+msgstr ""
+
+msgid "{} changed this group's settings to allow only admins to add others to this group"
+msgstr ""
+
+msgid "{} changed this group's settings to allow only admins to edit this group's info"
+msgstr ""
+
+msgid "{} changed this group's settings to allow only admins to send messages to this group"
+msgstr ""
+
 msgid "{} channels."
 msgstr ""
 
 msgid "{} chats"
+msgstr ""
+
+msgid "{} chats chosen."
 msgstr ""
 
 msgid "{} chats selected."
@@ -5696,13 +6899,37 @@ msgstr ""
 msgid "{} contacts"
 msgstr ""
 
+msgid "{} contacts excluded."
+msgstr ""
+
 msgid "{} copied: {}"
+msgstr ""
+
+msgid "{} created the group"
+msgstr ""
+
+msgid "{} created this group"
+msgstr ""
+
+msgid "{} days"
+msgstr ""
+
+msgid "{} deleted the group description"
+msgstr ""
+
+msgid "{} deleted this group"
+msgstr ""
+
+msgid "{} deleted this group's icon"
 msgstr ""
 
 msgid "{} deleted."
 msgstr ""
 
 msgid "{} downloaded"
+msgstr ""
+
+msgid "{} each"
 msgstr ""
 
 msgid "{} emoji."
@@ -5738,16 +6965,31 @@ msgstr ""
 msgid "{} is already blocked."
 msgstr ""
 
+msgid "{} is already in the call."
+msgstr ""
+
 msgid "{} is back on the call."
 msgstr ""
 
 msgid "{} is calling {}."
 msgstr ""
 
+msgid "{} is no longer a group admin"
+msgstr ""
+
+msgid "{} is now a group admin"
+msgstr ""
+
 msgid "{} is now online"
 msgstr ""
 
 msgid "{} is on a phone call and can't hear you right now."
+msgstr ""
+
+msgid "{} is on in this chat, so Meta AI can't be mentioned here."
+msgstr ""
+
+msgid "{} is on in this chat, so it can't be exported."
 msgstr ""
 
 msgid "{} is recording audio..."
@@ -5762,13 +7004,28 @@ msgstr ""
 msgid "{} isn't on WhatsApp"
 msgstr ""
 
+msgid "{} joined"
+msgstr ""
+
+msgid "{} joined using this group's invite link"
+msgstr ""
+
 msgid "{} kept."
+msgstr ""
+
+msgid "{} left"
 msgstr ""
 
 msgid "{} lowered their hand."
 msgstr ""
 
+msgid "{} made {} a group admin"
+msgstr ""
+
 msgid "{} media items"
+msgstr ""
+
+msgid "{} members"
 msgstr ""
 
 msgid "{} mentioned"
@@ -5810,6 +7067,9 @@ msgstr ""
 msgid "{} photos"
 msgstr ""
 
+msgid "{} pinned a message"
+msgstr ""
+
 msgid "{} raised their hand."
 msgstr ""
 
@@ -5828,16 +7088,40 @@ msgstr ""
 msgid "{} reactions"
 msgstr ""
 
+msgid "{} removed an option that was added to a poll"
+msgstr ""
+
 msgid "{} removed from favorites."
 msgstr ""
 
 msgid "{} removed from {}."
 msgstr ""
 
+msgid "{} removed options from a poll"
+msgstr ""
+
+msgid "{} removed this group from the community \"{}\""
+msgstr ""
+
+msgid "{} removed {}"
+msgstr ""
+
+msgid "{} removed {} as group admin"
+msgstr ""
+
+msgid "{} reset this group's invite link"
+msgstr ""
+
 msgid "{} second"
 msgstr ""
 
 msgid "{} seconds"
+msgstr ""
+
+msgid "{} shared recent message history"
+msgstr ""
+
+msgid "{} shared recent message history with {}"
 msgstr ""
 
 msgid "{} shown, {}"
@@ -5864,22 +7148,34 @@ msgstr ""
 msgid "{} to {}, duration {}"
 msgstr ""
 
+msgid "{} turned off admin approval to join this group"
+msgstr ""
+
+msgid "{} turned off advanced chat privacy"
+msgstr ""
+
+msgid "{} turned off disappearing messages."
+msgstr ""
+
+msgid "{} turned on admin approval to join this group"
+msgstr ""
+
+msgid "{} turned on advanced chat privacy"
+msgstr ""
+
+msgid "{} turned on disappearing messages. New messages will disappear from this chat {} after they're sent."
+msgstr ""
+
 msgid "{} unblocked."
 msgstr ""
 
 msgid "{} unkept."
 msgstr ""
 
-msgid "{} unread messages"
-msgstr ""
-
-msgid "No unread messages"
-msgstr ""
-
-msgid "1 unread chat in other accounts"
-msgstr ""
-
 msgid "{} unread chats in other accounts"
+msgstr ""
+
+msgid "{} unread messages"
 msgstr ""
 
 msgid "{} unstarred."
@@ -5916,6 +7212,9 @@ msgid "{} whatSnap will keep trying to reconnect."
 msgstr ""
 
 msgid "{} won't be able to message or call you."
+msgstr ""
+
+msgid "{} {} of {} messages are scheduled in this chat."
 msgstr ""
 
 msgid "{} {} of {}{}"
@@ -5984,6 +7283,9 @@ msgstr ""
 msgid "{}, you declined"
 msgstr ""
 
+msgid "{}, you voted {}"
+msgstr ""
+
 msgid "{}, {} of {}"
 msgstr ""
 
@@ -6040,4 +7342,3 @@ msgstr ""
 
 msgid "{}{}. Reported by {}"
 msgstr ""
-
