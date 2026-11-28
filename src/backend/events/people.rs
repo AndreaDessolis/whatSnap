@@ -147,6 +147,20 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					}
 				}
 
+				// Opening a group asks for this too, for the header's member
+				// names. A reply for any group but the open one (the user moved
+				// on before it came) must not fill the Group Info window, which
+				// shows the open group.
+				let reply_jid = json_jid(info.get("JID"));
+				let for_open_group = reply_jid.is_some() && state.borrow().selected_chat == reply_jid;
+				if !for_open_group {
+					if let Some(jid) = reply_jid {
+						let names = header_member_names(&state.borrow(), payload);
+						state.borrow_mut().group_header_members.insert(jid, names);
+					}
+					return true;
+				}
+
 				parts.group_data_dialog.add_member_btn.show(viewer_is_admin);
 				parts.group_data_dialog.invite_link_btn.show(viewer_is_admin);
 				parts.group_data_dialog.save_settings_btn.show(viewer_is_admin);
@@ -770,6 +784,33 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		_ => return false,
 	}
 	true
+}
+
+/// The members a group's header lists, from a `group_info` reply: each by the
+/// name the members list gives them, and you as "You".
+fn header_member_names(s: &AppState, payload: &serde_json::Value) -> Vec<String> {
+	let text = |p: &serde_json::Value, k: &str| p.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+	let Some(participants) = payload.get("Participants").and_then(|p| p.as_array()) else { return Vec::new() };
+	participants
+		.iter()
+		.filter(|p| p.get("JID").and_then(|j| j.as_str()).is_some())
+		.map(|p| {
+			if p.get("IsMe").and_then(|v| v.as_bool()).unwrap_or(false) {
+				return crate::i18n::tr("You").to_string();
+			}
+			let (name, phone_jid) = (text(p, "Name"), text(p, "PhoneJID"));
+			if !name.is_empty() {
+				return name;
+			}
+			if let Some(contact) = s.contacts.get(&phone_jid).filter(|_| !phone_jid.is_empty()) {
+				return contact.clone();
+			}
+			match phone_jid.split('@').next().filter(|p| !p.is_empty()) {
+				Some(raw) => whatsnap::phone::format_international(raw).unwrap_or_else(|| raw.to_string()),
+				None => crate::i18n::tr("Unknown member").to_string(),
+			}
+		})
+		.collect()
 }
 
 /// A JID from the backend's JSON: whatsmeow writes a JID as its

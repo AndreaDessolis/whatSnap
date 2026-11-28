@@ -54,6 +54,16 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		"message" => {
 			if let Some(data) = val.get("data") {
 				let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("");
+				// A bot reply still being written is held back, with the bot shown
+				// typing, and added once whole (see release_bot_stream).
+				if data.get("botStreaming").and_then(|v| v.as_bool()).unwrap_or(false)
+					&& let Some(id) = data.get("id").and_then(|i| i.as_str()).filter(|i| !i.is_empty())
+				{
+					BOT_STREAMS
+						.with(|b| b.borrow_mut().insert(id.to_string(), (data.clone(), std::time::Instant::now())));
+					show_bot_typing(jid, true, state, parts);
+					return true;
+				}
 				let from = data.get("from").and_then(|f| f.as_str()).unwrap_or("");
 				let text = data.get("text").and_then(|t| t.as_str()).unwrap_or("");
 				// Group event lines ("X joined", "Y left", a new subject) never
@@ -1520,6 +1530,31 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				let not_an_edit = data.get("not_edit").and_then(|f| f.as_bool()).unwrap_or(false);
 				let relabelled = t == "message_updated";
 
+				let held = BOT_STREAMS.with(|b| {
+					let mut b = b.borrow_mut();
+					let (held, at) = b.get_mut(target_id)?;
+					held["text"] = serde_json::json!(new_text);
+					*at = std::time::Instant::now();
+					Some(())
+				});
+				if held.is_some() {
+					if !is_final_edit {
+						show_bot_typing(chat_jid, true, state, parts);
+						return true;
+					}
+					let held = BOT_STREAMS.with(|b| b.borrow_mut().remove(target_id)).map(|(held, _)| held);
+					// Loaded from history meanwhile: it's a row already, so the
+					// finished text goes in as an ordinary edit below.
+					let loaded = state.borrow().messages.iter().any(|m| m.id == target_id);
+					match held {
+						Some(held) if !loaded => {
+							release_bot_stream(held, state, parts);
+							return true;
+						}
+						_ => show_bot_typing(chat_jid, false, state, parts),
+					}
+				}
+
 				let norm_jid_edit = |jid: &str| -> String {
 					if let Some((user, server)) = jid.split_once('@') {
 						let base_user = user.split('.').next().unwrap_or(user).split(':').next().unwrap_or(user);
@@ -1535,6 +1570,16 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				} else {
 					false
 				};
+
+				// A bot's reply being written: the row is redrawn at most once a
+				// second, and at once when it's finished. Every redraw hands the
+				// screen reader the whole reply so far, old and new, as a name
+				// change, and a crash (heap corruption inside UIA) came right
+				// after a burst of these from a Meta AI chat.
+				let shown_now = is_final_edit || stream_redraw_due(target_id);
+				if is_final_edit {
+					STREAM_REDRAWN.with(|r| r.borrow_mut().remove(target_id));
+				}
 
 				if is_match {
 					let is_group = chat_jid.ends_with("@g.us");
@@ -1553,7 +1598,9 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							|m| m.quoted_id == target_id,
 							|m| m.quoted_text = new_text.to_string(),
 						);
-						if let Some(item) = s.display_items.get(di) {
+						if !shown_now {
+							// Kept in the model; the next redraw shows it.
+						} else if let Some(item) = s.display_items.get(di) {
 							let updated_display = item.format_display(is_group);
 							parts.conversations_parts.messages_list.set_string(di as u32, &updated_display);
 							if is_final_edit && !not_an_edit && !relabelled {
@@ -1561,7 +1608,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 								crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &msg);
 							}
 						}
-						for row in quoting_rows.into_iter().filter(|&row| row != di) {
+						for row in quoting_rows.into_iter().filter(|&row| shown_now && row != di) {
 							if let Some(item) = s.display_items.get(row) {
 								parts
 									.conversations_parts
@@ -2089,4 +2136,77 @@ fn legacy_album_join(items: &[whatsnap::DisplayItem], msg: &whatsnap::ChatMessag
 	}
 	let count = items.len() - first;
 	(count + 1 >= whatsnap::LEGACY_ALBUM_MIN && count + 1 <= whatsnap::LEGACY_ALBUM_MAX).then_some((first, count))
+}
+
+thread_local! {
+	/// When each bot reply being written was last redrawn, by message id.
+	static STREAM_REDRAWN: RefCell<std::collections::HashMap<String, std::time::Instant>> =
+		RefCell::new(std::collections::HashMap::new());
+}
+
+/// Whether a bot reply that's still being written is due a redraw: its first
+/// part at once, then at most once a second.
+fn stream_redraw_due(message_id: &str) -> bool {
+	const EVERY: std::time::Duration = std::time::Duration::from_secs(1);
+	STREAM_REDRAWN.with(|r| {
+		let mut r = r.borrow_mut();
+		let now = std::time::Instant::now();
+		// Replies whose last part never came don't pile up.
+		r.retain(|_, at| now.duration_since(*at) < 60 * EVERY);
+		match r.get(message_id) {
+			Some(at) if now.duration_since(*at) < EVERY => false,
+			_ => {
+				r.insert(message_id.to_string(), now);
+				true
+			}
+		}
+	})
+}
+
+thread_local! {
+	/// Bot replies still being written, by message id: their "message" event
+	/// data (with the text so far) and when they last grew.
+	static BOT_STREAMS: RefCell<std::collections::HashMap<String, (serde_json::Value, std::time::Instant)>> =
+		RefCell::new(std::collections::HashMap::new());
+}
+
+/// Shows a bot typing in its chat, or stops, as a typing presence would.
+pub(super) fn show_bot_typing(jid: &str, typing: bool, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	let event = serde_json::json!({ "data": { "chat_jid": jid, "typing": typing } });
+	handle("typing", &event, state, parts);
+}
+
+/// Adds a finished bot reply, as one ordinary new message.
+fn release_bot_stream(mut data: serde_json::Value, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("").to_string();
+	show_bot_typing(&jid, false, state, parts);
+	data["botStreaming"] = serde_json::json!(false);
+	handle("message", &serde_json::json!({ "data": data }), state, parts);
+}
+
+/// Adds the bot replies whose last part never came, as they are, once they've
+/// gone quiet: WA Web likewise ends a reply's streaming after a timeout.
+pub(super) fn flush_stale_bot_streams(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	const QUIET: std::time::Duration = std::time::Duration::from_secs(45);
+	let stale: Vec<serde_json::Value> = BOT_STREAMS.with(|b| {
+		let mut b = b.borrow_mut();
+		let ids: Vec<String> =
+			b.iter().filter(|(_, (_, at))| at.elapsed() >= QUIET).map(|(id, _)| id.clone()).collect();
+		ids.into_iter().filter_map(|id| b.remove(&id)).map(|(held, _)| held).collect()
+	});
+	for held in stale {
+		release_bot_stream(held, state, parts);
+	}
+}
+
+#[cfg(test)]
+mod tests {
+	use super::stream_redraw_due;
+
+	#[test]
+	fn a_reply_being_written_is_redrawn_at_most_once_a_second() {
+		assert!(stream_redraw_due("reply-a"));
+		assert!(!stream_redraw_due("reply-a"));
+		assert!(stream_redraw_due("reply-b"));
+	}
 }

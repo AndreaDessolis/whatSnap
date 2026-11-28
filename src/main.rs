@@ -762,6 +762,9 @@ fn main() {
 		let state_typing_timer = state.clone();
 		let parts_typing_timer = parts_clone.clone();
 		typing_timer.on_tick(move |_| {
+			if state_typing_timer.try_borrow_mut().is_ok() {
+				backend::events::flush_stale_bot_streams(&state_typing_timer, &parts_typing_timer);
+			}
 			let mut s = match state_typing_timer.try_borrow_mut() {
 				Ok(s) => s,
 				Err(_) => return,

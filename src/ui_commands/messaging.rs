@@ -50,6 +50,13 @@ pub(crate) fn send_message(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 		parts.conversations_parts.message_field.set_value("");
 		crate::ui::chat_ui::update_composer_buttons(&s, &parts.conversations_parts);
 	}
+	// Like WA Web's typing placeholder: a bot (Meta AI, Muse) is shown typing
+	// from the moment it's asked until its reply is finished.
+	let bot = s.selected_chat.clone().filter(|jid| jid.ends_with("@bot"));
+	drop(s);
+	if let Some(jid) = bot {
+		crate::backend::events::show_bot_typing(&jid, state, parts);
+	}
 }
 
 pub(crate) fn cancel_edit(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {

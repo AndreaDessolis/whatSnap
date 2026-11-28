@@ -1955,6 +1955,11 @@ func (acc *Account) eventHandler(evt interface{}) {
 				"pollResults":   newPollResults(unwrappedMsg),
 				"addressesMe":   chatJID.Server == types.GroupServer && acc.addressesMe(v.Message),
 				"groupSize":     acc.groupSize(chatJID),
+				// The first part of a bot reply (Meta AI, Muse) still being
+				// written: "inner" edits of it follow and a "last" one ends
+				// it. The client shows the bot typing until then, like WA
+				// Web's typing placeholder, and adds the finished reply once.
+				"botStreaming": v.Info.MsgBotInfo.EditType == types.EditTypeFirst,
 			})
 		}
 	case *events.UndecryptableMessage:

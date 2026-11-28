@@ -7,6 +7,16 @@ mod people;
 mod session;
 mod status;
 
+/// Shows a bot typing in its chat, as soon as it's asked something.
+pub(crate) fn show_bot_typing(jid: &str, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	messages::show_bot_typing(jid, true, state, parts);
+}
+
+/// Adds bot replies whose last part never came; run now and then.
+pub(crate) fn flush_stale_bot_streams(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	messages::flush_stale_bot_streams(state, parts);
+}
+
 use std::{borrow::Cow, cell::RefCell, rc::Rc};
 
 use chats::*;
