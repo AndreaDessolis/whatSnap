@@ -68,10 +68,20 @@ def collect_code_strings():
         if path.startswith(os.path.join("src", "i18n", "")) and path != backend:
             continue
         content = open(path, encoding="utf-8").read()
-        for m in call.finditer(content):
-            for g in m.groups():
-                if g:
-                    found.add(unescape_rust(g))
+        # A function that binds `let tr = crate::i18n::tr;` calls it as tr("...").
+        calls = [call]
+        if "= crate::i18n::tr;" in content:
+            calls.append(re.compile(r"(?<![\w:])tr\(\s*(?:if [^{]+\{\s*(" + LIT + r")\s*\}\s*else\s*\{\s*)?(" + LIT + ")"))
+        for pattern in calls:
+            for m in pattern.finditer(content):
+                for g in m.groups():
+                    if g:
+                        found.add(unescape_rust(g))
+        # Menu labels and formatting names that tr() gets through a parameter.
+        for m in re.finditer(r"label_with_key\(\s*(" + LIT + ")", content):
+            found.add(unescape_rust(m.group(1)))
+        for m in re.finditer(r"toggle_format\([^;()]*,\s*" + LIT + r"\s*,\s*(" + LIT + r")\s*\)", content):
+            found.add(unescape_rust(m.group(1)))
         # Tables of English text named `static ..._TEXTS`, and the contact
         # picker's PickerWords, reach tr() through a variable.
         code = content.split("#[cfg(test)]")[0]

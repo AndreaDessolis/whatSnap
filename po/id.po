@@ -8001,3 +8001,328 @@ msgstr ""
 
 msgid "{} contacts excluded."
 msgstr "{} kontak dikecualikan."
+
+msgid "&About whatSnap"
+msgstr ""
+
+msgid "&Accounts..."
+msgstr ""
+
+msgid "&Bold"
+msgstr ""
+
+msgid "&Channel info"
+msgstr ""
+
+msgid "&Disappearing messages..."
+msgstr ""
+
+msgid "&Group info"
+msgstr ""
+
+msgid "&Help"
+msgstr ""
+
+msgid "&Inline Code"
+msgstr ""
+
+msgid "&Italic"
+msgstr ""
+
+msgid "&Leave group..."
+msgstr ""
+
+msgid "&Log Out..."
+msgstr ""
+
+msgid "&Mute Microphone"
+msgstr ""
+
+msgid "&Pinned messages..."
+msgstr ""
+
+msgid "&Select messages"
+msgstr ""
+
+msgid "&Strikethrough"
+msgstr ""
+
+msgid "&Unblock contact"
+msgstr ""
+
+msgid "&Video Call"
+msgstr ""
+
+msgid "&View"
+msgstr ""
+
+msgid "&Voice Call"
+msgstr ""
+
+msgid "1 contact found."
+msgstr ""
+
+msgid "About whatSnap"
+msgstr ""
+
+msgid "Are you sure you want to delete the chat with {}?"
+msgstr ""
+
+msgid "Automatically check unsaved phone numbers on WhatsApp while typing"
+msgstr ""
+
+msgid "Block this contact"
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Browse and send stickers"
+msgstr ""
+
+msgid "Browse the products of this business"
+msgstr ""
+
+msgid "Business catalo&gue..."
+msgstr ""
+
+msgid "Chat"
+msgstr ""
+
+msgid "Chat with {}"
+msgstr ""
+
+msgid "Check for U&pdates..."
+msgstr ""
+
+msgid "Checking {} on WhatsApp..."
+msgstr ""
+
+msgid "Completely close whatSnap, remove from tray, and stop background backend"
+msgstr ""
+
+msgid "Confirm Delete Chat"
+msgstr ""
+
+msgid "Contact details"
+msgstr ""
+
+msgid "Could not open the user manual."
+msgstr ""
+
+msgid "Created by {}"
+msgstr ""
+
+msgid "Created by {} on {}"
+msgstr ""
+
+msgid "Created on {}"
+msgstr ""
+
+msgid "Delete all messages in this chat"
+msgstr ""
+
+msgid "Delete this chat and all its messages"
+msgstr ""
+
+msgid "Discover and follow new public WhatsApp channels"
+msgstr ""
+
+msgid "E&xit whatSnap"
+msgstr ""
+
+msgid "Editing message"
+msgstr ""
+
+msgid "Enabling this will keep the Locked Chats button permanently visible in the sidebar on this PC, even when hidden on your phone.\n\nAnyone who can see this screen will know you have locked chats (though opening them will still require your Secret Code or Windows Hello).\n\nDo you want to show the button on this PC?"
+msgstr ""
+
+msgid "Exit this group"
+msgstr ""
+
+msgid "Explore &Channels..."
+msgstr ""
+
+msgid "Filter calls by contact name"
+msgstr ""
+
+msgid "Filter channels by name"
+msgstr ""
+
+msgid "Filter status updates by contact name"
+msgstr ""
+
+msgid "Format selected text as bold with *"
+msgstr ""
+
+msgid "Format selected text as italic with _"
+msgstr ""
+
+msgid "Format selected text as monospace inline code with `"
+msgstr ""
+
+msgid "Format selected text with strikethrough with ~"
+msgstr ""
+
+msgid "From WhatsApp link"
+msgstr ""
+
+msgid "Go to d&ate..."
+msgstr ""
+
+msgid "Group &Video Call"
+msgstr ""
+
+msgid "Group &Voice Call"
+msgstr ""
+
+msgid "Group overview"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Hide phone numbers for saved contacts: show only name and About status"
+msgstr ""
+
+msgid "Information about whatSnap application"
+msgstr ""
+
+msgid "Inline code"
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+msgid "Jump to the messages of a date in this chat"
+msgstr ""
+
+msgid "List recent chats first in New Chat"
+msgstr ""
+
+msgid "Message from {} ({})"
+msgstr ""
+
+msgid "Message yourself"
+msgstr ""
+
+msgid "Meta AI"
+msgstr ""
+
+msgid "More options"
+msgstr ""
+
+msgid "Mute or unmute the microphone during the active call"
+msgstr ""
+
+msgid "New Chat & Contacts"
+msgstr ""
+
+msgid "No contacts found."
+msgstr ""
+
+msgid "Open whatSnap's GitHub repository in your browser"
+msgstr ""
+
+msgid "Pick an emoji to insert"
+msgstr ""
+
+msgid "Please wait"
+msgstr ""
+
+msgid "Read the whatSnap user manual"
+msgstr ""
+
+msgid "Report this contact or group"
+msgstr ""
+
+msgid "Sc&heduled messages..."
+msgstr ""
+
+msgid "Search &Archived Chats"
+msgstr ""
+
+msgid "Search &Calls"
+msgstr ""
+
+msgid "Search &Chats"
+msgstr ""
+
+msgid "Search &Chats\tCtrl+/"
+msgstr ""
+
+msgid "Search &Starred Messages"
+msgstr ""
+
+msgid "Search &Status"
+msgstr ""
+
+msgid "Search C&hannels"
+msgstr ""
+
+msgid "Search Comm&unities"
+msgstr ""
+
+msgid "Search chats and messages"
+msgstr ""
+
+msgid "Search members (showing {} of {})"
+msgstr ""
+
+msgid "Search members ({} total)"
+msgstr ""
+
+msgid "Select multiple messages to copy, forward, or delete"
+msgstr ""
+
+msgid "Set timer for messages to disappear"
+msgstr ""
+
+msgid "Show Locked Chats Button"
+msgstr ""
+
+msgid "Show contact's About (status) in New Chat"
+msgstr ""
+
+msgid "Start a video call with this conversation"
+msgstr ""
+
+msgid "Start a voice call with this conversation"
+msgstr ""
+
+msgid "Strikethrough"
+msgstr ""
+
+msgid "Un&mute Microphone"
+msgstr ""
+
+msgid "Unblock this contact"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "View &GitHub Repository..."
+msgstr ""
+
+msgid "View information about this chat"
+msgstr ""
+
+msgid "online"
+msgstr ""
+
+msgid "whatSnap &User Manual"
+msgstr ""
+
+msgid "whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual."
+msgstr ""
+
+msgid "{} (You)"
+msgstr ""
+
+msgid "{} contacts found."
+msgstr ""
+
+msgid "{} is not on WhatsApp"
+msgstr ""
+

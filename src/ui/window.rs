@@ -3085,9 +3085,9 @@ pub fn bind_input_handlers(
 			let version = env!("CARGO_PKG_VERSION");
 			let os = std::env::consts::OS;
 			let arch = std::env::consts::ARCH;
-			let info = format!(
+			let info = crate::i18n::tr_fmt(
 				"whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual.",
-				version, os, arch
+				&[&version, &os, &arch],
 			);
 			MessageDialog::builder(&frame_for_menu, &info, crate::i18n::tr("About whatSnap"))
 				.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
