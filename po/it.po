@@ -8001,3 +8001,328 @@ msgstr "{} chat scelte."
 
 msgid "{} contacts excluded."
 msgstr "{} contatti esclusi."
+
+msgid "&About whatSnap"
+msgstr "&Informazioni su whatSnap"
+
+msgid "&Accounts..."
+msgstr "&Account..."
+
+msgid "&Bold"
+msgstr "&Grassetto"
+
+msgid "&Channel info"
+msgstr "Info &canale"
+
+msgid "&Disappearing messages..."
+msgstr "Messaggi effi&meri..."
+
+msgid "&Group info"
+msgstr "Info &gruppo"
+
+msgid "&Help"
+msgstr "&Guida"
+
+msgid "&Inline Code"
+msgstr "Codice in &linea"
+
+msgid "&Italic"
+msgstr "&Corsivo"
+
+msgid "&Leave group..."
+msgstr "&Abbandona gruppo..."
+
+msgid "&Log Out..."
+msgstr "&Disconnetti..."
+
+msgid "&Mute Microphone"
+msgstr "&Disattiva microfono"
+
+msgid "&Pinned messages..."
+msgstr "Messaggi &fissati..."
+
+msgid "&Select messages"
+msgstr "Se&leziona messaggi"
+
+msgid "&Strikethrough"
+msgstr "&Barrato"
+
+msgid "&Unblock contact"
+msgstr "Sbl&occa contatto"
+
+msgid "&Video Call"
+msgstr "Vi&deochiamata"
+
+msgid "&View"
+msgstr "&Visualizza"
+
+msgid "&Voice Call"
+msgstr "Chiamata &vocale"
+
+msgid "1 contact found."
+msgstr "Trovato 1 contatto."
+
+msgid "About whatSnap"
+msgstr "Informazioni su whatSnap"
+
+msgid "Are you sure you want to delete the chat with {}?"
+msgstr "Vuoi davvero eliminare la chat con {}?"
+
+msgid "Automatically check unsaved phone numbers on WhatsApp while typing"
+msgstr "Mentre scrivi, controlla da solo su WhatsApp i numeri non salvati"
+
+msgid "Block this contact"
+msgstr "Blocca questo contatto"
+
+msgid "Bold"
+msgstr "Grassetto"
+
+msgid "Browse and send stickers"
+msgstr "Sfoglia e invia sticker"
+
+msgid "Browse the products of this business"
+msgstr "Sfoglia i prodotti di questa attività"
+
+msgid "Business catalo&gue..."
+msgstr "Catalo&go aziendale..."
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Chat with {}"
+msgstr "Chat con {}"
+
+msgid "Check for U&pdates..."
+msgstr "Controlla &aggiornamenti..."
+
+msgid "Checking {} on WhatsApp..."
+msgstr "Controllo di {} su WhatsApp..."
+
+msgid "Completely close whatSnap, remove from tray, and stop background backend"
+msgstr "Chiudi del tutto whatSnap, toglilo dall'area di notifica e ferma il servizio in sottofondo"
+
+msgid "Confirm Delete Chat"
+msgstr "Conferma eliminazione chat"
+
+msgid "Contact details"
+msgstr "Dettagli del contatto"
+
+msgid "Could not open the user manual."
+msgstr "Impossibile aprire il manuale d'uso."
+
+msgid "Created by {}"
+msgstr "Creato da {}"
+
+msgid "Created by {} on {}"
+msgstr "Creato da {} il {}"
+
+msgid "Created on {}"
+msgstr "Creato il {}"
+
+msgid "Delete all messages in this chat"
+msgstr "Elimina tutti i messaggi di questa chat"
+
+msgid "Delete this chat and all its messages"
+msgstr "Elimina questa chat e tutti i suoi messaggi"
+
+msgid "Discover and follow new public WhatsApp channels"
+msgstr "Scopri e segui nuovi canali pubblici di WhatsApp"
+
+msgid "E&xit whatSnap"
+msgstr "&Esci da whatSnap"
+
+msgid "Editing message"
+msgstr "Modifica del messaggio"
+
+msgid "Enabling this will keep the Locked Chats button permanently visible in the sidebar on this PC, even when hidden on your phone.\n\nAnyone who can see this screen will know you have locked chats (though opening them will still require your Secret Code or Windows Hello).\n\nDo you want to show the button on this PC?"
+msgstr "Così il pulsante Chat bloccate resterà sempre visibile nella barra laterale su questo PC, anche quando è nascosto sul telefono.\n\nChiunque veda questo schermo saprà che hai delle chat bloccate (per aprirle serviranno comunque il codice segreto o Windows Hello).\n\nVuoi mostrare il pulsante su questo PC?"
+
+msgid "Exit this group"
+msgstr "Esci da questo gruppo"
+
+msgid "Explore &Channels..."
+msgstr "Es&plora canali..."
+
+msgid "Filter calls by contact name"
+msgstr "Filtra le chiamate per nome del contatto"
+
+msgid "Filter channels by name"
+msgstr "Filtra i canali per nome"
+
+msgid "Filter status updates by contact name"
+msgstr "Filtra gli aggiornamenti di stato per nome del contatto"
+
+msgid "Format selected text as bold with *"
+msgstr "Metti in grassetto il testo selezionato con *"
+
+msgid "Format selected text as italic with _"
+msgstr "Metti in corsivo il testo selezionato con _"
+
+msgid "Format selected text as monospace inline code with `"
+msgstr "Metti il testo selezionato come codice in linea a spaziatura fissa con `"
+
+msgid "Format selected text with strikethrough with ~"
+msgstr "Barra il testo selezionato con ~"
+
+msgid "From WhatsApp link"
+msgstr "Da un link di WhatsApp"
+
+msgid "Go to d&ate..."
+msgstr "Vai alla &data..."
+
+msgid "Group &Video Call"
+msgstr "Vi&deochiamata di gruppo"
+
+msgid "Group &Voice Call"
+msgstr "Chiamata &vocale di gruppo"
+
+msgid "Group overview"
+msgstr "Panoramica del gruppo"
+
+msgid "Help"
+msgstr "Guida"
+
+msgid "Hide phone numbers for saved contacts: show only name and About status"
+msgstr "Nascondi i numeri dei contatti salvati: mostra solo il nome e le info"
+
+msgid "Information about whatSnap application"
+msgstr "Informazioni sull'applicazione whatSnap"
+
+msgid "Inline code"
+msgstr "Codice in linea"
+
+msgid "Italic"
+msgstr "Corsivo"
+
+msgid "Jump to the messages of a date in this chat"
+msgstr "Vai ai messaggi di una data in questa chat"
+
+msgid "List recent chats first in New Chat"
+msgstr "In Nuova chat, metti prima le chat recenti"
+
+msgid "Message from {} ({})"
+msgstr "Messaggio da {} ({})"
+
+msgid "Message yourself"
+msgstr "Scrivi a te stesso"
+
+msgid "Meta AI"
+msgstr "Meta AI"
+
+msgid "More options"
+msgstr "Altre opzioni"
+
+msgid "Mute or unmute the microphone during the active call"
+msgstr "Disattiva o riattiva il microfono durante la chiamata in corso"
+
+msgid "New Chat & Contacts"
+msgstr "Nuova chat e contatti"
+
+msgid "No contacts found."
+msgstr "Nessun contatto trovato."
+
+msgid "Open whatSnap's GitHub repository in your browser"
+msgstr "Apri nel browser il repository GitHub di whatSnap"
+
+msgid "Pick an emoji to insert"
+msgstr "Scegli un'emoji da inserire"
+
+msgid "Please wait"
+msgstr "Attendi"
+
+msgid "Read the whatSnap user manual"
+msgstr "Leggi il manuale d'uso di whatSnap"
+
+msgid "Report this contact or group"
+msgstr "Segnala questo contatto o gruppo"
+
+msgid "Sc&heduled messages..."
+msgstr "Messaggi &programmati..."
+
+msgid "Search &Archived Chats"
+msgstr "C&erca nelle chat archiviate"
+
+msgid "Search &Calls"
+msgstr "C&erca nelle chiamate"
+
+msgid "Search &Chats"
+msgstr "C&erca nelle chat"
+
+msgid "Search &Chats\tCtrl+/"
+msgstr "C&erca nelle chat\tCtrl+/"
+
+msgid "Search &Starred Messages"
+msgstr "C&erca nei messaggi importanti"
+
+msgid "Search &Status"
+msgstr "C&erca negli aggiornamenti di stato"
+
+msgid "Search C&hannels"
+msgstr "C&erca nei canali"
+
+msgid "Search Comm&unities"
+msgstr "C&erca nelle community"
+
+msgid "Search chats and messages"
+msgstr "Cerca nelle chat e nei messaggi"
+
+msgid "Search members (showing {} of {})"
+msgstr "Cerca membri (mostrati {} di {})"
+
+msgid "Search members ({} total)"
+msgstr "Cerca membri ({} in tutto)"
+
+msgid "Select multiple messages to copy, forward, or delete"
+msgstr "Seleziona più messaggi da copiare, inoltrare o eliminare"
+
+msgid "Set timer for messages to disappear"
+msgstr "Imposta dopo quanto tempo i messaggi spariscono"
+
+msgid "Show Locked Chats Button"
+msgstr "Mostra il pulsante Chat bloccate"
+
+msgid "Show contact's About (status) in New Chat"
+msgstr "In Nuova chat, mostra le info (stato) del contatto"
+
+msgid "Start a video call with this conversation"
+msgstr "Avvia una videochiamata con questa conversazione"
+
+msgid "Start a voice call with this conversation"
+msgstr "Avvia una chiamata vocale con questa conversazione"
+
+msgid "Strikethrough"
+msgstr "Barrato"
+
+msgid "Un&mute Microphone"
+msgstr "&Riattiva microfono"
+
+msgid "Unblock this contact"
+msgstr "Sblocca questo contatto"
+
+msgid "View"
+msgstr "Visualizza"
+
+msgid "View &GitHub Repository..."
+msgstr "Apri il repository &GitHub..."
+
+msgid "View information about this chat"
+msgstr "Vedi le informazioni su questa chat"
+
+msgid "online"
+msgstr "online"
+
+msgid "whatSnap &User Manual"
+msgstr "&Manuale d'uso di whatSnap"
+
+msgid "whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual."
+msgstr "whatSnap v{} ({}-{})\n\nUn client WhatsApp per Windows veloce, leggero e accessibile, da usare insieme al telefono.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nSegnalazione dei problemi:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPremi F1 per leggere il manuale d'uso."
+
+msgid "{} (You)"
+msgstr "{} (tu)"
+
+msgid "{} contacts found."
+msgstr "Trovati {} contatti."
+
+msgid "{} is not on WhatsApp"
+msgstr "{} non è su WhatsApp"
+

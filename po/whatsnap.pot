@@ -107,7 +107,13 @@ msgstr ""
 msgid "%l:%M %p"
 msgstr ""
 
+msgid "&About whatSnap"
+msgstr ""
+
 msgid "&Account"
+msgstr ""
+
+msgid "&Accounts..."
 msgstr ""
 
 msgid "&Add \"{}\" to Dictionary"
@@ -146,6 +152,9 @@ msgstr ""
 msgid "&Blocked Contacts..."
 msgstr ""
 
+msgid "&Bold"
+msgstr ""
+
 msgid "&Call"
 msgstr ""
 
@@ -156,6 +165,9 @@ msgid "&Calls"
 msgstr ""
 
 msgid "&Caption (optional):"
+msgstr ""
+
+msgid "&Channel info"
 msgstr ""
 
 msgid "&Chats"
@@ -209,6 +221,9 @@ msgstr ""
 msgid "&Delete..."
 msgstr ""
 
+msgid "&Disappearing messages..."
+msgstr ""
+
 msgid "&Dismiss as admin"
 msgstr ""
 
@@ -242,19 +257,28 @@ msgstr ""
 msgid "&Forward..."
 msgstr ""
 
-msgid "&Go"
-msgstr ""
-
 msgid "&Go to message"
 msgstr ""
 
+msgid "&Group info"
+msgstr ""
+
+msgid "&Help"
+msgstr ""
+
 msgid "&Ignore \"{}\""
+msgstr ""
+
+msgid "&Inline Code"
 msgstr ""
 
 msgid "&Insert emoji"
 msgstr ""
 
 msgid "&Invite admins..."
+msgstr ""
+
+msgid "&Italic"
 msgstr ""
 
 msgid "&Join Call Link..."
@@ -269,6 +293,9 @@ msgstr ""
 msgid "&Keyboard Shortcuts..."
 msgstr ""
 
+msgid "&Leave group..."
+msgstr ""
+
 msgid "&Like"
 msgstr ""
 
@@ -276,6 +303,9 @@ msgid "&Lock Chat"
 msgstr ""
 
 msgid "&Lock chat"
+msgstr ""
+
+msgid "&Log Out..."
 msgstr ""
 
 msgid "&Message"
@@ -294,6 +324,9 @@ msgid "&Mute"
 msgstr ""
 
 msgid "&Mute Chat"
+msgstr ""
+
+msgid "&Mute Microphone"
 msgstr ""
 
 msgid "&Mute notifications"
@@ -347,6 +380,9 @@ msgstr ""
 msgid "&Pin post"
 msgstr ""
 
+msgid "&Pinned messages..."
+msgstr ""
+
 msgid "&Position"
 msgstr ""
 
@@ -386,6 +422,9 @@ msgstr ""
 msgid "&Reply..."
 msgstr ""
 
+msgid "&Report..."
+msgstr ""
+
 msgid "&Save Contact"
 msgstr ""
 
@@ -399,6 +438,9 @@ msgid "&Schedule message..."
 msgstr ""
 
 msgid "&Search"
+msgstr ""
+
+msgid "&Select messages"
 msgstr ""
 
 msgid "&Send"
@@ -431,6 +473,9 @@ msgstr ""
 msgid "&Stop"
 msgstr ""
 
+msgid "&Strikethrough"
+msgstr ""
+
 msgid "&Switch"
 msgstr ""
 
@@ -438,6 +483,9 @@ msgid "&Type a status update:"
 msgstr ""
 
 msgid "&Unarchive chat"
+msgstr ""
+
+msgid "&Unblock contact"
 msgstr ""
 
 msgid "&Undo"
@@ -464,7 +512,13 @@ msgstr ""
 msgid "&Verify security code"
 msgstr ""
 
+msgid "&Video Call"
+msgstr ""
+
 msgid "&Video call"
+msgstr ""
+
+msgid "&View"
 msgstr ""
 
 msgid "&View Contact..."
@@ -486,6 +540,9 @@ msgid "&Viewed by..."
 msgstr ""
 
 msgid "&Viewed by: no one yet"
+msgstr ""
+
+msgid "&Voice Call"
 msgstr ""
 
 msgid "&Volume"
@@ -614,6 +671,9 @@ msgstr ""
 msgid "1 contact excluded."
 msgstr ""
 
+msgid "1 contact found."
+msgstr ""
+
 msgid "1 emoji: {}"
 msgstr ""
 
@@ -674,13 +734,13 @@ msgstr ""
 msgid "A poll needs at least two options, one per line."
 msgstr ""
 
-msgid "A&ccounts..."
-msgstr ""
-
 msgid "About"
 msgstr ""
 
 msgid "About this channel"
+msgstr ""
+
+msgid "About whatSnap"
 msgstr ""
 
 msgid "About/Status"
@@ -810,9 +870,6 @@ msgid "Advanced chat privacy is off in this chat. When it's on, people in this c
 msgstr ""
 
 msgid "Advanced chat privacy is on in this chat. When it's on, people in this chat can't export it, media isn't saved to their devices automatically, and messages can't be used with AI features. Turn it off?"
-msgstr ""
-
-msgid "Advanced chat privacy..."
 msgstr ""
 
 msgid "Album: {} media items"
@@ -953,6 +1010,9 @@ msgstr ""
 msgid "Are you sure you want to delete chat with {}?"
 msgstr ""
 
+msgid "Are you sure you want to delete the chat with {}?"
+msgstr ""
+
 msgid "Are you sure you want to leave {}?"
 msgstr ""
 
@@ -990,6 +1050,9 @@ msgid "Audio and video settings opened."
 msgstr ""
 
 msgid "August"
+msgstr ""
+
+msgid "Automatically check unsaved phone numbers on WhatsApp while typing"
 msgstr ""
 
 msgid "Availability"
@@ -1034,6 +1097,9 @@ msgstr ""
 msgid "Block contact..."
 msgstr ""
 
+msgid "Block this contact"
+msgstr ""
+
 msgid "Block {}?"
 msgstr ""
 
@@ -1058,16 +1124,25 @@ msgstr ""
 msgid "Blocked: Yes\n"
 msgstr ""
 
-msgid "Blocked: yes"
+msgid "Blocking {}..."
 msgstr ""
 
-msgid "Blocking {}..."
+msgid "Bold"
 msgstr ""
 
 msgid "Brandy Rose"
 msgstr ""
 
 msgid "Bright Sun"
+msgstr ""
+
+msgid "Browse and send stickers"
+msgstr ""
+
+msgid "Browse the products of this business"
+msgstr ""
+
+msgid "Business catalo&gue..."
 msgstr ""
 
 msgid "Business name"
@@ -1095,9 +1170,6 @@ msgid "C&lear call log..."
 msgstr ""
 
 msgid "C&ommunities"
-msgstr ""
-
-msgid "C&onversation"
 msgstr ""
 
 msgid "Call"
@@ -1343,6 +1415,9 @@ msgstr ""
 msgid "Channels show vote totals, not who voted. Admins can see voters from the Channel post menu."
 msgstr ""
 
+msgid "Chat"
+msgstr ""
+
 msgid "Chat &Info"
 msgstr ""
 
@@ -1364,10 +1439,10 @@ msgstr ""
 msgid "Chat list template"
 msgstr ""
 
-msgid "Chat overview"
+msgid "Chat text exported to {}. {} messages."
 msgstr ""
 
-msgid "Chat text exported to {}. {} messages."
+msgid "Chat with {}"
 msgstr ""
 
 msgid "Chat {} archived."
@@ -1406,7 +1481,7 @@ msgstr ""
 msgid "Chats in {}: none yet"
 msgstr ""
 
-msgid "Check for &Updates..."
+msgid "Check for U&pdates..."
 msgstr ""
 
 msgid "Check for updates when whatSnap starts"
@@ -1422,6 +1497,9 @@ msgid "Checked contacts won't be able to see it"
 msgstr ""
 
 msgid "Checked contacts won't see your status updates"
+msgstr ""
+
+msgid "Checking {} on WhatsApp..."
 msgstr ""
 
 msgid "Choose Language"
@@ -1559,6 +1637,9 @@ msgstr ""
 msgid "Compare the security code with this member to check your chat is end-to-end encrypted"
 msgstr ""
 
+msgid "Completely close whatSnap, remove from tray, and stop background backend"
+msgstr ""
+
 msgid "Compose a new text status update"
 msgstr ""
 
@@ -1566,6 +1647,9 @@ msgid "Confirm Clear Chat"
 msgstr ""
 
 msgid "Confirm Delete"
+msgstr ""
+
+msgid "Confirm Delete Chat"
 msgstr ""
 
 msgid "Connect with QR Code"
@@ -1601,6 +1685,9 @@ msgstr ""
 msgid "Contact deleted."
 msgstr ""
 
+msgid "Contact details"
+msgstr ""
+
 msgid "Contact saved."
 msgstr ""
 
@@ -1608,9 +1695,6 @@ msgid "Contacts"
 msgstr ""
 
 msgid "Continue"
-msgstr ""
-
-msgid "Conversation"
 msgstr ""
 
 msgid "Conversation data"
@@ -1680,6 +1764,9 @@ msgid "Copy text"
 msgstr ""
 
 msgid "Could not load voice message"
+msgstr ""
+
+msgid "Could not open the user manual."
 msgstr ""
 
 msgid "Could not play voice message"
@@ -2033,6 +2120,15 @@ msgstr ""
 msgid "Create poll"
 msgstr ""
 
+msgid "Created by {}"
+msgstr ""
+
+msgid "Created by {} on {}"
+msgstr ""
+
+msgid "Created on {}"
+msgstr ""
+
 msgid "Creating channel..."
 msgstr ""
 
@@ -2102,6 +2198,9 @@ msgstr ""
 msgid "Delete all messages in the chat with {}? The chat itself will stay in your list."
 msgstr ""
 
+msgid "Delete all messages in this chat"
+msgstr ""
+
 msgid "Delete channel"
 msgstr ""
 
@@ -2115,9 +2214,6 @@ msgid "Delete chat only"
 msgstr ""
 
 msgid "Delete chat with {}?"
-msgstr ""
-
-msgid "Delete contact"
 msgstr ""
 
 msgid "Delete for everyone"
@@ -2157,6 +2253,9 @@ msgid "Delete this call from your call log"
 msgstr ""
 
 msgid "Delete this channel? It will be removed for all its followers, along with all its updates. This can't be undone."
+msgstr ""
+
+msgid "Delete this chat and all its messages"
 msgstr ""
 
 msgid "Delete this chat's messages, keeping the chat itself"
@@ -2229,6 +2328,9 @@ msgid "Disconnected: Connection lost. Attempting to reconnect..."
 msgstr ""
 
 msgid "Disconnected: Logged out from primary device."
+msgstr ""
+
+msgid "Discover and follow new public WhatsApp channels"
 msgstr ""
 
 msgid "Dismiss"
@@ -2321,6 +2423,9 @@ msgstr ""
 msgid "E&xit"
 msgstr ""
 
+msgid "E&xit whatSnap"
+msgstr ""
+
 msgid "Earls Green"
 msgstr ""
 
@@ -2357,6 +2462,9 @@ msgstr ""
 msgid "Editing cancelled."
 msgstr ""
 
+msgid "Editing message"
+msgstr ""
+
 msgid "Editing message. Press Enter to save, Escape to cancel."
 msgstr ""
 
@@ -2379,6 +2487,9 @@ msgid "Emoji and stickers"
 msgstr ""
 
 msgid "Emoji suggestions. {}"
+msgstr ""
+
+msgid "Enabling this will keep the Locked Chats button permanently visible in the sidebar on this PC, even when hidden on your phone.\n\nAnyone who can see this screen will know you have locked chats (though opening them will still require your Secret Code or Windows Hello).\n\nDo you want to show the button on this PC?"
 msgstr ""
 
 msgid "End"
@@ -2429,7 +2540,13 @@ msgstr ""
 msgid "Exit fullscreen"
 msgstr ""
 
+msgid "Exit this group"
+msgstr ""
+
 msgid "Experimental: keep the camera on while sharing the screen (applies to the next call)"
+msgstr ""
+
+msgid "Explore &Channels..."
 msgstr ""
 
 msgid "Export &text only (Markdown)..."
@@ -2537,6 +2654,15 @@ msgstr ""
 msgid "Files attached"
 msgstr ""
 
+msgid "Filter calls by contact name"
+msgstr ""
+
+msgid "Filter channels by name"
+msgstr ""
+
+msgid "Filter status updates by contact name"
+msgstr ""
+
 msgid "Filters"
 msgstr ""
 
@@ -2564,6 +2690,18 @@ msgstr ""
 msgid "Font:"
 msgstr ""
 
+msgid "Format selected text as bold with *"
+msgstr ""
+
+msgid "Format selected text as italic with _"
+msgstr ""
+
+msgid "Format selected text as monospace inline code with `"
+msgstr ""
+
+msgid "Format selected text with strikethrough with ~"
+msgstr ""
+
 msgid "Forward"
 msgstr ""
 
@@ -2588,6 +2726,9 @@ msgstr ""
 msgid "Friday"
 msgstr ""
 
+msgid "From WhatsApp link"
+msgstr ""
+
 msgid "Fullscreen"
 msgstr ""
 
@@ -2600,9 +2741,6 @@ msgstr ""
 msgid "Give the channel a name."
 msgstr ""
 
-msgid "Go"
-msgstr ""
-
 msgid "Go back and forward in voice messages by"
 msgstr ""
 
@@ -2610,6 +2748,9 @@ msgid "Go to Date"
 msgstr ""
 
 msgid "Go to a pinned message:"
+msgstr ""
+
+msgid "Go to d&ate..."
 msgstr ""
 
 msgid "Go to message"
@@ -2622,6 +2763,12 @@ msgid "Going to {}."
 msgstr ""
 
 msgid "Group"
+msgstr ""
+
+msgid "Group &Video Call"
+msgstr ""
+
+msgid "Group &Voice Call"
 msgstr ""
 
 msgid "Group Info"
@@ -2658,6 +2805,9 @@ msgid "Group notification tone"
 msgstr ""
 
 msgid "Group notifications: show notifications for new group messages"
+msgstr ""
+
+msgid "Group overview"
 msgstr ""
 
 msgid "Group removed from the community."
@@ -2705,6 +2855,9 @@ msgstr ""
 msgid "Guests you're bringing"
 msgstr ""
 
+msgid "Help"
+msgstr ""
+
 msgid "Hide Locked Chats"
 msgstr ""
 
@@ -2712,6 +2865,9 @@ msgid "Hide device settings"
 msgstr ""
 
 msgid "Hide message content: notifications from this chat don't show what the message says"
+msgstr ""
+
+msgid "Hide phone numbers for saved contacts: show only name and About status"
 msgstr ""
 
 msgid "Hide phone numbers in groups: show Unknown member for people with no saved name or profile name"
@@ -2795,6 +2951,12 @@ msgstr ""
 msgid "Incorrect Secret Code.\n\nPlease check your secret code and try again."
 msgstr ""
 
+msgid "Information about whatSnap application"
+msgstr ""
+
+msgid "Inline code"
+msgstr ""
+
 msgid "Input & Output"
 msgstr ""
 
@@ -2829,6 +2991,9 @@ msgid "Invite {} to be an admin of this channel? They'll get the invite in your 
 msgstr ""
 
 msgid "Inviting {} to be an admin..."
+msgstr ""
+
+msgid "Italic"
 msgstr ""
 
 msgid "Item code"
@@ -2892,6 +3057,9 @@ msgid "Jump to &Messages List"
 msgstr ""
 
 msgid "Jump to Message Fi&eld"
+msgstr ""
+
+msgid "Jump to the messages of a date in this chat"
 msgstr ""
 
 msgid "June"
@@ -2970,6 +3138,9 @@ msgid "Links"
 msgstr ""
 
 msgid "List name:"
+msgstr ""
+
+msgid "List recent chats first in New Chat"
 msgstr ""
 
 msgid "List {} deleted."
@@ -3057,9 +3228,6 @@ msgid "Locked chats hidden."
 msgstr ""
 
 msgid "Locked chats shown."
-msgstr ""
-
-msgid "Log &Out"
 msgstr ""
 
 msgid "Log Out"
@@ -3218,9 +3386,6 @@ msgstr ""
 msgid "Message Info"
 msgstr ""
 
-msgid "Message Meta AI"
-msgstr ""
-
 msgid "Message Num&ber"
 msgstr ""
 
@@ -3249,6 +3414,9 @@ msgid "Message forwarded to {}."
 msgstr ""
 
 msgid "Message from {}"
+msgstr ""
+
+msgid "Message from {} ({})"
 msgstr ""
 
 msgid "Message history sent to {}: {}."
@@ -3287,6 +3455,9 @@ msgstr ""
 msgid "Message unstarred."
 msgstr ""
 
+msgid "Message yourself"
+msgstr ""
+
 msgid "Messages"
 msgstr ""
 
@@ -3300,6 +3471,9 @@ msgid "Messages members reported to the admins"
 msgstr ""
 
 msgid "Messaging & Navigation"
+msgstr ""
+
+msgid "Meta AI"
 msgstr ""
 
 msgid "Microphone"
@@ -3356,6 +3530,9 @@ msgstr ""
 msgid "More channels"
 msgstr ""
 
+msgid "More options"
+msgstr ""
+
 msgid "Moved"
 msgstr ""
 
@@ -3383,10 +3560,10 @@ msgstr ""
 msgid "Mute or unmute notifications"
 msgstr ""
 
-msgid "Mute {}"
+msgid "Mute or unmute the microphone during the active call"
 msgstr ""
 
-msgid "Mute/unmute the microphone during a call"
+msgid "Mute {}"
 msgstr ""
 
 msgid "Muted"
@@ -3440,10 +3617,10 @@ msgstr ""
 msgid "New &Group"
 msgstr ""
 
-msgid "New C&ommunity..."
+msgid "New Chat"
 msgstr ""
 
-msgid "New Chat"
+msgid "New Chat & Contacts"
 msgstr ""
 
 msgid "New Community"
@@ -3531,6 +3708,9 @@ msgid "No chats, contacts or messages found"
 msgstr ""
 
 msgid "No contacts excluded."
+msgstr ""
+
+msgid "No contacts found."
 msgstr ""
 
 msgid "No emoji found."
@@ -3788,6 +3968,9 @@ msgstr ""
 msgid "Open this file"
 msgstr ""
 
+msgid "Open whatSnap's GitHub repository in your browser"
+msgstr ""
+
 msgid "Open your chat with this member"
 msgstr ""
 
@@ -3935,6 +4118,9 @@ msgstr ""
 msgid "Pick a date and time for this message to be sent"
 msgstr ""
 
+msgid "Pick an emoji to insert"
+msgstr ""
+
 msgid "Pick someone on the left, then call them."
 msgstr ""
 
@@ -4023,6 +4209,9 @@ msgid "Playing"
 msgstr ""
 
 msgid "Playing voice preview."
+msgstr ""
+
+msgid "Please wait"
 msgstr ""
 
 msgid "Poll"
@@ -4250,6 +4439,9 @@ msgstr ""
 msgid "Read receipts: if turned off, you won't send or receive read receipts. They're always sent in groups."
 msgstr ""
 
+msgid "Read the whatSnap user manual"
+msgstr ""
+
 msgid "Received"
 msgstr ""
 
@@ -4448,6 +4640,9 @@ msgstr ""
 msgid "Report and exit group"
 msgstr ""
 
+msgid "Report this contact or group"
+msgstr ""
+
 msgid "Report this contact to WhatsApp"
 msgstr ""
 
@@ -4640,6 +4835,9 @@ msgstr ""
 msgid "Sc&hedule Message..."
 msgstr ""
 
+msgid "Sc&heduled messages..."
+msgstr ""
+
 msgid "Scan this QR Code with WhatsApp:"
 msgstr ""
 
@@ -4682,6 +4880,30 @@ msgstr ""
 msgid "Screen sharing isn't ready yet - wait for the call to connect."
 msgstr ""
 
+msgid "Search &Archived Chats"
+msgstr ""
+
+msgid "Search &Calls"
+msgstr ""
+
+msgid "Search &Chats"
+msgstr ""
+
+msgid "Search &Chats\tCtrl+/"
+msgstr ""
+
+msgid "Search &Starred Messages"
+msgstr ""
+
+msgid "Search &Status"
+msgstr ""
+
+msgid "Search C&hannels"
+msgstr ""
+
+msgid "Search Comm&unities"
+msgstr ""
+
 msgid "Search a contact to add to the call, then press Enter"
 msgstr ""
 
@@ -4695,6 +4917,9 @@ msgid "Search chats"
 msgstr ""
 
 msgid "Search chats and contacts"
+msgstr ""
+
+msgid "Search chats and messages"
 msgstr ""
 
 msgid "Search contacts"
@@ -4721,6 +4946,12 @@ msgstr ""
 msgid "Search members"
 msgstr ""
 
+msgid "Search members (showing {} of {})"
+msgstr ""
+
+msgid "Search members ({} total)"
+msgstr ""
+
 msgid "Search name or number"
 msgstr ""
 
@@ -4743,6 +4974,9 @@ msgid "See and cancel admin invites not accepted yet"
 msgstr ""
 
 msgid "See and change who you have blocked"
+msgstr ""
+
+msgid "See and go to the open chat's pinned messages"
 msgstr ""
 
 msgid "See if a newer version of whatSnap is out"
@@ -4781,6 +5015,9 @@ msgstr ""
 msgid "See who voted for each option"
 msgstr ""
 
+msgid "See, send now or delete the open chat's scheduled messages"
+msgstr ""
+
 msgid "Select A&ll"
 msgstr ""
 
@@ -4811,6 +5048,9 @@ msgstr ""
 msgid "Select messages"
 msgstr ""
 
+msgid "Select multiple messages to copy, forward, or delete"
+msgstr ""
+
 msgid "Select someone in the call first."
 msgstr ""
 
@@ -4818,6 +5058,9 @@ msgid "Select someone who isn't in the call first."
 msgstr ""
 
 msgid "Select someone who wants to join first."
+msgstr ""
+
+msgid "Select the next misspelled word in the message box and offer its fixes"
 msgstr ""
 
 msgid "Selected &file:"
@@ -4997,6 +5240,9 @@ msgstr ""
 msgid "Set tag"
 msgstr ""
 
+msgid "Set timer for messages to disappear"
+msgstr ""
+
 msgid "Setting your tag..."
 msgstr ""
 
@@ -5024,10 +5270,16 @@ msgstr ""
 msgid "Sharing"
 msgstr ""
 
+msgid "Show Locked Chats Button"
+msgstr ""
+
 msgid "Show a button to message Meta AI in New Chat"
 msgstr ""
 
 msgid "Show an icon in the notification area; closing minimizes to it"
+msgstr ""
+
+msgid "Show contact's About (status) in New Chat"
 msgstr ""
 
 msgid "Show frequent contacts in the Calls tab"
@@ -5132,13 +5384,10 @@ msgstr ""
 msgid "Start a chat with this phone number"
 msgstr ""
 
-msgid "Start a community to bring groups together"
+msgid "Start a video call with this conversation"
 msgstr ""
 
-msgid "Start a new chat"
-msgstr ""
-
-msgid "Start a new group"
+msgid "Start a voice call with this conversation"
 msgstr ""
 
 msgid "Start maximized"
@@ -5280,6 +5529,9 @@ msgid "Stopped sharing your screen."
 msgstr ""
 
 msgid "Storage & Media"
+msgstr ""
+
+msgid "Strikethrough"
 msgstr ""
 
 msgid "Summer Sky"
@@ -5639,6 +5891,9 @@ msgstr ""
 msgid "Un&lock chat"
 msgstr ""
 
+msgid "Un&mute Microphone"
+msgstr ""
+
 msgid "Un&mute {}"
 msgstr ""
 
@@ -5652,6 +5907,9 @@ msgid "Unblock"
 msgstr ""
 
 msgid "Unblock contact"
+msgstr ""
+
+msgid "Unblock this contact"
 msgstr ""
 
 msgid "Unblocking {}..."
@@ -5813,7 +6071,13 @@ msgstr ""
 msgid "Videos"
 msgstr ""
 
+msgid "View"
+msgstr ""
+
 msgid "View &Business"
+msgstr ""
+
+msgid "View &GitHub Repository..."
 msgstr ""
 
 msgid "View Message Text"
@@ -5826,6 +6090,9 @@ msgid "View contact"
 msgstr ""
 
 msgid "View delivery info, or a poll's votes"
+msgstr ""
+
+msgid "View information about this chat"
 msgstr ""
 
 msgid "View once"
@@ -6656,6 +6923,9 @@ msgstr ""
 msgid "on"
 msgstr ""
 
+msgid "online"
+msgstr ""
+
 msgid "owner"
 msgstr ""
 
@@ -6779,6 +7049,9 @@ msgstr ""
 msgid "voice call from"
 msgstr ""
 
+msgid "whatSnap &User Manual"
+msgstr ""
+
 msgid "whatSnap couldn't be added to the Share menu.\n\nSigning failed: {}"
 msgstr ""
 
@@ -6800,6 +7073,9 @@ msgstr ""
 msgid "whatSnap is now in the Windows Share menu."
 msgstr ""
 
+msgid "whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual."
+msgstr ""
+
 msgid "whatSnap was logged out of WhatsApp: {}"
 msgstr ""
 
@@ -6813,6 +7089,9 @@ msgid "you reacted {}"
 msgstr ""
 
 msgid "{}\n{} member(s)"
+msgstr ""
+
+msgid "{} (You)"
 msgstr ""
 
 msgid "{} (last seen {})"
@@ -6902,6 +7181,9 @@ msgstr ""
 msgid "{} contacts excluded."
 msgstr ""
 
+msgid "{} contacts found."
+msgstr ""
+
 msgid "{} copied: {}"
 msgstr ""
 
@@ -6975,6 +7257,9 @@ msgid "{} is calling {}."
 msgstr ""
 
 msgid "{} is no longer a group admin"
+msgstr ""
+
+msgid "{} is not on WhatsApp"
 msgstr ""
 
 msgid "{} is now a group admin"
@@ -7342,3 +7627,4 @@ msgstr ""
 
 msgid "{}{}. Reported by {}"
 msgstr ""
+
