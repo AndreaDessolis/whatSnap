@@ -1578,6 +1578,7 @@ pub(crate) fn show_chat_overflow_menu(
 		s.muted_jids.contains(&jid) || s.group_quiet_until.get(&jid).is_some_and(|u| u.elapsed().as_secs() == 0);
 	let is_blocked = crate::ui_commands::blocking::is_blocked(&s, &jid);
 	let can_schedule = crate::ui_commands::scheduled::schedulable(&s, &jid);
+	let is_business = (jid.ends_with("@s.whatsapp.net") || jid.ends_with("@lid")) && s.business_jids.contains(&jid);
 	let chat_name =
 		s.contacts.get(&jid).cloned().unwrap_or_else(|| crate::ui::contact_picker::display_name_for_jid(&jid));
 	drop(s);
@@ -1596,6 +1597,8 @@ pub(crate) fn show_chat_overflow_menu(
 	let delete_id = 9107;
 	let block_id = 9108;
 	let report_id = 9109;
+	let go_to_date_id = 9114;
+	let catalog_id = 9115;
 
 	let info_label = if is_group {
 		crate::i18n::tr("&Group info")
@@ -1623,6 +1626,19 @@ pub(crate) fn show_chat_overflow_menu(
 			pinned_id,
 			crate::i18n::tr("&Pinned messages..."),
 			crate::i18n::tr("See and go to the open chat's pinned messages"),
+		);
+	}
+
+	builder = builder.append_item(
+		go_to_date_id,
+		crate::i18n::tr("Go to d&ate..."),
+		crate::i18n::tr("Jump to the messages of a date in this chat"),
+	);
+	if is_business {
+		builder = builder.append_item(
+			catalog_id,
+			crate::i18n::tr("Business catalo&gue..."),
+			crate::i18n::tr("Browse the products of this business"),
 		);
 	}
 
@@ -1753,6 +1769,10 @@ pub(crate) fn show_chat_overflow_menu(
 			}
 		} else if sel == disappearing_id {
 			let _ = tx_menu.send(UiCommand::ChooseDisappearingTimer { jid: jid_clone.clone() });
+		} else if sel == go_to_date_id {
+			let _ = tx_menu.send(UiCommand::GoToDate);
+		} else if sel == catalog_id {
+			let _ = tx_menu.send(UiCommand::OpenCatalog(None));
 		} else if sel == pinned_id {
 			crate::ui_commands::message_extras::show_pinned_messages(&state_menu);
 		} else if sel == clear_id {

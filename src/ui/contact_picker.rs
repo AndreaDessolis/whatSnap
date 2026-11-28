@@ -359,7 +359,9 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 		}
 	}
 
-	// A pasted wa.me link, or an unsaved number looked up on WhatsApp.
+	// A pasted wa.me link, or an unsaved number looked up on WhatsApp: rows
+	// that aren't contacts, left out of the spoken count.
+	let rows_before_lookup = labels.len();
 	if !open_chat {
 		// Blocking or adding to a call picks from your contacts only.
 	} else if let Some(lp) = &link_phone {
@@ -405,6 +407,9 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 		}
 	}
 
+	let lookup_row = labels.get(rows_before_lookup).map(|l| l.split('\t').next().unwrap_or(l).to_string());
+	let lookup_rows = labels.len() - rows_before_lookup;
+
 	// Contacts, matched by name and number the way WA Web's contact search
 	// does (never by their About), in address-book order.
 	let mut matched: Vec<&Contact> = s
@@ -444,7 +449,8 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 	let text = if raw_q.is_empty() {
 		String::new()
 	} else {
-		match labels.len() {
+		match labels.len() - lookup_rows {
+			0 if lookup_row.is_some() => lookup_row.unwrap_or_default(),
 			0 => crate::i18n::tr("No contacts found.").to_string(),
 			1 => crate::i18n::tr("1 contact found.").to_string(),
 			n => crate::i18n::tr_fmt("{} contacts found.", &[&n]),

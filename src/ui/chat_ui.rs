@@ -428,7 +428,7 @@ pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 	{
 		let is_online = s.contact_online.get(jid).or_else(|| s.contact_online.get(&norm_jid)).copied().unwrap_or(false);
 		if is_online {
-			return format!("{name} (online)");
+			return format!("{name} ({})", crate::i18n::tr("online"));
 		}
 	}
 	crate::backend::events::format_conv_data_label(jid, &name, &name, kind == 1, kind == 2, presence_label)

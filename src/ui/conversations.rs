@@ -627,12 +627,6 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	crate::ui::owner_draw::install_header(&conv_data_btn, header_bg);
 	top_btns_sizer.add(&conv_data_btn, 1, SizerFlag::Right | SizerFlag::Expand, 5);
 
-	let search_in_conv_btn =
-		Button::builder(&top_btns_panel).with_label(crate::i18n::tr("Search in conversation")).build();
-	search_in_conv_btn.set_font(&theme::Fonts::body());
-	crate::ui::owner_draw::install_icon_button(&search_in_conv_btn, header_bg);
-	top_btns_sizer.add(&search_in_conv_btn, 0, SizerFlag::Right | SizerFlag::AlignCenterVertical, 2);
-
 	let place_call_btn = Button::builder(&top_btns_panel).with_label(crate::i18n::tr("Call")).build();
 	place_call_btn.set_font(&theme::Fonts::body());
 	crate::ui::owner_draw::install_icon_button(&place_call_btn, header_bg);
@@ -648,6 +642,12 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	theme::style_primary_button(&join_call_btn);
 	top_btns_sizer.add(&join_call_btn, 0, SizerFlag::Right | SizerFlag::AlignCenterVertical, 5);
 	join_call_btn.show(false);
+
+	let search_in_conv_btn =
+		Button::builder(&top_btns_panel).with_label(crate::i18n::tr("Search in conversation")).build();
+	search_in_conv_btn.set_font(&theme::Fonts::body());
+	crate::ui::owner_draw::install_icon_button(&search_in_conv_btn, header_bg);
+	top_btns_sizer.add(&search_in_conv_btn, 0, SizerFlag::Right | SizerFlag::AlignCenterVertical, 2);
 
 	let conv_menu_btn = Button::builder(&top_btns_panel).with_label(crate::i18n::tr("More options")).build();
 	conv_menu_btn.set_font(&theme::Fonts::body());

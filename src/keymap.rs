@@ -49,7 +49,7 @@ pub struct ActionDef {
 	pub default: &'static str,
 }
 
-pub const TABS: [&str; 7] = ["Account", "Go", "Chats", "Conversation", "Voice", "Call", "Messages"];
+pub const TABS: [&str; 8] = ["Account", "Edit", "View", "Chat", "Voice", "Call", "Messages", "Help"];
 
 pub const ACTIONS: &[ActionDef] = &[
 	ActionDef { id: "settings", menu_id: Some(MENU_ID_SETTINGS), tab: 0, label: "&Settings...", default: "Ctrl+," },
@@ -57,49 +57,71 @@ pub const ACTIONS: &[ActionDef] = &[
 		id: "accounts",
 		menu_id: Some(MENU_ID_ACCOUNTS),
 		tab: 0,
-		label: "A&ccounts...",
+		label: "&Accounts...",
 		default: "Ctrl+Shift+A",
 	},
 	ActionDef { id: "reconnect", menu_id: Some(MENU_ID_RECONNECT), tab: 0, label: "&Reconnect Now", default: "F5" },
+	ActionDef { id: "exit", menu_id: Some(MENU_ID_EXIT), tab: 0, label: "E&xit whatSnap", default: "Ctrl+Q" },
+	ActionDef { id: "new_chat", menu_id: Some(MENU_ID_NEW_CHAT), tab: 0, label: "&New Chat", default: "Ctrl+N" },
+	ActionDef {
+		id: "new_group",
+		menu_id: Some(MENU_ID_NEW_GROUP),
+		tab: 0,
+		label: "New &Group",
+		default: "Ctrl+Shift+N",
+	},
+	ActionDef {
+		id: "emoji_panel",
+		menu_id: Some(MENU_ID_EMOJI_PANEL),
+		tab: 1,
+		label: "Em&oji...",
+		default: "Alt+Shift+E",
+	},
+	ActionDef {
+		id: "next_spelling_error",
+		menu_id: Some(MENU_ID_NEXT_SPELLING_ERROR),
+		tab: 1,
+		label: "Ne&xt Spelling Error",
+		default: "F7",
+	},
+	ActionDef {
+		id: "sticker_panel",
+		menu_id: Some(MENU_ID_STICKER_PANEL),
+		tab: 1,
+		label: "Stic&kers...",
+		default: "Alt+Shift+S",
+	},
 	ActionDef {
 		id: "go_conversations",
 		menu_id: Some(MENU_ID_NAV_CONVERSATIONS),
-		tab: 1,
+		tab: 2,
 		label: "&Chats",
 		default: "Alt+1",
 	},
-	ActionDef { id: "go_status", menu_id: Some(MENU_ID_NAV_STATUS), tab: 1, label: "&Status", default: "Alt+3" },
-	ActionDef {
-		id: "go_communities",
-		menu_id: Some(MENU_ID_NAV_COMMUNITIES),
-		tab: 1,
-		label: "C&ommunities",
-		default: "Alt+6",
-	},
+	ActionDef { id: "go_calls", menu_id: Some(MENU_ID_NAV_CALLS), tab: 2, label: "&Calls", default: "Alt+2" },
+	ActionDef { id: "go_status", menu_id: Some(MENU_ID_NAV_STATUS), tab: 2, label: "&Status", default: "Alt+3" },
 	ActionDef {
 		id: "go_starred",
 		menu_id: Some(MENU_ID_NAV_STARRED),
-		tab: 1,
+		tab: 2,
 		label: "S&tarred Messages",
 		default: "Alt+4",
 	},
 	ActionDef {
 		id: "go_archived",
 		menu_id: Some(MENU_ID_NAV_ARCHIVED),
-		tab: 1,
+		tab: 2,
 		label: "&Archived Chats",
 		default: "Alt+5",
 	},
-	ActionDef { id: "go_channels", menu_id: Some(MENU_ID_NAV_CHANNELS), tab: 1, label: "C&hannels", default: "Alt+7" },
-	ActionDef { id: "go_calls", menu_id: Some(MENU_ID_NAV_CALLS), tab: 1, label: "&Calls", default: "Alt+2" },
-	ActionDef { id: "new_chat", menu_id: Some(MENU_ID_NEW_CHAT), tab: 2, label: "&New Chat", default: "Ctrl+N" },
 	ActionDef {
-		id: "new_group",
-		menu_id: Some(MENU_ID_NEW_GROUP),
+		id: "go_communities",
+		menu_id: Some(MENU_ID_NAV_COMMUNITIES),
 		tab: 2,
-		label: "New &Group",
-		default: "Ctrl+Shift+N",
+		label: "C&ommunities",
+		default: "Alt+6",
 	},
+	ActionDef { id: "go_channels", menu_id: Some(MENU_ID_NAV_CHANNELS), tab: 2, label: "C&hannels", default: "Alt+7" },
 	ActionDef { id: "search", menu_id: Some(MENU_ID_SEARCH_GLOBAL), tab: 2, label: "&Search", default: "Ctrl+/" },
 	ActionDef {
 		id: "search_in_chat",
@@ -210,27 +232,6 @@ pub const ACTIONS: &[ActionDef] = &[
 		default: "Alt+L",
 	},
 	ActionDef {
-		id: "emoji_panel",
-		menu_id: Some(MENU_ID_EMOJI_PANEL),
-		tab: 3,
-		label: "Em&oji...",
-		default: "Alt+Shift+E",
-	},
-	ActionDef {
-		id: "next_spelling_error",
-		menu_id: Some(MENU_ID_NEXT_SPELLING_ERROR),
-		tab: 3,
-		label: "Ne&xt Spelling Error",
-		default: "F7",
-	},
-	ActionDef {
-		id: "sticker_panel",
-		menu_id: Some(MENU_ID_STICKER_PANEL),
-		tab: 3,
-		label: "Stic&kers...",
-		default: "Alt+Shift+S",
-	},
-	ActionDef {
 		id: message_list::VIEW_TEXT,
 		menu_id: None,
 		tab: 6,
@@ -281,6 +282,13 @@ pub const ACTIONS: &[ActionDef] = &[
 		tab: 6,
 		label: "Selection mode on or off",
 		default: "Ctrl+Space",
+	},
+	ActionDef {
+		id: "help_user_manual",
+		menu_id: Some(MENU_ID_HELP_USER_MANUAL),
+		tab: 7,
+		label: "whatSnap &User Manual",
+		default: "F1",
 	},
 ];
 
@@ -349,6 +357,19 @@ impl Keymap {
 			let shortcut = self.chord_for(action).map(|c| accelerator_text(&c)).unwrap_or_default();
 			wx_utils::set_menu_item_label(&menu_bar, menu_id, crate::i18n::tr(def.label), &shortcut);
 		}
+	}
+
+	/// The menu command whose shortcut `key` is, among those `wanted` accepts:
+	/// for commands with no menu item to carry their accelerator.
+	pub fn menu_command_pressed(&self, key: &KeyboardEvent, wanted: impl Fn(i32) -> bool) -> Option<i32> {
+		let code = key.get_key_code()?;
+		ACTIONS.iter().enumerate().find_map(|(action, def)| {
+			let id = def.menu_id?;
+			self.chord_for(action)
+				.filter(|c| c.matches(code, key.control_down(), key.alt_down(), key.shift_down()))
+				.filter(|_| wanted(id))
+				.map(|_| id)
+		})
 	}
 
 	pub fn is_pressed(&self, id: &str, key: &KeyboardEvent) -> bool {

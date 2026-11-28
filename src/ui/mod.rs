@@ -23,6 +23,7 @@ pub mod spell_check;
 pub mod status_viewer;
 pub mod theme;
 pub mod thumbnails;
+pub mod user_manual;
 pub mod video_player;
 pub mod wake;
 

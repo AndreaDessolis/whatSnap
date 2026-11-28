@@ -25,6 +25,21 @@ pub fn open_url(url: &str) {
 	launch_default_browser(url, BrowserLaunchFlags::Default);
 }
 
+/// Opens a file in the app Windows has for its type, through Explorer like
+/// links, so that app isn't whatSnap's child either.
+pub fn open_file(path: &std::path::Path) {
+	#[cfg(target_os = "windows")]
+	{
+		match through_explorer(&path.to_string_lossy()) {
+			Ok(()) => return,
+			Err(e) => eprintln!("[LINK] opening a file through Explorer failed ({e}); asking explorer.exe"),
+		}
+		let _ = std::process::Command::new("explorer").arg(path).spawn();
+	}
+	#[cfg(not(target_os = "windows"))]
+	launch_default_browser(&format!("file://{}", path.display()), BrowserLaunchFlags::Default);
+}
+
 #[cfg(target_os = "windows")]
 fn through_explorer(url: &str) -> windows::core::Result<()> {
 	use windows::{
