@@ -891,38 +891,6 @@ fn conversation_item_applies(s: &crate::AppState, jid: &str, id: i32) -> bool {
 	}
 }
 
-#[cfg(target_os = "windows")]
-pub fn set_menu_bar_visible(frame: &Frame, visible: bool) {
-	use windows::Win32::{
-		Foundation::HWND,
-		UI::WindowsAndMessaging::{DrawMenuBar, GetMenu, HMENU, SetMenu},
-	};
-	static SAVED_MENU: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-
-	let hwnd = HWND(frame.get_handle().cast());
-	if visible {
-		let saved = SAVED_MENU.swap(0, std::sync::atomic::Ordering::SeqCst);
-		if saved != 0 {
-			unsafe {
-				let _ = SetMenu(hwnd, Some(HMENU(saved as *mut _)));
-				let _ = DrawMenuBar(hwnd);
-			}
-		}
-	} else {
-		let current = unsafe { GetMenu(hwnd) };
-		if !current.0.is_null() {
-			SAVED_MENU.store(current.0 as usize, std::sync::atomic::Ordering::SeqCst);
-			unsafe {
-				let _ = SetMenu(hwnd, None);
-				let _ = DrawMenuBar(hwnd);
-			}
-		}
-	}
-}
-
-#[cfg(not(target_os = "windows"))]
-pub fn set_menu_bar_visible(_frame: &Frame, _visible: bool) {}
-
 /// One row of a menu that changes with what's open: a command, or a line.
 #[derive(Clone, PartialEq)]
 enum MenuEntry {
@@ -1171,95 +1139,6 @@ fn refresh_open_menu_bar(s: &crate::AppState, frame: &Frame) {
 	}
 }
 
-/// The hidden menu bar's Alt key, as Windows does it: a tap of Alt alone
-/// (pressed and let go with no other key) shows the bar and activates it,
-/// and it hides again once Windows leaves menu mode, whether by Escape, a
-/// command, a click elsewhere or Alt+Tab. An Alt shortcut never shows it.
-struct AltTap {
-	timer: Rc<Timer<Frame>>,
-	phase: Rc<std::cell::Cell<AltPhase>>,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum AltPhase {
-	Idle,
-	Held { chord: bool },
-	Shown { entered: bool, ticks: u32 },
-}
-
-impl AltTap {
-	fn new(frame: Frame) -> Self {
-		let timer = Rc::new(Timer::new(&frame));
-		let phase = Rc::new(std::cell::Cell::new(AltPhase::Idle));
-		let (tick_phase, tick_timer) = (phase.clone(), timer.clone());
-		timer.on_tick(move |_| {
-			let next = match tick_phase.get() {
-				AltPhase::Held { .. } if alt_is_down() => return,
-				AltPhase::Held { chord: true } | AltPhase::Idle => AltPhase::Idle,
-				AltPhase::Held { chord: false } => {
-					set_menu_bar_visible(&frame, true);
-					enter_menu_bar(&frame);
-					AltPhase::Shown { entered: false, ticks: 0 }
-				}
-				AltPhase::Shown { entered, ticks } => {
-					if in_menu_mode() {
-						AltPhase::Shown { entered: true, ticks }
-					} else if entered || ticks > 20 {
-						set_menu_bar_visible(&frame, false);
-						AltPhase::Idle
-					} else {
-						AltPhase::Shown { entered, ticks: ticks + 1 }
-					}
-				}
-			};
-			tick_phase.set(next);
-			if next == AltPhase::Idle {
-				tick_timer.stop();
-			}
-		});
-		Self { timer, phase }
-	}
-
-	fn key_down(&self, key: &wxdragon::event::KeyboardEvent) {
-		let alt_alone = key.get_key_code() == Some(307) && !key.control_down() && !key.shift_down();
-		match self.phase.get() {
-			AltPhase::Idle if alt_alone => {
-				self.phase.set(AltPhase::Held { chord: false });
-				self.timer.start(30, false);
-			}
-			AltPhase::Held { .. } if !alt_alone => self.phase.set(AltPhase::Held { chord: true }),
-			_ => {}
-		}
-	}
-}
-
-#[cfg(target_os = "windows")]
-fn alt_is_down() -> bool {
-	use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_MENU};
-	unsafe { GetAsyncKeyState(VK_MENU.0 as i32) < 0 }
-}
-
-#[cfg(not(target_os = "windows"))]
-fn alt_is_down() -> bool {
-	false
-}
-
-/// Activates the menu bar the way letting go of Alt does.
-#[cfg(target_os = "windows")]
-fn enter_menu_bar(frame: &Frame) {
-	use windows::Win32::{
-		Foundation::{HWND, LPARAM, WPARAM},
-		UI::WindowsAndMessaging::{PostMessageW, SC_KEYMENU, WM_SYSCOMMAND},
-	};
-	let hwnd = HWND(frame.get_handle().cast());
-	unsafe {
-		let _ = PostMessageW(Some(hwnd), WM_SYSCOMMAND, WPARAM(SC_KEYMENU as usize), LPARAM(0));
-	}
-}
-
-#[cfg(not(target_os = "windows"))]
-fn enter_menu_bar(_frame: &Frame) {}
-
 thread_local! {
 	/// The menu bar not on the window: the one with the Edit menu while no chat
 	/// is open, the one without it while one is.
@@ -1395,9 +1274,6 @@ fn fit_menu_bar(s: &crate::AppState, frame: &Frame) {
 	// The changing menus of this bar were filled for the other one.
 	MENU_LAYOUTS.with(|l| l.borrow_mut().clear());
 	s.keymap.apply(frame);
-	if !s.settings.show_menu_bar {
-		set_menu_bar_visible(frame, false);
-	}
 }
 
 pub fn build_main_window() -> WindowParts {
@@ -1442,11 +1318,6 @@ pub fn build_main_window() -> WindowParts {
 
 	frame.set_menu_bar(build_menu_bar(&tab_order, false));
 	SPARE_MENU_BAR.with(|spare| *spare.borrow_mut() = Some(build_menu_bar(&tab_order, true)));
-
-	let saved_settings = crate::settings::Settings::load();
-	if !saved_settings.show_menu_bar {
-		set_menu_bar_visible(&frame, false);
-	}
 
 	let content_panel = Panel::builder(&main_panel).build();
 	theme::style_content(&content_panel);
@@ -2720,7 +2591,6 @@ pub fn bind_input_handlers(
 	let announce_typing_check = parts.settings_dialog.announce_typing_check;
 	let announce_recording_check = parts.settings_dialog.announce_recording_check;
 	let tray_icon_check = parts.settings_dialog.tray_icon_check;
-	let show_menu_bar_check = parts.settings_dialog.show_menu_bar_check;
 	let autostart_check = parts.settings_dialog.autostart_check;
 	let start_maximized_check_open = parts.settings_dialog.start_maximized_check;
 	let check_updates_check_open = parts.settings_dialog.check_updates_check;
@@ -2773,7 +2643,6 @@ pub fn bind_input_handlers(
 		announce_typing_check.set_value(s.settings.announce_typing);
 		announce_recording_check.set_value(s.settings.announce_recording);
 		tray_icon_check.set_value(s.settings.show_tray_icon);
-		show_menu_bar_check.set_value(s.settings.show_menu_bar);
 		meta_ai_enabled_check_open.set_value(s.settings.meta_ai_enabled);
 		verbose_logging_check_open.set_value(s.settings.verbose_backend_logging);
 		start_maximized_check_open.set_value(s.settings.start_maximized);
@@ -3236,13 +3105,9 @@ pub fn bind_input_handlers(
 	let tx_voice_keys = ui_tx.clone();
 	let state_voice_keys = state.clone();
 	let frame_voice_keys = parts.frame;
-	let alt_tap = AltTap::new(parts.frame);
 	let attach_key_btn = parts.conversations_parts.add_attachment_btn;
 	parts.frame.on_char_hook(move |event| {
 		if let WindowEventData::Keyboard(ref key_event) = event {
-			if !state_voice_keys.borrow().settings.show_menu_bar {
-				alt_tap.key_down(key_event);
-			}
 			let chat_command = unbound_shortcut(&state_voice_keys.borrow(), key_event, &frame_voice_keys);
 			if let Some(id) = chat_command {
 				unsafe {
@@ -3613,7 +3478,6 @@ pub fn bind_input_handlers(
 	let announce_typing_check_ok = parts.settings_dialog.announce_typing_check;
 	let announce_recording_check_ok = parts.settings_dialog.announce_recording_check;
 	let tray_icon_check_ok = parts.settings_dialog.tray_icon_check;
-	let show_menu_bar_check_ok = parts.settings_dialog.show_menu_bar_check;
 	let autostart_check_ok = parts.settings_dialog.autostart_check;
 	let start_maximized_check_ok = parts.settings_dialog.start_maximized_check;
 	let check_updates_check_ok = parts.settings_dialog.check_updates_check;
@@ -3680,8 +3544,6 @@ pub fn bind_input_handlers(
 		s.settings.announce_typing = announce_typing_check_ok.is_checked();
 		s.settings.announce_recording = announce_recording_check_ok.is_checked();
 		s.settings.show_tray_icon = tray_icon_check_ok.is_checked();
-		s.settings.show_menu_bar = show_menu_bar_check_ok.is_checked();
-		set_menu_bar_visible(&frame_shortcuts_save, s.settings.show_menu_bar);
 		s.settings.meta_ai_enabled = meta_ai_enabled_check_ok.is_checked();
 		s.settings.verbose_backend_logging = verbose_logging_check_ok.is_checked();
 		s.settings.start_maximized = start_maximized_check_ok.is_checked();
