@@ -62,6 +62,7 @@ pub fn show(parent: &impl WxWidget, rows: &[AccountRow], active: &str, focus: Op
 	outer.add(&panel, 1, SizerFlag::Expand, 0);
 	dialog.set_sizer(outer, true);
 	dialog.center();
+	theme::match_theme(&dialog);
 
 	for row in rows {
 		list.append(&row.label);
@@ -207,6 +208,7 @@ pub fn ask_notifications(
 	outer.add(&panel, 1, SizerFlag::Expand, 0);
 	dialog.set_sizer(outer, true);
 	dialog.center();
+	theme::match_theme(&dialog);
 	crate::ui::keys::escape_cancels_anywhere(dialog);
 	message_combo.set_focus();
 

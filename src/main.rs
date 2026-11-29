@@ -430,6 +430,7 @@ struct AppState {
 	own_about_duration: i64,
 	own_about_loaded: bool,
 	default_timer: Option<i64>,
+	open_settings_at: Option<(usize, Option<String>)>,
 	chat_filter: usize,
 	favorite_jids: Vec<String>,
 	chat_lists: Vec<ui_commands::chat_lists::ChatList>,
@@ -686,7 +687,9 @@ fn main() {
 				// that just ended), so NVDA reads out whose note is starting
 				// and Space pauses the one actually playing.
 				let finished_id = s.playing_msg_id.clone().unwrap_or_default();
-				if let Some(next_id) = whatsnap::next_sequential_voice(&s.messages, &finished_id).map(|m| m.id.clone())
+				if s.settings.voice_autoplay_next
+					&& let Some(next_id) =
+						whatsnap::next_sequential_voice(&s.messages, &finished_id).map(|m| m.id.clone())
 				{
 					let index_of = |id: &str| {
 						s.display_items.iter().position(|item| match item {
@@ -1086,6 +1089,7 @@ pub(crate) fn new_app_state(
 		own_about_duration: -1,
 		own_about_loaded: false,
 		default_timer: None,
+		open_settings_at: None,
 		chat_filter: 0,
 		favorite_jids: Vec::new(),
 		chat_lists: Vec::new(),

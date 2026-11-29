@@ -495,13 +495,24 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 		})
 		.unwrap_or_default();
 	let labels: Vec<&str> = MODES.iter().map(|(_, label)| crate::i18n::tr(label)).collect();
-	let dialog = SingleChoiceDialog::builder(
-		&parts.frame,
-		crate::i18n::tr("Who can see your status updates:"),
-		crate::i18n::tr("Status Privacy"),
-		&labels,
-	)
-	.build();
+	let settings_shown = parts.settings_dialog.dialog.is_shown();
+	let dialog = if settings_shown {
+		SingleChoiceDialog::builder(
+			&parts.settings_dialog.dialog,
+			crate::i18n::tr("Who can see your status updates:"),
+			crate::i18n::tr("Status Privacy"),
+			&labels,
+		)
+		.build()
+	} else {
+		SingleChoiceDialog::builder(
+			&parts.frame,
+			crate::i18n::tr("Who can see your status updates:"),
+			crate::i18n::tr("Status Privacy"),
+			&labels,
+		)
+		.build()
+	};
 	dialog.set_selection(MODES.iter().position(|(mode, _)| *mode == current).unwrap_or(0) as i32);
 	if dialog.show_modal() != wxdragon::id::ID_OK {
 		return;
@@ -537,9 +548,18 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 				crate::i18n::tr("Only checked contacts will see your status updates"),
 			)
 		};
-		let Some(picked) =
+		let picked = if parts.settings_dialog.dialog.is_shown() {
+			crate::ui::dialogs::privacy_list_picker::pick_contacts(
+				&parts.settings_dialog.dialog,
+				title,
+				hint,
+				&contacts,
+				preset,
+			)
+		} else {
 			crate::ui::dialogs::privacy_list_picker::pick_contacts(&parts.frame, title, hint, &contacts, preset)
-		else {
+		};
+		let Some(picked) = picked else {
 			return;
 		};
 		if mode == "only" && picked.is_empty() {

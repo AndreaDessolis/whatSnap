@@ -262,6 +262,12 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleSetAppPrefs(cmd.Data)
 	case "sync_settings":
 		acc.handleSyncSettings(cmd.Data)
+	case "get_synced_settings":
+		acc.handleGetSyncedSettings(conn)
+	case "store_synced_settings":
+		acc.handleStoreSyncedSettings(cmd.Data)
+	case "seed_synced_settings":
+		acc.handleSeedSyncedSettings(cmd.Data)
 	case "sync_chat_tone":
 		acc.handleSyncChatTone(cmd.Data)
 	case "get_privacy_settings":
@@ -522,10 +528,6 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleSetScreenShare(cmd.Data)
 	case "set_call_options":
 		acc.handleSetCallOptions(cmd.Data)
-
-	case "update_settings":
-		fmt.Println("Received update_settings command:", string(cmd.Data))
-		acc.sendEvent(conn, "settings_updated", map[string]interface{}{"status": "success"})
 
 	case "send_attachment":
 		acc.handleSendAttachment(conn, cmd.Data)

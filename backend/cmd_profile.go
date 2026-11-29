@@ -107,5 +107,7 @@ func privacySettingsToMap(settings *types.PrivacySettings) map[string]interface{
 		"readreceipts": string(settings.ReadReceipts),
 		"online":       string(settings.Online),
 		"calladd":      string(settings.CallAdd),
+		"messages":     string(settings.Messages),
+		"defense":      string(settings.Defense),
 	}
 }

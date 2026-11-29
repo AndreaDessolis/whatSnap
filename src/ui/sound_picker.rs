@@ -89,6 +89,18 @@ thread_local! {
 	static EXTRAS: RefCell<HashMap<i32, Extra>> = RefCell::new(HashMap::new());
 }
 
+fn browse_base_label(what: &str) -> &'static str {
+	match what {
+		"Message Tone" => crate::i18n::tr("Choose Message Tone File..."),
+		"Group Tone" => crate::i18n::tr("Choose Group Tone File..."),
+		"Call Ringtone" => crate::i18n::tr("Choose Call Ringtone File..."),
+		"Group Call Ringtone" => crate::i18n::tr("Choose Group Call Ringtone File..."),
+		"Notification Tone" => crate::i18n::tr("Choose Notification Tone File..."),
+		"Ringtone" => crate::i18n::tr("Choose Ringtone File..."),
+		_ => crate::i18n::tr("Choose Sound File..."),
+	}
+}
+
 impl SoundPicker {
 	/// `what` names the sound on the browse button, which a screen reader
 	/// reads on its own ("Choose Message Tone File..."). `default_label` is
@@ -104,8 +116,8 @@ impl SoundPicker {
 		combo.set_selection(0);
 		sizer.add(&combo, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 12);
 
-		let browse_label = crate::i18n::tr_str(&format!("Choose {what} File..."));
-		let browse = Button::builder(panel).with_label(&browse_label).build();
+		let browse_label = browse_base_label(what);
+		let browse = Button::builder(panel).with_label(browse_label).build();
 		dialog_look::pill_button(&browse, false, theme::Palette::CONTENT_BG());
 		browse.enable(false);
 		sizer.add(&browse, 0, SizerFlag::Left | SizerFlag::Top | SizerFlag::Bottom, 8);
@@ -155,12 +167,11 @@ impl SoundPicker {
 	fn set_file(&self, path: &str) {
 		self.browse.set_name(path);
 		let what = EXTRAS.with(|extras| extras.borrow().get(&self.browse.get_id()).map(|e| e.what.clone()));
-		let what = what.unwrap_or_else(|| "Sound".to_string());
-		let label_base = crate::i18n::tr_str(&format!("Choose {what} File..."));
-		let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned());
+		let label_base = browse_base_label(what.as_deref().unwrap_or(""));
+		let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().replace('&', "&&"));
 		match name {
 			Some(name) => self.browse.set_label(&format!("{label_base} ({name})")),
-			None => self.browse.set_label(&label_base),
+			None => self.browse.set_label(label_base),
 		}
 		if let Some(parent) = self.browse.get_parent() {
 			parent.layout();
@@ -217,6 +228,11 @@ impl SoundPicker {
 	/// Drops what [`Self::new`] kept for a picker in a dialog being destroyed.
 	pub fn forget(&self) {
 		EXTRAS.with(|extras| extras.borrow_mut().remove(&self.browse.get_id()));
+	}
+
+	pub fn enable(&self, enabled: bool) {
+		self.combo.enable(enabled);
+		self.browse.enable(enabled && self.is_custom());
 	}
 
 	fn play(&self) {

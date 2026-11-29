@@ -86,6 +86,24 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			let _ = state.borrow().ws_tx.send(payload.to_string());
 			let payload = serde_json::json!({ "action": "get_joinable_calls" });
 			let _ = state.borrow().ws_tx.send(payload.to_string());
+			// This account's own synced settings (theme, tones, Enter is send...).
+			let payload = serde_json::json!({ "action": "get_synced_settings" });
+			let _ = state.borrow().ws_tx.send(payload.to_string());
+			// Settings opened while offline: what it couldn't load then.
+			if parts.settings_dialog.dialog.is_shown() {
+				let s = state.borrow();
+				for action in ["get_own_profile", "get_default_timer", "get_privacy_settings", "get_app_prefs"] {
+					let _ = s.ws_tx.send(serde_json::json!({ "action": action }).to_string());
+				}
+				for control in parts.settings_dialog.privacy_controls() {
+					if control.except_btn.is_some() {
+						let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
+						let _ = s.ws_tx.send(payload.to_string());
+					}
+				}
+				drop(s);
+				parts.settings_dialog.show_name(None, true);
+			}
 			crate::ui_commands::calls::send_call_options(&state.borrow());
 
 			{
@@ -441,26 +459,31 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				{
 					crate::platform::autostart::set_enabled(on);
 				}
+				if parts.settings_dialog.dialog.is_shown() {
+					parts.settings_dialog.autostart_check.set_value(crate::platform::autostart::is_enabled());
+				}
 				return true;
 			}
-			let mut s = state.borrow_mut();
-			let old_theme = s.settings.theme;
-			if !s.settings.apply_synced(name, &value) {
-				return true;
+			let mut values = serde_json::Map::new();
+			values.insert(name.to_string(), value);
+			take_synced_values(state, parts, &values);
+		}
+		"synced_settings" => {
+			let Some(values) = val.get("data").and_then(|d| d.as_object()) else { return true };
+			// An account from before synced settings were kept per account
+			// starts with what the window has now.
+			let seed: serde_json::Map<String, serde_json::Value> = state
+				.borrow()
+				.settings
+				.synced_values()
+				.into_iter()
+				.filter(|(name, _)| !values.contains_key(name))
+				.collect();
+			if !seed.is_empty() {
+				let payload = serde_json::json!({ "action": "seed_synced_settings", "data": seed });
+				let _ = state.borrow().ws_tx.send(payload.to_string());
 			}
-			s.settings.save();
-			let theme = s.settings.theme;
-			crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
-			let settings = s.settings.clone();
-			drop(s);
-			if parts.settings_dialog.dialog.is_shown() {
-				parts.settings_dialog.show_chat_settings(&settings);
-				parts.settings_dialog.sounds_check.set_value(settings.sounds_enabled);
-				parts.settings_dialog.notifications_check.set_value(settings.notifications_enabled);
-			}
-			if theme != old_theme {
-				wxdragon::call_after(Box::new(move || crate::ui::theme::change_theme(theme)));
-			}
+			take_synced_values(state, parts, values);
 		}
 		"chat_tone" => {
 			let Some(data) = val.get("data") else { return true };
@@ -484,4 +507,38 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		_ => return false,
 	}
 	true
+}
+
+/// Settings synced from the account's other devices, or the account's own
+/// ones when the window switches to it.
+fn take_synced_values(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	values: &serde_json::Map<String, serde_json::Value>,
+) {
+	let mut s = state.borrow_mut();
+	let old_theme = s.settings.theme;
+	let changed = s.settings.apply_synced_values(values);
+	if changed.is_empty() {
+		return;
+	}
+	s.settings.save();
+	let theme = s.settings.theme;
+	crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
+	let settings = s.settings.clone();
+	drop(s);
+	if parts.settings_dialog.dialog.is_shown() {
+		for name in &changed {
+			parts.settings_dialog.apply_synced_setting(name, &settings);
+		}
+	}
+	if theme != old_theme {
+		let settings_dlg = parts.settings_dialog;
+		wxdragon::call_after(Box::new(move || {
+			crate::ui::theme::change_theme(theme);
+			if settings_dlg.dialog.is_shown() {
+				settings_dlg.match_theme();
+			}
+		}));
+	}
 }
