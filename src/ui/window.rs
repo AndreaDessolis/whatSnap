@@ -2596,16 +2596,11 @@ pub fn bind_input_handlers(
 	state.borrow_mut().keymap = keymap;
 	let pending_shortcuts: Rc<std::cell::RefCell<Option<crate::keymap::Keymap>>> = Rc::default();
 
-	let settings_accounts_state: Rc<std::cell::RefCell<(Vec<String>, String)>> =
-		Rc::new(std::cell::RefCell::new((Vec::new(), String::new())));
 	let refresh_settings_accounts = {
 		let state = state.clone();
 		let settings_parts = parts.settings_dialog;
-		let accounts_state = settings_accounts_state.clone();
 		move |focus: Option<&str>| {
 			let (rows, active) = crate::ui_commands::accounts::account_rows_and_active(&state);
-			let ids: Vec<String> = rows.iter().map(|r| r.id.clone()).collect();
-			*accounts_state.borrow_mut() = (ids, active.clone());
 			settings_parts.show_accounts(&rows, &active, focus);
 			let (name, phone) = crate::ui_commands::accounts::active_summary(&state);
 			settings_parts.show_account_summary(&name, &phone);
@@ -3466,6 +3461,8 @@ pub fn bind_input_handlers(
 		if !map.is_empty() {
 			let _ = s.ws_tx.send(serde_json::json!({"action": "sync_settings", "data": map}).to_string());
 		}
+		let payload = serde_json::json!({"action": "store_synced_settings", "data": {"is24Hour": s.settings.clock_24h}});
+		let _ = s.ws_tx.send(payload.to_string());
 		let tray_restore = s.settings.show_tray_icon && s.main_ui_shown;
 		drop(s);
 		apply_tray_restore(tray_restore);
@@ -3561,7 +3558,8 @@ pub fn bind_input_handlers(
 		      -> bool {
 			let dirty = pending_shortcuts_leave.borrow().is_some()
 				|| settings_parts.autostart_check.is_checked() != crate::platform::autostart::is_enabled()
-				|| settings_parts.has_unsaved_local_changes(&state.borrow().settings);
+				|| settings_parts.has_unsaved_local_changes(&state.borrow().settings)
+				|| settings_parts.has_unsaved_account_changes(&state.borrow());
 			if !dirty {
 				return true;
 			}
@@ -3591,19 +3589,16 @@ pub fn bind_input_handlers(
 
 	let selected_account_id = {
 		let list = parts.settings_dialog.accounts_list;
-		let accounts_state = settings_accounts_state.clone();
 		move || -> Option<String> {
-			let idx = list.get_selection()? as usize;
-			accounts_state.borrow().0.get(idx).cloned()
+			crate::ui::dialogs::settings_dialog::shown_account_at(list.get_selection()? as usize)
 		}
 	};
 
 	let settings_parts_acc_sel = parts.settings_dialog;
-	let accounts_state_sel = settings_accounts_state.clone();
 	let selected_id_sel = selected_account_id.clone();
 	parts.settings_dialog.accounts_list.on_selection_changed(move |_| {
 		let sel = selected_id_sel();
-		let active = accounts_state_sel.borrow().1.clone();
+		let active = crate::ui::dialogs::settings_dialog::shown_active_account();
 		settings_parts_acc_sel.update_accounts_buttons(sel.as_deref(), &active);
 	});
 
@@ -3612,12 +3607,11 @@ pub fn bind_input_handlers(
 		let settings_parts = parts.settings_dialog;
 		let state = state.clone();
 		let parts = Rc::clone(parts);
-		let accounts_state = settings_accounts_state.clone();
 		let selected_id = selected_account_id.clone();
 		let confirm_leave = confirm_leave_unsaved.clone();
 		move || {
 			let Some(target) = selected_id() else { return };
-			if accounts_state.borrow().1 == target {
+			if crate::ui::dialogs::settings_dialog::shown_active_account() == target {
 				return;
 			}
 			if !confirm_leave(settings_dialog, settings_parts, &state) {
@@ -3632,7 +3626,6 @@ pub fn bind_input_handlers(
 	parts.settings_dialog.accounts_switch_btn.on_click(move |_| switch_click());
 	let switch_double_click = trigger_account_switch.clone();
 	parts.settings_dialog.accounts_list.on_item_double_clicked(move |_| switch_double_click());
-	let accounts_state_enter = settings_accounts_state.clone();
 	let selected_id_enter = selected_account_id.clone();
 	parts.settings_dialog.accounts_list.on_key_down(move |event| {
 		if let WindowEventData::Keyboard(ref key) = event
@@ -3640,7 +3633,7 @@ pub fn bind_input_handlers(
 			&& !key.control_down()
 			&& !key.alt_down()
 			&& !key.shift_down()
-			&& selected_id_enter().is_some_and(|id| accounts_state_enter.borrow().1 != id)
+			&& selected_id_enter().is_some_and(|id| crate::ui::dialogs::settings_dialog::shown_active_account() != id)
 		{
 			trigger_account_switch();
 			event.skip(false);
@@ -3864,6 +3857,14 @@ pub fn bind_input_handlers(
 			}
 			if !synced.is_empty() {
 				let _ = s.ws_tx.send(serde_json::json!({"action": "sync_settings", "data": synced}).to_string());
+			}
+			// WhatsApp only takes the clock format from the phone; the account
+			// keeps this computer's choice so the phone's older one doesn't
+			// come back on the next connect.
+			if s.settings.clock_24h != old_clock_24h {
+				let payload =
+					serde_json::json!({"action": "store_synced_settings", "data": {"is24Hour": s.settings.clock_24h}});
+				let _ = s.ws_tx.send(payload.to_string());
 			}
 
 			let new_name = settings_parts_ok.name_field.get_value();

@@ -1263,6 +1263,15 @@ pub fn set_device_combo(combo: &ComboBox, names: &[String], selected: Option<&st
 	combo.set_selection(idx as u32);
 }
 
+/// The device picked, or the saved one while it isn't plugged in: it shows
+/// as Default then, and Save shouldn't forget it.
+fn device_choice(combo: &ComboBox, present: &[String], saved: &Option<String>) -> Option<String> {
+	match device_combo_value(combo) {
+		None if saved.as_ref().is_some_and(|name| !present.contains(name)) => saved.clone(),
+		picked => picked,
+	}
+}
+
 pub fn device_combo_value(combo: &ComboBox) -> Option<String> {
 	if combo.get_selection() == Some(0) {
 		return None;
@@ -1547,16 +1556,63 @@ impl SettingsDialogParts {
 		settings.voice_message_noise_suppression = self.voice_message_noise_suppression_check.is_checked();
 		settings.voice_message_stereo = self.voice_message_stereo_check.is_checked();
 		settings.dual_stream_screen_share = self.dual_stream_screen_share_check.is_checked();
-		settings.input_device_name = device_combo_value(&self.input_device_combo);
-		settings.camera_device_name = device_combo_value(&self.camera_device_combo);
-		settings.output_device_name = device_combo_value(&self.output_device_combo);
-		settings.call_output_device_name = device_combo_value(&self.call_output_device_combo);
+		use crate::audio::devices::{input_device_names, output_device_names};
+		let outputs = output_device_names();
+		settings.input_device_name =
+			device_choice(&self.input_device_combo, &input_device_names(), &settings.input_device_name);
+		settings.camera_device_name = device_choice(
+			&self.camera_device_combo,
+			&crate::calls::video_devices::camera_names(),
+			&settings.camera_device_name,
+		);
+		settings.output_device_name = device_choice(&self.output_device_combo, &outputs, &settings.output_device_name);
+		settings.call_output_device_name =
+			device_choice(&self.call_output_device_combo, &outputs, &settings.call_output_device_name);
 		self.read_chat_settings(settings);
+	}
+
+	/// Edits to what belongs to the WhatsApp account (name, About, timer,
+	/// privacy, media preferences) that Save hasn't sent yet.
+	pub fn has_unsaved_account_changes(&self, s: &crate::AppState) -> bool {
+		if self.name_field.get_value() != s.own_push_name {
+			return true;
+		}
+		if s.own_about_loaded {
+			let duration = combo_value(&self.about_duration_combo, ABOUT_DURATION_CHOICES);
+			if self.about_field.get_value() != s.own_about
+				|| duration != shown_value(ABOUT_DURATION_CHOICES, &s.own_about_duration.to_string())
+			{
+				return true;
+			}
+		}
+		if let Some(current) = s.default_timer
+			&& combo_value(&self.default_timer_combo, DEFAULT_TIMER_CHOICES)
+				!= shown_value(DEFAULT_TIMER_CHOICES, &current.to_string())
+		{
+			return true;
+		}
+		if s.privacy_settings_loaded {
+			if self.read_receipts_change(&s.privacy_settings).is_some() || !s.privacy_list_edits.is_empty() {
+				return true;
+			}
+			let changed = self.privacy_controls().into_iter().any(|control| {
+				let server = s.privacy_settings.get(control.name).cloned().unwrap_or_default();
+				combo_value(&control.combo, control.choices) != shown_value(control.choices, &server)
+			});
+			if changed {
+				return true;
+			}
+		}
+		s.app_prefs.as_ref().is_some_and(|loaded| !self.app_prefs_changes(loaded).is_empty())
 	}
 
 	pub fn has_unsaved_local_changes(&self, saved: &crate::settings::Settings) -> bool {
 		let mut probe = saved.clone();
 		self.read_all_settings(&mut probe);
+		// A speed the list doesn't have shows as the nearest one it has.
+		if (probe.audio_speed() - saved.audio_speed()).abs() < 0.01 {
+			probe.audio_speed = saved.audio_speed;
+		}
 		serde_json::to_value(&probe).ok() != serde_json::to_value(saved).ok()
 	}
 
@@ -1810,6 +1866,9 @@ impl SettingsDialogParts {
 	}
 
 	pub fn show_accounts(&self, rows: &[crate::ui::dialogs::accounts::AccountRow], active: &str, focus: Option<&str>) {
+		SHOWN_ACCOUNTS.with(|shown| {
+			*shown.borrow_mut() = (rows.iter().map(|r| r.id.clone()).collect(), active.to_string());
+		});
 		self.accounts_list.clear();
 		for row in rows {
 			self.accounts_list.append(&row.label);
@@ -1858,6 +1917,22 @@ impl SettingsDialogParts {
 		self.about_field.enable(about.is_some());
 		self.about_duration_combo.enable(about.is_some());
 	}
+}
+
+thread_local! {
+	/// The accounts in the list on the Account page, row by row, and which is
+	/// on screen; set whenever the list is filled.
+	static SHOWN_ACCOUNTS: RefCell<(Vec<String>, String)> = const { RefCell::new((Vec::new(), String::new())) };
+}
+
+/// The account on row `row` of the Account page's list.
+pub fn shown_account_at(row: usize) -> Option<String> {
+	SHOWN_ACCOUNTS.with(|shown| shown.borrow().0.get(row).cloned())
+}
+
+/// The account on screen, as the Account page's list was filled.
+pub fn shown_active_account() -> String {
+	SHOWN_ACCOUNTS.with(|shown| shown.borrow().1.clone())
 }
 
 pub fn media_cache_folder(account_id: &str) -> std::path::PathBuf {

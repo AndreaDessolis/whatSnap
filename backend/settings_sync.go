@@ -58,7 +58,7 @@ func (acc *Account) storeSyncedValue(name string, value interface{}, keepExistin
 // WhatsApp name (isEnterToSendEnabled, appTheme...).
 func (acc *Account) syncedValues() map[string]interface{} {
 	out := map[string]interface{}{}
-	rows, err := acc.db.Query(`SELECT key, CAST(value AS TEXT) FROM app_settings WHERE key LIKE ?`, syncedValueKey+"%")
+	rows, err := acc.db.Query(`SELECT key, CAST(value AS TEXT) FROM app_settings WHERE substr(key, 1, ?) = ?`, len(syncedValueKey), syncedValueKey)
 	if err != nil {
 		return out
 	}
@@ -78,6 +78,19 @@ func (acc *Account) syncedValues() map[string]interface{} {
 
 func (acc *Account) handleGetSyncedSettings(conn net.Conn) {
 	acc.sendEvent(conn, "synced_settings", acc.syncedValues())
+}
+
+// handleStoreSyncedSettings keeps values chosen on this computer that
+// WhatsApp has no settings sync for (the clock format, which only the phone
+// sends), so they stay this account's choice. Nothing is sent anywhere.
+func (acc *Account) handleStoreSyncedSettings(raw json.RawMessage) {
+	var values map[string]interface{}
+	if json.Unmarshal(raw, &values) != nil {
+		return
+	}
+	for name, value := range values {
+		acc.storeSyncedValue(name, value, false)
+	}
 }
 
 // handleSeedSyncedSettings takes the window's current values for the synced

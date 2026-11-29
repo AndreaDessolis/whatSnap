@@ -264,6 +264,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleSyncSettings(cmd.Data)
 	case "get_synced_settings":
 		acc.handleGetSyncedSettings(conn)
+	case "store_synced_settings":
+		acc.handleStoreSyncedSettings(cmd.Data)
 	case "seed_synced_settings":
 		acc.handleSeedSyncedSettings(cmd.Data)
 	case "sync_chat_tone":

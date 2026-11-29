@@ -89,6 +89,21 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			// This account's own synced settings (theme, tones, Enter is send...).
 			let payload = serde_json::json!({ "action": "get_synced_settings" });
 			let _ = state.borrow().ws_tx.send(payload.to_string());
+			// Settings opened while offline: what it couldn't load then.
+			if parts.settings_dialog.dialog.is_shown() {
+				let s = state.borrow();
+				for action in ["get_own_profile", "get_default_timer", "get_privacy_settings", "get_app_prefs"] {
+					let _ = s.ws_tx.send(serde_json::json!({ "action": action }).to_string());
+				}
+				for control in parts.settings_dialog.privacy_controls() {
+					if control.except_btn.is_some() {
+						let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
+						let _ = s.ws_tx.send(payload.to_string());
+					}
+				}
+				drop(s);
+				parts.settings_dialog.show_name(None, true);
+			}
 			crate::ui_commands::calls::send_call_options(&state.borrow());
 
 			{

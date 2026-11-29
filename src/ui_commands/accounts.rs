@@ -936,13 +936,11 @@ pub(crate) fn open_accounts(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPart
 	if !parts.login_panel.is_shown() {
 		if parts.settings_dialog.dialog.is_shown() {
 			parts.settings_dialog.select_category(crate::ui::dialogs::settings_dialog::CATEGORY_ACCOUNT);
-			if let Some(target_id) = focus.as_deref() {
-				let (rows, active) = account_rows_and_active(state);
-				if let Some(pos) = rows.iter().position(|r| r.id == target_id) {
-					parts.settings_dialog.accounts_list.set_selection(pos as u32, true);
-					parts.settings_dialog.update_accounts_buttons(Some(target_id), &active);
-				}
-			}
+			// Filled again, so the rows match the accounts there are now.
+			let (rows, active) = account_rows_and_active(state);
+			parts.settings_dialog.show_accounts(&rows, &active, focus.as_deref());
+			let (name, phone) = active_summary(state);
+			parts.settings_dialog.show_account_summary(&name, &phone);
 			parts.settings_dialog.accounts_list.set_focus();
 			parts.settings_dialog.dialog.raise();
 			return;

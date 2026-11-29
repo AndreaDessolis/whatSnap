@@ -247,6 +247,20 @@ fn synced_tone(on: bool, tone: u8) -> serde_json::Value {
 	}
 }
 
+/// A chat turned on back when reading aloud was a switch also read your own
+/// messages if Settings said so; it keeps doing that.
+fn upgrade_chat_read_aloud(obj: &mut serde_json::Map<String, serde_json::Value>) {
+	if obj.get("announce_outgoing").and_then(|v| v.as_bool()) != Some(true) {
+		return;
+	}
+	let Some(chats) = obj.get_mut("chat_notifications").and_then(|c| c.as_object_mut()) else { return };
+	for notify in chats.values_mut() {
+		if let Some(announce) = notify.get_mut("announce").filter(|a| a.as_bool() == Some(true)) {
+			*announce = "all".into();
+		}
+	}
+}
+
 fn settings_path() -> PathBuf {
 	crate::platform::paths::app_data_dir().join("settings.json")
 }
@@ -255,6 +269,9 @@ impl Settings {
 	pub fn load() -> Self {
 		let Some(raw) = std::fs::read_to_string(settings_path()).ok() else { return Self::default() };
 		let Ok(mut value) = serde_json::from_str::<serde_json::Value>(&raw) else { return Self::default() };
+		if let Some(obj) = value.as_object_mut() {
+			upgrade_chat_read_aloud(obj);
+		}
 		// Calls used to share the one output device with alerts. Settings
 		// saved before the split carry on using that device for calls too.
 		if let Some(obj) = value.as_object_mut()
@@ -296,6 +313,7 @@ impl Settings {
 		if !recognized.iter().any(|k| obj.contains_key(*k)) {
 			return Err(crate::i18n::tr("The file does not appear to contain whatSnap settings").to_string());
 		}
+		upgrade_chat_read_aloud(obj);
 
 		if !obj.contains_key("call_output_device_name") {
 			let inherited = obj.get("output_device_name").cloned().unwrap_or(serde_json::Value::Null);
@@ -475,9 +493,16 @@ impl Settings {
 	pub fn apply_synced(&mut self, name: &str, value: &serde_json::Value) -> bool {
 		use crate::ui::theme::ThemeChoice;
 		if name == "is24Hour" {
-			let Some(on) = value.as_bool() else { return false };
-			whatsnap::set_clock_24h(Some(on));
-			return self.clock_24h.replace(on) != Some(on);
+			// Null is "follow the phone or language", chosen in Settings.
+			let on = match value {
+				serde_json::Value::Null => None,
+				value => match value.as_bool() {
+					Some(on) => Some(on),
+					None => return false,
+				},
+			};
+			whatsnap::set_clock_24h(on);
+			return std::mem::replace(&mut self.clock_24h, on) != on;
 		}
 		let tone = match name {
 			"defaultNotificationToneId" => Some((&mut self.sounds_enabled, &mut self.message_tone)),
@@ -524,9 +549,7 @@ impl Settings {
 	pub fn synced_values(&self) -> serde_json::Map<String, serde_json::Value> {
 		let mut values: serde_json::Map<String, serde_json::Value> =
 			self.synced().into_iter().filter(|(_, v)| !v.is_null()).map(|(name, v)| (name.to_string(), v)).collect();
-		if let Some(on) = self.clock_24h {
-			values.insert("is24Hour".into(), on.into());
-		}
+		values.insert("is24Hour".into(), self.clock_24h.into());
 		values
 	}
 
@@ -633,6 +656,15 @@ mod tests {
 		assert!(s.announce_incoming && s.announce_outgoing);
 		s.set_read_aloud(ReadAloud::Off);
 		assert!(!s.announce_incoming);
+
+		let mut old = serde_json::json!({
+			"announce_outgoing": true,
+			"chat_notifications": {"a@s.whatsapp.net": {"announce": true}, "b@s.whatsapp.net": {"announce": false}},
+		});
+		upgrade_chat_read_aloud(old.as_object_mut().unwrap());
+		let old: Settings = serde_json::from_value(old).unwrap();
+		assert_eq!(old.chat_notify("a@s.whatsapp.net").announce, Some(ReadAloud::All));
+		assert_eq!(old.chat_notify("b@s.whatsapp.net").announce, Some(ReadAloud::Off));
 
 		// Chats saved when it was a switch.
 		let on: whatsnap::ChatNotify = serde_json::from_str(r#"{"announce": true}"#).unwrap();
