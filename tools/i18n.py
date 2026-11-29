@@ -90,6 +90,13 @@ def collect_code_strings():
         for block in blocks:
             for m in re.finditer(LIT, block):
                 found.add(unescape_rust(m.group(0)))
+        # Choice tables shown in combo boxes: the first item of each pair is the label.
+        tables = re.findall(
+            r"const\s+(?:[A-Z_]+_CHOICES|ANNOUNCE|ALERTS)\s*:[^=]*=\s*&?\[(.*?)\];", code, re.DOTALL
+        )
+        for table in tables:
+            for m in re.finditer(r"\(\s*(" + LIT + r")\s*,", table):
+                found.add(unescape_rust(m.group(1)))
 
     palette = re.search(
         r"STATUS_PALETTE:\s*\[\(&str,\s*u32\);\s*\d+\]\s*=\s*\[(.*?)\];",
@@ -116,6 +123,14 @@ def collect_code_strings():
     ):
         for m in re.finditer(pat, sd):
             found.add(unescape_rust(m.group(1)))
+    # The Settings page names (the descriptions next to them aren't shown).
+    pages = re.search(r"const\s+CATEGORIES\s*:[^=]*=\s*\[(.*?)\];", sd, re.DOTALL)
+    if pages:
+        for m in re.finditer(r"\(\s*(" + LIT + r")\s*,", pages.group(1)):
+            found.add(unescape_rust(m.group(1)))
+    for call in re.findall(r"device_selector(?:_with_test)?\((.*?)\);", sd, re.DOTALL):
+        for m in re.finditer(LIT, call):
+            found.add(unescape_rust(m.group(0)))
 
     # src/i18n/backend.rs also replaces the parts in `for part in [...]`
     # lists, and passes by_who() a "You ..." and a "{} ..." form.
