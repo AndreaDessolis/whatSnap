@@ -8327,194 +8327,254 @@ msgid "{} is not on WhatsApp"
 msgstr "{} non è su WhatsApp"
 
 msgid "1 excluded"
-msgstr ""
+msgstr "1 escluso"
 
 msgid "Active account"
-msgstr ""
+msgstr "Account attivo"
 
 msgid "Cached media: Checking..."
-msgstr ""
+msgstr "Media salvati: verifica in corso..."
 
 msgid "Cached media: Empty (0 files)"
-msgstr ""
+msgstr "Media salvati: nessuno (0 file)"
 
 msgid "Cached media: {} (1 file)"
-msgstr ""
+msgstr "Media salvati: {} (1 file)"
 
 msgid "Cached media: {} ({} files)"
-msgstr ""
+msgstr "Media salvati: {} ({} file)"
 
 msgid "Change Profile Photo (Checking...)..."
-msgstr ""
+msgstr "Cambia foto profilo (verifica in corso)..."
 
 msgid "Change Profile Photo (Photo set)..."
-msgstr ""
+msgstr "Cambia foto profilo (foto impostata)..."
 
 msgid "Chat Activity Announcements"
-msgstr ""
+msgstr "Annunci dell'attività nelle chat"
 
 msgid "Chat list template error: {}"
-msgstr ""
+msgstr "Errore nel modello dell'elenco chat: {}"
 
 msgid "Choose Contacts Excluded From About ({})..."
-msgstr ""
+msgstr "Scegli i contatti esclusi dalle info ({})..."
 
 msgid "Choose Contacts Excluded From Groups ({})..."
-msgstr ""
+msgstr "Scegli i contatti esclusi dai gruppi ({})..."
 
 msgid "Choose Contacts Excluded From Last Seen ({})..."
-msgstr ""
+msgstr "Scegli i contatti esclusi dall'ultimo accesso ({})..."
 
 msgid "Choose Contacts Excluded From Profile Photo ({})..."
-msgstr ""
+msgstr "Scegli i contatti esclusi dalla foto profilo ({})..."
 
 msgid "Clear 1 cached media file ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
-msgstr ""
+msgstr "Eliminare 1 media salvato ({}) per questo account?\n\nLe chat restano come sono, e i media si possono riscaricare quando li apri."
 
 msgid "Clear Media Cache"
-msgstr ""
+msgstr "Svuota i media salvati"
 
 msgid "Clear Media Cache (Empty)..."
-msgstr ""
+msgstr "Svuota i media salvati (nessuno)..."
 
 msgid "Clear Media Cache ({})..."
-msgstr ""
+msgstr "Svuota i media salvati ({})..."
 
 msgid "Clear Media Cache..."
-msgstr ""
+msgstr "Svuota i media salvati..."
 
 msgid "Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
-msgstr ""
+msgstr "Eliminare {} media salvati ({}) per questo account?\n\nLe chat restano come sono, e i media si possono riscaricare quando li apri."
 
 msgid "Cleared {} cached media files ({} currently in use could not be removed)."
-msgstr ""
+msgstr "Eliminati {} media salvati ({} in uso non si potevano eliminare)."
 
 msgid "Cleared {} cached media files."
-msgstr ""
+msgstr "Eliminati {} media salvati."
 
 msgid "Clock Format"
-msgstr ""
+msgstr "Formato dell'ora"
 
 msgid "Current version: {} ({})"
-msgstr ""
+msgstr "Versione attuale: {} ({})"
 
 msgid "Default playback speed"
-msgstr ""
+msgstr "Velocità di riproduzione predefinita"
 
 msgid "Display Name"
-msgstr ""
+msgstr "Nome visualizzato"
 
 msgid "Group video call with"
-msgstr ""
+msgstr "Videochiamata di gruppo con"
 
 msgid "Group voice call with"
-msgstr ""
+msgstr "Chiamata vocale di gruppo con"
 
 msgid "Live Message Announcements"
-msgstr ""
+msgstr "Lettura dei messaggi in arrivo"
 
 msgid "Local Media Cache"
-msgstr ""
+msgstr "Media salvati sul computer"
 
 msgid "Log Out Active Account..."
-msgstr ""
+msgstr "Disconnetti l'account attivo..."
 
 msgid "Manage Blocked Contacts (1 blocked)..."
-msgstr ""
+msgstr "Gestisci contatti bloccati (1 bloccato)..."
 
 msgid "Manage Blocked Contacts (None blocked)..."
-msgstr ""
+msgstr "Gestisci contatti bloccati (nessuno)..."
 
 msgid "Manage Blocked Contacts ({} blocked)..."
-msgstr ""
+msgstr "Gestisci contatti bloccati ({} bloccati)..."
 
 msgid "Managed on your phone: Checking..."
-msgstr ""
+msgstr "Gestite dal telefono: verifica in corso..."
 
 msgid "Managed on your phone: Connect to check Strict account settings and Unknown message blocking."
-msgstr ""
+msgstr "Gestite dal telefono: connettiti per controllare le impostazioni rigide dell'account e il blocco dei messaggi da sconosciuti."
 
 msgid "Managed on your phone: Strict account settings: {} | Block unknown account messages: {}"
-msgstr ""
+msgstr "Gestite dal telefono: impostazioni rigide dell'account: {} | blocco dei messaggi da account sconosciuti: {}"
 
 msgid "Navigation & Layout"
-msgstr ""
+msgstr "Navigazione e disposizione"
 
 msgid "Open Media Cache Folder..."
-msgstr ""
+msgstr "Apri la cartella dei media salvati..."
 
 msgid "Play the next voice message automatically"
-msgstr ""
+msgstr "Riproduci automaticamente il messaggio vocale successivo"
 
 msgid "Preview — Title: {} | Row: {}"
-msgstr ""
+msgstr "Anteprima — Titolo: {} | Riga: {}"
 
 msgid "Profile photo: Checking..."
-msgstr ""
+msgstr "Foto profilo: verifica in corso..."
 
 msgid "Profile photo: No photo set"
-msgstr ""
+msgstr "Foto profilo: nessuna foto"
 
 msgid "Profile photo: Set"
-msgstr ""
+msgstr "Foto profilo: impostata"
 
 msgid "Profile photo: Unavailable while offline"
-msgstr ""
+msgstr "Foto profilo: non disponibile senza connessione"
 
 msgid "Quiet Hours"
-msgstr ""
+msgstr "Ore di silenzio"
 
 msgid "Read messages aloud in the open chat (Alt+L changes it for one chat)"
-msgstr ""
+msgstr "Leggi i messaggi nella chat aperta (Alt+L lo cambia per una sola chat)"
 
 msgid "Read messages aloud while this chat is open (Alt+L)"
-msgstr ""
+msgstr "Leggi i messaggi mentre questa chat è aperta (Alt+L)"
 
 msgid "Reset All Settings to Defaults..."
-msgstr ""
+msgstr "Ripristina tutte le impostazioni predefinite..."
 
 msgid "Reset Settings"
-msgstr ""
+msgstr "Ripristina le impostazioni"
 
 msgid "Reset all local whatSnap preferences (notifications, chats, accessibility, audio/video devices, templates, and shortcuts) to their defaults?\n\nYour linked accounts, chats, and WhatsApp privacy settings will not be changed."
-msgstr ""
+msgstr "Ripristinare i valori predefiniti di tutte le preferenze di whatSnap su questo computer (notifiche, chat, accessibilità, dispositivi audio e video, modelli e scorciatoie)?\n\nGli account collegati, le chat e le impostazioni sulla privacy di WhatsApp non cambiano."
 
 msgid "Select contacts"
-msgstr ""
+msgstr "Scegli i contatti"
 
 msgid "Session"
-msgstr ""
+msgstr "Sessione"
 
 msgid "Set Profile Photo (No photo set)..."
-msgstr ""
+msgstr "Imposta foto profilo (nessuna foto)..."
 
 msgid "Settings Backup & Reset"
-msgstr ""
+msgstr "Copia e ripristino delle impostazioni"
 
 msgid "Shortcuts & Windows Integration"
-msgstr ""
+msgstr "Scorciatoie e integrazione con Windows"
 
 msgid "Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
-msgstr ""
+msgstr "Ha effetto subito, anche durante una chiamata, così senti la differenza; Salva la tiene e Annulla la toglie. Il microfono viene inviato esattamente com'è (senza cancellazione dell'eco, riduzione del rumore, volume automatico o limiter, e il livello del microfono non viene toccato), e l'audio dell'altra persona viene riprodotto senza miglioramento della voce né estensione di banda."
 
 msgid "This is the only account in whatSnap. To unlink it, use Log Out."
-msgstr ""
+msgstr "Questo è l'unico account in whatSnap. Per scollegarlo usa Disconnetti."
 
 msgid "Time Format"
-msgstr ""
+msgstr "Formato dell'ora"
 
 msgid "Unavailable"
-msgstr ""
+msgstr "Non disponibile"
 
 msgid "Unsaved Changes"
-msgstr ""
+msgstr "Modifiche non salvate"
 
 msgid "Window title template error: {}"
-msgstr ""
+msgstr "Errore nel modello del titolo della finestra: {}"
 
 msgid "You have unsaved changes in Settings. Leave without saving?"
-msgstr ""
+msgstr "Hai modifiche non salvate nelle Impostazioni. Uscire senza salvare?"
 
 msgid "{} excluded"
-msgstr ""
+msgstr "{} esclusi"
+
+msgid "&Test Speaker"
+msgstr "&Prova altoparlante"
+
+msgid "1 minute"
+msgstr "1 minuto"
+
+msgid "1.0x (Normal)"
+msgstr "1.0x (normale)"
+
+msgid "1.5x (Faster)"
+msgstr "1.5x (più veloce)"
+
+msgid "10 seconds"
+msgstr "10 secondi"
+
+msgid "12-hour (2:30 PM)"
+msgstr "12 ore (2:30 PM)"
+
+msgid "15 seconds"
+msgstr "15 secondi"
+
+msgid "2 seconds"
+msgstr "2 secondi"
+
+msgid "2.0x (Fastest)"
+msgstr "2.0x (velocissima)"
+
+msgid "24-hour (14:30)"
+msgstr "24 ore (14:30)"
+
+msgid "30 seconds"
+msgstr "30 secondi"
+
+msgid "5 seconds"
+msgstr "5 secondi"
+
+msgid "Accessibility"
+msgstr "Accessibilità"
+
+msgid "Account & Profile"
+msgstr "Account e profilo"
+
+msgid "Camera (video calls)"
+msgstr "Fotocamera (videochiamate)"
+
+msgid "Follow phone / language"
+msgstr "Come il telefono e la lingua"
+
+msgid "Received messages only"
+msgstr "Solo i messaggi ricevuti"
+
+msgid "Sent and received messages"
+msgstr "Messaggi inviati e ricevuti"
+
+msgid "Test Call Spea&ker"
+msgstr "Prova altoparlante delle &chiamate"
+
+msgid "Status: {}"
+msgstr "Stato: {}"
 

@@ -479,6 +479,9 @@ msgstr ""
 msgid "&Switch"
 msgstr ""
 
+msgid "&Test Speaker"
+msgstr ""
+
 msgid "&Type a status update:"
 msgstr ""
 
@@ -650,6 +653,12 @@ msgstr ""
 msgid "0:00 of 0:00"
 msgstr ""
 
+msgid "1 Hour"
+msgstr ""
+
+msgid "1 Minute"
+msgstr ""
+
 msgid "1 admin"
 msgstr ""
 
@@ -692,6 +701,9 @@ msgstr ""
 msgid "1 member"
 msgstr ""
 
+msgid "1 minute"
+msgstr ""
+
 msgid "1 new message"
 msgstr ""
 
@@ -722,7 +734,64 @@ msgstr ""
 msgid "1 vote in all"
 msgstr ""
 
+msgid "1.0x (Normal)"
+msgstr ""
+
+msgid "1.5x (Faster)"
+msgstr ""
+
+msgid "10 seconds"
+msgstr ""
+
+msgid "12-hour (2:30 PM)"
+msgstr ""
+
+msgid "15 Minutes"
+msgstr ""
+
+msgid "15 seconds"
+msgstr ""
+
+msgid "2 Hours"
+msgstr ""
+
+msgid "2 seconds"
+msgstr ""
+
+msgid "2.0x (Fastest)"
+msgstr ""
+
+msgid "24 Hours"
+msgstr ""
+
+msgid "24-hour (14:30)"
+msgstr ""
+
+msgid "30 Minutes"
+msgstr ""
+
+msgid "30 seconds"
+msgstr ""
+
 msgid "30 seconds reached. Recording stopped."
+msgstr ""
+
+msgid "4 Hours"
+msgstr ""
+
+msgid "5 Minutes"
+msgstr ""
+
+msgid "5 seconds"
+msgstr ""
+
+msgid "7 Days"
+msgstr ""
+
+msgid "8 Hours"
+msgstr ""
+
+msgid "90 Days"
 msgstr ""
 
 msgid "< Back"
@@ -758,7 +827,13 @@ msgstr ""
 msgid "Accepting..."
 msgstr ""
 
+msgid "Accessibility"
+msgstr ""
+
 msgid "Account"
+msgstr ""
+
+msgid "Account & Profile"
 msgstr ""
 
 msgid "Account Already Linked"
@@ -1016,6 +1091,9 @@ msgstr ""
 msgid "As an admin, you are deleting {}'s message for everyone in this chat. They will see that you deleted the message."
 msgstr ""
 
+msgid "As set in Settings"
+msgstr ""
+
 msgid "Ask your phone to send this message again"
 msgstr ""
 
@@ -1269,6 +1347,9 @@ msgid "Calls aren't available yet."
 msgstr ""
 
 msgid "Camera"
+msgstr ""
+
+msgid "Camera (video calls)"
 msgstr ""
 
 msgid "Camera changed."
@@ -2231,6 +2312,9 @@ msgstr ""
 msgid "D&elete"
 msgstr ""
 
+msgid "Dark"
+msgstr ""
+
 msgid "Date"
 msgstr ""
 
@@ -2630,6 +2714,9 @@ msgstr ""
 msgid "Events can't be posted in channels."
 msgstr ""
 
+msgid "Everyone"
+msgstr ""
+
 msgid "Exit fullscreen"
 msgstr ""
 
@@ -2765,6 +2852,9 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
+msgid "Follow phone / language"
+msgstr ""
+
 msgid "Follow this link to join my WhatsApp group: {}"
 msgstr ""
 
@@ -2820,6 +2910,9 @@ msgid "From WhatsApp link"
 msgstr ""
 
 msgid "Fullscreen"
+msgstr ""
+
+msgid "General"
 msgstr ""
 
 msgid "Getting a fresh copy from the poster's phone. It will show when it arrives."
@@ -2948,6 +3041,9 @@ msgstr ""
 msgid "Guests you're bringing"
 msgstr ""
 
+msgid "HD Quality"
+msgstr ""
+
 msgid "Help"
 msgstr ""
 
@@ -3048,6 +3144,9 @@ msgid "Information about whatSnap application"
 msgstr ""
 
 msgid "Inline code"
+msgstr ""
+
+msgid "Input & Output"
 msgstr ""
 
 msgid "Insert &Emoji..."
@@ -3201,6 +3300,9 @@ msgid "Let this member change group info and settings and manage members"
 msgstr ""
 
 msgid "Let this message disappear like the others"
+msgstr ""
+
+msgid "Light"
 msgstr ""
 
 msgid "Like WhatsApp Web: removes background noise and brings quiet speech up to a steady, loud level. Off sends the raw mic signal."
@@ -3593,6 +3695,9 @@ msgstr ""
 msgid "Microphone"
 msgstr ""
 
+msgid "Microphone (calls and voice notes)"
+msgstr ""
+
 msgid "Microphone changed."
 msgstr ""
 
@@ -3686,6 +3791,12 @@ msgstr ""
 msgid "Muted updates"
 msgstr ""
 
+msgid "My Contacts"
+msgstr ""
+
+msgid "My Contacts Except..."
+msgstr ""
+
 msgid "My status"
 msgstr ""
 
@@ -3720,6 +3831,9 @@ msgid "Navigation & Layout"
 msgstr ""
 
 msgid "Ne&xt Spelling Error"
+msgstr ""
+
+msgid "Never"
 msgstr ""
 
 msgid "Never mark this word again"
@@ -3926,6 +4040,9 @@ msgstr ""
 msgid "No {} chats"
 msgstr ""
 
+msgid "Nobody"
+msgstr ""
+
 msgid "None"
 msgstr ""
 
@@ -3948,6 +4065,15 @@ msgid "Not set"
 msgstr ""
 
 msgid "Note: {}"
+msgstr ""
+
+msgid "Notification and sound"
+msgstr ""
+
+msgid "Notification only"
+msgstr ""
+
+msgid "Notification only, no sound"
 msgstr ""
 
 msgid "Notification se&ttings..."
@@ -3990,6 +4116,9 @@ msgid "October"
 msgstr ""
 
 msgid "Off"
+msgstr ""
+
+msgid "Off on this computer"
 msgstr ""
 
 msgid "On"
@@ -4197,6 +4326,9 @@ msgid "People"
 msgstr ""
 
 msgid "Permanently delete your whole call history"
+msgstr ""
+
+msgid "Personalization"
 msgstr ""
 
 msgid "Phone Number"
@@ -4580,6 +4712,9 @@ msgstr ""
 msgid "Received at {}"
 msgstr ""
 
+msgid "Received messages only"
+msgstr ""
+
 msgid "Recent"
 msgstr ""
 
@@ -4908,6 +5043,9 @@ msgid "S&tarred Messages"
 msgstr ""
 
 msgid "Sale price"
+msgstr ""
+
+msgid "Same as Last Seen"
 msgstr ""
 
 msgid "Saturday"
@@ -5360,6 +5498,9 @@ msgstr ""
 msgid "Sent"
 msgstr ""
 
+msgid "Sent and received messages"
+msgstr ""
+
 msgid "Sent at"
 msgstr ""
 
@@ -5480,10 +5621,19 @@ msgstr ""
 msgid "Sound on"
 msgstr ""
 
+msgid "Sound only, no notification"
+msgstr ""
+
 msgid "Speaker"
 msgstr ""
 
 msgid "Speaker changed."
+msgstr ""
+
+msgid "Speaker for alerts and voice messages"
+msgstr ""
+
+msgid "Speaker for calls"
 msgstr ""
 
 msgid "Speakers"
@@ -5502,6 +5652,9 @@ msgid "Spelling"
 msgstr ""
 
 msgid "Spelling Language"
+msgstr ""
+
+msgid "Standard Quality"
 msgstr ""
 
 msgid "Star"
@@ -5633,6 +5786,9 @@ msgstr ""
 msgid "Status: Only Share With..."
 msgstr ""
 
+msgid "Status: {}"
+msgstr ""
+
 msgid "Status: {} Reconnecting..."
 msgstr ""
 
@@ -5675,6 +5831,9 @@ msgstr ""
 msgid "Stopped sharing your screen."
 msgstr ""
 
+msgid "Storage & Media"
+msgstr ""
+
 msgid "Strikethrough"
 msgstr ""
 
@@ -5696,7 +5855,13 @@ msgstr ""
 msgid "Switch between, add and remove WhatsApp accounts"
 msgstr ""
 
+msgid "Switch to this account and ring"
+msgstr ""
+
 msgid "Switched to {}."
+msgstr ""
+
+msgid "System Default"
 msgstr ""
 
 msgid "System Default follows your Windows system-wide light or dark mode setting. Light and Dark themes provide dedicated color schemes."
@@ -5718,6 +5883,9 @@ msgid "Templates"
 msgstr ""
 
 msgid "Templates use Jinja syntax, like {{ name }} or {% if unread %}, {{ unread }}{% endif %}. The user manual lists every name you can use."
+msgstr ""
+
+msgid "Test Call Spea&ker"
 msgstr ""
 
 msgid "Text"
@@ -6174,6 +6342,12 @@ msgid "Uploading"
 msgstr ""
 
 msgid "Use this spelling"
+msgstr ""
+
+msgid "Used for notification sounds, message tones and voice message playback."
+msgstr ""
+
+msgid "Used for voice/video calls and recording voice messages."
 msgstr ""
 
 msgid "Verbose backend logging, for troubleshooting connection issues (takes effect next time whatSnap starts)"

@@ -8518,3 +8518,63 @@ msgstr ""
 msgid "{} excluded"
 msgstr ""
 
+msgid "&Test Speaker"
+msgstr ""
+
+msgid "1 minute"
+msgstr ""
+
+msgid "1.0x (Normal)"
+msgstr ""
+
+msgid "1.5x (Faster)"
+msgstr ""
+
+msgid "10 seconds"
+msgstr ""
+
+msgid "12-hour (2:30 PM)"
+msgstr ""
+
+msgid "15 seconds"
+msgstr ""
+
+msgid "2 seconds"
+msgstr ""
+
+msgid "2.0x (Fastest)"
+msgstr ""
+
+msgid "24-hour (14:30)"
+msgstr ""
+
+msgid "30 seconds"
+msgstr ""
+
+msgid "5 seconds"
+msgstr ""
+
+msgid "Accessibility"
+msgstr ""
+
+msgid "Account & Profile"
+msgstr ""
+
+msgid "Camera (video calls)"
+msgstr ""
+
+msgid "Follow phone / language"
+msgstr ""
+
+msgid "Received messages only"
+msgstr ""
+
+msgid "Sent and received messages"
+msgstr ""
+
+msgid "Test Call Spea&ker"
+msgstr ""
+
+msgid "Status: {}"
+msgstr ""
+

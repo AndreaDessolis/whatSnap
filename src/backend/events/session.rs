@@ -288,7 +288,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				}
 				"stopped" => {
 					let msg_tr = crate::i18n::translate_backend_message(message);
-					let label = format!("Status: {msg_tr}");
+					let label = crate::i18n::tr_fmt("Status: {}", &[&msg_tr]);
 					parts.frame.set_status_text(&label, 0);
 					s.conn_status_text = label;
 					s.conn_outage_announced = true;
