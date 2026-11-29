@@ -311,14 +311,21 @@ fn contact_phone(contact: &Contact) -> Option<&str> {
 
 /// The New Chat list's row for a contact: name over About (or number), the
 /// two parts tab-separated for `dialog_look`'s two-line rows.
-fn new_chat_row_label(s: &AppState, contact: &Contact) -> String {
+fn new_chat_row_label(settings: &crate::settings::Settings, contact: &Contact) -> String {
 	let name = contact.name.trim();
-	if !(s.settings.new_chat_hide_saved_numbers && contact.saved && !name.is_empty()) {
+	if !contact.saved || name.is_empty() {
 		return contact_picker_label(contact);
 	}
-	match contact.about.trim() {
-		about if s.settings.new_chat_show_status && !about.is_empty() => format!("{name}\t{about}"),
-		_ => name.to_string(),
+	let base = if settings.new_chat_hide_saved_numbers {
+		name.to_string()
+	} else {
+		contact_picker_label(contact)
+	};
+	let about = contact.about.trim();
+	if settings.new_chat_show_status && !about.is_empty() {
+		format!("{base}\t{about}")
+	} else {
+		base
 	}
 }
 
@@ -446,7 +453,7 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 	let mut listed_jids = std::collections::HashSet::with_capacity(matched.len());
 	for contact in matched {
 		listed_jids.insert(contact.jid.clone());
-		labels.push(new_chat_row_label(&s, contact));
+		labels.push(new_chat_row_label(&s.settings, contact));
 		jids.push(contact.jid.clone());
 	}
 	if block_mode {
@@ -527,5 +534,25 @@ mod tests {
 			is_business: false,
 		};
 		assert_eq!(contact_picker_label(&unnamed), "WhatsApp");
+	}
+
+	#[test]
+	fn saved_contact_status_shows_with_or_without_hidden_numbers() {
+		let contact = Contact {
+			jid: "919876543210@s.whatsapp.net".to_string(),
+			name: "Asha".to_string(),
+			phone: "919876543210".to_string(),
+			saved: true,
+			about: "Available".to_string(),
+			is_business: false,
+		};
+		let mut settings = crate::settings::Settings::default();
+		settings.new_chat_hide_saved_numbers = false;
+		settings.new_chat_show_status = true;
+		let with_num = new_chat_row_label(&settings, &contact);
+		assert!(with_num.starts_with("Asha ") && with_num.ends_with("\tAvailable"));
+
+		settings.new_chat_hide_saved_numbers = true;
+		assert_eq!(new_chat_row_label(&settings, &contact), "Asha\tAvailable");
 	}
 }

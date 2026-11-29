@@ -95,18 +95,24 @@ fn factory() -> Option<ISpellCheckerFactory> {
 	unsafe { CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER) }.ok()
 }
 
+static SUPPORTED_LANGUAGES: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+
 pub fn languages() -> Vec<(String, String)> {
-	let Some(factory) = factory() else { return Vec::new() };
-	let Ok(list) = (unsafe { factory.SupportedLanguages() }) else { return Vec::new() };
-	let mut out: Vec<(String, String)> = unsafe { strings(list, 200) }
-		.into_iter()
-		.map(|tag| {
-			let name = language_name(&tag).unwrap_or_else(|| tag.clone());
-			(tag, name)
+	SUPPORTED_LANGUAGES
+		.get_or_init(|| {
+			let Some(factory) = factory() else { return Vec::new() };
+			let Ok(list) = (unsafe { factory.SupportedLanguages() }) else { return Vec::new() };
+			let mut out: Vec<(String, String)> = unsafe { strings(list, 200) }
+				.into_iter()
+				.map(|tag| {
+					let name = language_name(&tag).unwrap_or_else(|| tag.clone());
+					(tag, name)
+				})
+				.collect();
+			out.sort_by(|a, b| a.1.cmp(&b.1));
+			out
 		})
-		.collect();
-	out.sort_by(|a, b| a.1.cmp(&b.1));
-	out
+		.clone()
 }
 
 fn language_name(tag: &str) -> Option<String> {
