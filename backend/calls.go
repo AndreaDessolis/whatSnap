@@ -283,6 +283,15 @@ func (acc *Account) attachCallHandlers(call *meowcaller.Call) {
 		}
 		acc.activeAudioBridgesMutex.Unlock()
 	})
+	call.OnInviteRefused(func(user types.JID, code string) {
+		log.Println("Server refused the call invite for", user, "code", code)
+		acc.broadcastEvent("call_participant_add_failed", map[string]string{
+			"call_id": call.ID(),
+			"jid":     user.String(),
+			"name":    acc.resolveDisplayName(user),
+			"message": "Couldn't add " + acc.resolveDisplayName(user) + ": WhatsApp didn't let this call reach them.",
+		})
+	})
 	call.OnGroupState(func(state meowcaller.GroupCallState) {
 		if len(state.Participants) > 1 {
 			acc.updateLiveCall(call.ID(), func(c *liveCall) { c.group = true })
