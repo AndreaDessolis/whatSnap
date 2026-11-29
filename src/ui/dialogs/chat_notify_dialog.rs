@@ -9,7 +9,12 @@ use crate::{
 	},
 };
 
-const ANNOUNCE: [(&str, Option<bool>); 3] = [("As set in Settings", None), ("On", Some(true)), ("Off", Some(false))];
+const ANNOUNCE: [(&str, Option<whatsnap::ReadAloud>); 4] = [
+	("As set in Settings", None),
+	("Off", Some(whatsnap::ReadAloud::Off)),
+	("Received messages only", Some(whatsnap::ReadAloud::Received)),
+	("Sent and received messages", Some(whatsnap::ReadAloud::All)),
+];
 
 const ALERTS: [(&str, whatsnap::ChatAlert); 5] = [
 	("As set in Settings", whatsnap::ChatAlert::Default),
@@ -96,7 +101,7 @@ pub fn ask(
 	});
 
 	let announce_label = StaticText::builder(&panel)
-		.with_label(crate::i18n::tr("Read new messages aloud while this chat is open (Alt+L)"))
+		.with_label(crate::i18n::tr("Read messages aloud while this chat is open (Alt+L)"))
 		.build();
 	announce_label.set_font(&theme::Fonts::body());
 	sizer.add(&announce_label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 12);

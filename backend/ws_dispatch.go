@@ -262,6 +262,10 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleSetAppPrefs(cmd.Data)
 	case "sync_settings":
 		acc.handleSyncSettings(cmd.Data)
+	case "get_synced_settings":
+		acc.handleGetSyncedSettings(conn)
+	case "seed_synced_settings":
+		acc.handleSeedSyncedSettings(cmd.Data)
 	case "sync_chat_tone":
 		acc.handleSyncChatTone(cmd.Data)
 	case "get_privacy_settings":

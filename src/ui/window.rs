@@ -2672,7 +2672,6 @@ pub fn bind_input_handlers(
 		settings_parts_open.show_privacy(None);
 		settings_parts_open.show_privacy_lists(&s.privacy_settings, &s.privacy_lists, &s.privacy_list_edits);
 		settings_parts_open.show_blocked_count(s.blocked_jids.len());
-		settings_parts_open.show_custom_chat_notify_count(s.settings.chat_notifications.len());
 		s.app_prefs = None;
 		settings_parts_open.show_app_prefs(None);
 		settings_parts_open.select_category(open_category);
@@ -2702,7 +2701,7 @@ pub fn bind_input_handlers(
 		autostart_check.set_value(crate::platform::autostart::is_enabled());
 		crate::ui::show_modal_again(&settings_dialog);
 		crate::audio::preview_message_tone(whatsnap::TONE_NONE, "", None);
-		// Save/Apply have persisted call_raw_audio and theme by now; anything
+		// Save has persisted call_raw_audio and theme by now; anything
 		// else (Cancel, Escape, closing) restores the saved values.
 		if let Ok(s) = state_settings_open.try_borrow() {
 			crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
@@ -2931,12 +2930,12 @@ pub fn bind_input_handlers(
 			let said = {
 				let mut s = state_chat_menu.borrow_mut();
 				s.selected_chat.clone().map(|jid| {
-					let on = s.settings.toggle_chat_announce(&jid);
+					let mode = s.settings.cycle_chat_read_aloud(&jid);
 					s.settings.save();
-					crate::i18n::tr(if on {
-						"New messages in this chat will be read aloud."
-					} else {
-						"New messages in this chat won't be read aloud."
+					crate::i18n::tr(match mode {
+						whatsnap::ReadAloud::Off => "New messages in this chat won't be read aloud.",
+						whatsnap::ReadAloud::Received => "Messages you receive in this chat will be read aloud.",
+						whatsnap::ReadAloud::All => "Messages you send and receive in this chat will be read aloud.",
 					})
 				})
 			};
@@ -3190,17 +3189,6 @@ pub fn bind_input_handlers(
 		}
 	});
 
-	let settings_dialog_updates = parts.settings_dialog.dialog;
-	let tx_updates_settings = ui_tx.clone();
-	parts.settings_dialog.check_updates_now_btn.on_click(move |_| {
-		crate::platform::update_check::run(&settings_dialog_updates, &tx_updates_settings, false);
-	});
-
-	parts.settings_dialog.open_logs_btn.on_click(move |_| {
-		let dir = crate::platform::paths::log_dir();
-		crate::platform::shell_open::open_file(&dir);
-	});
-
 	let state_media_folder = state.clone();
 	parts.settings_dialog.open_media_folder_btn.on_click(move |_| {
 		let active = state_media_folder.borrow().accounts.borrow().registry.active.clone();
@@ -3433,7 +3421,6 @@ pub fn bind_input_handlers(
 		let mut s = state_restore.borrow_mut();
 		s.settings = restored.clone();
 		settings_parts_restore.populate_from_settings(&s.settings);
-		settings_parts_restore.show_custom_chat_notify_count(s.settings.chat_notifications.len());
 		let restored_speed = s.settings.audio_speed();
 		if (restored_speed - s.audio_speed).abs() >= 0.01 {
 			crate::ui_commands::voice::apply_audio_speed(&mut s, &conv_parts_restore, restored_speed);
@@ -3588,83 +3575,6 @@ pub fn bind_input_handlers(
 			prompt.show_modal() == wxdragon::id::ID_YES
 		}
 	};
-
-	let settings_dialog_resync = parts.settings_dialog.dialog;
-	let state_resync_btn = state.clone();
-	let last_resync = Rc::new(std::cell::Cell::new(None::<std::time::Instant>));
-	parts.settings_dialog.resync_btn.on_click(move |_| {
-		const RESYNC_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(30);
-		let online = state_resync_btn.borrow().conn_online;
-		let (msg, style) = if !online {
-			(
-				crate::i18n::tr("Connect to WhatsApp before resyncing account data."),
-				MessageDialogStyle::OK | MessageDialogStyle::IconWarning,
-			)
-		} else if let Some(prev) = last_resync.get()
-			&& prev.elapsed() < RESYNC_COOLDOWN
-		{
-			(
-				crate::i18n::tr("A sync was just started. Please wait a few seconds before resyncing again."),
-				MessageDialogStyle::OK | MessageDialogStyle::IconInformation,
-			)
-		} else {
-			last_resync.set(Some(std::time::Instant::now()));
-			let s = state_resync_btn.borrow();
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "force_sync" }).to_string());
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_own_profile" }).to_string());
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_privacy_settings" }).to_string());
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_app_prefs" }).to_string());
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_default_timer" }).to_string());
-			(
-				crate::i18n::tr(
-					"A fresh sync with WhatsApp has been started. Updated chats, contacts, and settings will appear shortly.",
-				),
-				MessageDialogStyle::OK | MessageDialogStyle::IconInformation,
-			)
-		};
-		MessageDialog::builder(&settings_dialog_resync, msg, crate::i18n::tr("Sync Account Data"))
-			.with_style(style)
-			.build()
-			.show_modal();
-	});
-
-	let settings_dialog_reset_chat_notify = parts.settings_dialog.dialog;
-	let settings_parts_reset_chat_notify = parts.settings_dialog;
-	let state_reset_chat_notify = state.clone();
-	parts.settings_dialog.reset_chat_notify_btn.on_click(move |_| {
-		let confirm = MessageDialog::builder(
-			&settings_dialog_reset_chat_notify,
-			crate::i18n::tr(
-				"Reset custom alert, sound, tone, and live announcement overrides for all chats back to your global defaults?",
-			),
-			crate::i18n::tr("Reset Custom Chat Notifications"),
-		)
-		.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
-		.build();
-		if confirm.show_modal() != wxdragon::id::ID_YES {
-			return;
-		}
-		{
-			let mut s = state_reset_chat_notify.borrow_mut();
-			let custom_tone_jids: Vec<String> = s
-				.settings
-				.chat_notifications
-				.iter()
-				.filter(|(_, n)| n.tone != whatsnap::TONE_DEFAULT && n.tone != whatsnap::TONE_CUSTOM)
-				.map(|(jid, _)| jid.clone())
-				.collect();
-			for jid in custom_tone_jids {
-				let payload = serde_json::json!({
-					"action": "sync_chat_tone",
-					"data": {"jid": jid, "tone": whatsnap::TONE_DEFAULT}
-				});
-				let _ = s.ws_tx.send(payload.to_string());
-			}
-			s.settings.chat_notifications.clear();
-			s.settings.save();
-		}
-		settings_parts_reset_chat_notify.show_custom_chat_notify_count(0);
-	});
 
 	let settings_dialog_logout = parts.settings_dialog.dialog;
 	let settings_parts_logout = parts.settings_dialog;
@@ -4044,9 +3954,7 @@ pub fn bind_input_handlers(
 			}
 		})
 	};
-	let commit_ok = commit_settings.clone();
-	parts.settings_dialog.ok_btn.on_click(move |_| commit_ok(true));
-	parts.settings_dialog.apply_btn.on_click(move |_| commit_settings(false));
+	parts.settings_dialog.ok_btn.on_click(move |_| commit_settings(true));
 
 	let state_photo = state.clone();
 	let settings_dialog_photo = parts.settings_dialog.dialog;

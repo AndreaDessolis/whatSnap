@@ -42,6 +42,9 @@ struct Background {
 	names: HashMap<String, String>,
 	unread: HashSet<String>,
 	group_quiet_until: HashMap<String, Instant>,
+	/// The account's own synced settings (tones, notifications...), which its
+	/// alerts follow instead of the account on screen's.
+	synced: serde_json::Map<String, serde_json::Value>,
 }
 
 type Drafts = (HashMap<String, String>, HashMap<String, Vec<crate::ui_commands::mentions::MentionEntry>>);
@@ -356,14 +359,54 @@ fn background_event(account: &str, payload: &str, state: &Rc<RefCell<AppState>>,
 	}
 	// Only small events from here on; a big one (a chat's messages) is skipped
 	// without being parsed.
-	let wanted = ["connected", "message", "chat_updated", "incoming_call", "needs_login", "error"];
+	let wanted = [
+		"connected",
+		"message",
+		"chat_updated",
+		"incoming_call",
+		"needs_login",
+		"error",
+		"synced_setting",
+		"synced_settings",
+	];
 	if !wanted.iter().any(|ty| has_type(payload, ty)) {
 		return;
 	}
 	let Ok(env) = serde_json::from_str::<Envelope>(payload) else { return };
 	match env.ty.as_str() {
 		"connected" => {
-			accounts(state).borrow().send_to(account, serde_json::json!({ "action": "get_chats" }));
+			let a = accounts(state);
+			let a = a.borrow();
+			a.send_to(account, serde_json::json!({ "action": "get_chats" }));
+			a.send_to(account, serde_json::json!({ "action": "get_synced_settings" }));
+		}
+		"synced_settings" => {
+			let Some(values) = env.data.as_object() else { return };
+			let seed: serde_json::Map<String, serde_json::Value> = state
+				.borrow()
+				.settings
+				.synced_values()
+				.into_iter()
+				.filter(|(name, _)| !values.contains_key(name))
+				.collect();
+			let accounts = accounts(state);
+			let mut a = accounts.borrow_mut();
+			if !seed.is_empty() {
+				a.send_to(account, serde_json::json!({ "action": "seed_synced_settings", "data": seed.clone() }));
+			}
+			let bg = a.background.entry(account.to_string()).or_default();
+			bg.synced = values.clone();
+			for (name, value) in seed {
+				bg.synced.entry(name).or_insert(value);
+			}
+		}
+		"synced_setting" => {
+			let name = env.data.get("name").and_then(|n| n.as_str()).unwrap_or_default();
+			if let Some(value) = env.data.get("value").filter(|_| !name.is_empty()) {
+				let accounts = accounts(state);
+				let mut a = accounts.borrow_mut();
+				a.background.entry(account.to_string()).or_default().synced.insert(name.to_string(), value.clone());
+			}
 		}
 		"message" => background_message(account, &env.data, state),
 		"chat_updated" => {
@@ -422,9 +465,9 @@ fn background_message(account: &str, data: &serde_json::Value, state: &Rc<RefCel
 		_ => from.to_string(),
 	};
 	let reaches_me = addresses_me && !bg.muted.contains(&sender_chat);
-	let s = state.borrow();
+	let settings = state.borrow().settings.for_account(&bg.synced);
 	let mut alert =
-		s.settings.message_alert(jid, bg.muted.contains(jid) && !reaches_me, bg.archived.contains(jid) && !reaches_me);
+		settings.message_alert(jid, bg.muted.contains(jid) && !reaches_me, bg.archived.contains(jid) && !reaches_me);
 	// The account's own choice comes on top of the chat's. A missed call
 	// follows the account's call choice instead.
 	if is_call_line {
@@ -444,9 +487,9 @@ fn background_message(account: &str, data: &serde_json::Value, state: &Rc<RefCel
 			bg.group_quiet_until.insert(jid.to_string(), now + Duration::from_secs(secs));
 		}
 	}
-	if alert.sound && !crate::platform::do_not_disturb::should_silence(&s.settings) {
-		let (tone, file) = s.settings.message_tone_for(jid);
-		crate::audio::play_message_tone(tone, &file, s.settings.sounds_enabled, s.settings.output_device_name.clone());
+	if alert.sound && !crate::platform::do_not_disturb::should_silence(&settings) {
+		let (tone, file) = settings.message_tone_for(jid);
+		crate::audio::play_message_tone(tone, &file, settings.sounds_enabled, settings.output_device_name.clone());
 	}
 	if !alert.toast {
 		return;
@@ -477,7 +520,7 @@ fn background_message(account: &str, data: &serde_json::Value, state: &Rc<RefCel
 		);
 		return;
 	}
-	let previews = s.settings.notification_previews && !s.settings.chat_notify(jid).hide_content;
+	let previews = settings.notification_previews && !settings.chat_notify(jid).hide_content;
 	let preview = whatsnap::friendly_preview_text(text);
 	let body = match (previews, jid.ends_with("@g.us"), sender) {
 		(false, _, _) => crate::i18n::tr("New message").to_string(),
@@ -628,8 +671,16 @@ pub(crate) fn switch_to_with_parent(
 	// what belongs to the app rather than to an account comes along.
 	let fresh = {
 		let s = state.borrow();
+		let mut settings = s.settings.clone();
+		{
+			let mut a = accounts.borrow_mut();
+			a.background.entry(from.clone()).or_default().synced = s.settings.synced_values();
+			if let Some(own) = a.background.get(target).map(|bg| bg.synced.clone()).filter(|v| !v.is_empty()) {
+				settings.apply_synced_values(&own);
+			}
+		}
 		crate::new_app_state(
-			s.settings.clone(),
+			settings,
 			ws_tx.clone(),
 			s.ui_tx.clone(),
 			crate::audio::OutputSlot::new("alert"),
@@ -662,6 +713,14 @@ pub(crate) fn switch_to_with_parent(
 		std::mem::replace(&mut *s, fresh)
 	};
 	drop(old);
+	// The account switched to may have its own theme and spell check.
+	let (theme, spell_check, spell_language) = {
+		let s = state.borrow();
+		s.settings.save();
+		(s.settings.theme, s.settings.spell_check, s.settings.spell_language.clone())
+	};
+	crate::ui::spell_check::configure(spell_check, &spell_language);
+	crate::ui::theme::change_theme(theme);
 	if abandon {
 		start_removal(state, &from, false);
 	}

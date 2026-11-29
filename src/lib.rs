@@ -1634,10 +1634,57 @@ pub struct ChatNotify {
 	/// follows the call or group call ringtone from Settings.
 	#[serde(skip_serializing_if = "String::is_empty")]
 	pub ringtone: String,
-	/// Whether new messages are read out while this chat is open; None
-	/// follows the setting in Settings.
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub announce: Option<bool>,
+	/// Which new messages are read out while this chat is open; None follows
+	/// the setting in Settings.
+	#[serde(skip_serializing_if = "Option::is_none", deserialize_with = "read_aloud_or_switch")]
+	pub announce: Option<ReadAloud>,
+}
+
+/// Which messages in the open chat are read out as they come.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ReadAloud {
+	Off,
+	/// Messages from others, not your own.
+	#[default]
+	Received,
+	/// Your own sent messages too.
+	All,
+}
+
+impl ReadAloud {
+	/// Alt+L in a chat goes round them in this order.
+	pub fn next(self) -> Self {
+		match self {
+			Self::Off => Self::Received,
+			Self::Received => Self::All,
+			Self::All => Self::Off,
+		}
+	}
+
+	pub fn reads(self, from_me: bool) -> bool {
+		match self {
+			Self::Off => false,
+			Self::Received => !from_me,
+			Self::All => true,
+		}
+	}
+}
+
+/// A chat's read aloud choice, also as it was saved when it was only on or
+/// off: on read received messages, off nothing.
+fn read_aloud_or_switch<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<ReadAloud>, D::Error> {
+	#[derive(serde::Deserialize)]
+	#[serde(untagged)]
+	enum Saved {
+		Switch(bool),
+		Mode(ReadAloud),
+	}
+	Ok(<Option<Saved> as serde::Deserialize>::deserialize(d)?.map(|saved| match saved {
+		Saved::Switch(true) => ReadAloud::Received,
+		Saved::Switch(false) => ReadAloud::Off,
+		Saved::Mode(mode) => mode,
+	}))
 }
 
 impl Default for ChatNotify {

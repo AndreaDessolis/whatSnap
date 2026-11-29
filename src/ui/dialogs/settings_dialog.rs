@@ -6,7 +6,6 @@ use crate::{
 	audio::devices::DEFAULT_LABEL,
 	ui::{
 		dialog_look::{self, Field},
-		owner_draw,
 		sound_picker::{Kind, SoundPicker},
 		theme,
 	},
@@ -15,7 +14,6 @@ use crate::{
 pub const CATEGORY_GENERAL: usize = 0;
 pub const CATEGORY_ACCOUNT: usize = 1;
 pub const CATEGORY_PRIVACY: usize = 2;
-pub const CATEGORY_NOTIFICATIONS: usize = 4;
 pub const CATEGORY_PERSONALIZATION: usize = 5;
 pub const CATEGORY_STORAGE: usize = 8;
 
@@ -43,6 +41,9 @@ pub const DEFAULT_TIMER_CHOICES: &[(&str, &str)] =
 	&[("Off", "0"), ("24 Hours", "86400"), ("7 Days", "604800"), ("90 Days", "7776000")];
 pub const UPLOAD_QUALITY_CHOICES: &[(&str, &str)] = &[("Standard Quality", "sd"), ("HD Quality", "hd")];
 pub const DOWNLOAD_QUALITY_CHOICES: &[(&str, &str)] = &[("Standard Quality", "sd"), ("HD Quality", "hd")];
+/// Values as [`whatsnap::ReadAloud`] is saved.
+pub const READ_ALOUD_CHOICES: &[(&str, &str)] =
+	&[("Off", "off"), ("Received messages only", "received"), ("Sent and received messages", "all")];
 pub const THEME_CHOICES: &[(&str, &str)] = &[("System Default", "system"), ("Light", "light"), ("Dark", "dark")];
 pub const CLOCK_FORMAT_CHOICES: &[(&str, &str)] =
 	&[("Follow phone / language", "auto"), ("12-hour (2:30 PM)", "12h"), ("24-hour (14:30)", "24h")];
@@ -66,7 +67,7 @@ pub const CHAT_LOCK_AUTO_LOCK_CHOICES: &[(&str, &str)] = &[
 ];
 
 pub const CHAT_LOCK_HELLO_LABEL: &str =
-	"Windows Hello unlock: unlock locked chats with fingerprint, face, or PIN instead of your secret code";
+	"Unlock locked chats with Windows Hello (fingerprint, face or PIN) instead of the secret code";
 
 pub struct PrivacyControl {
 	pub name: &'static str,
@@ -86,11 +87,10 @@ impl PrivacyControl {
 #[derive(Clone, Copy)]
 pub struct SettingsDialogParts {
 	pub dialog: Dialog,
-	pub sidebar_panel: Panel,
-	pub category_list: ListBox,
-	pub content_host: Panel,
-	pub category_title: StaticText,
-	pub category_subtitle: StaticText,
+	/// The pages are tabs, as before: a screen reader doesn't read a tab
+	/// control's text out when the dialog gets focus, but it would read all
+	/// of a page's headings and notes if the page sat in a plain panel.
+	pub notebook: Notebook,
 	pub pages: [ScrolledWindow; 9],
 	pub page_panels: [Panel; 9],
 
@@ -100,10 +100,8 @@ pub struct SettingsDialogParts {
 	pub autostart_check: CheckBox,
 	pub start_maximized_check: CheckBox,
 	pub check_updates_check: CheckBox,
-	pub check_updates_now_btn: Button,
 	pub meta_ai_enabled_check: CheckBox,
 	pub verbose_backend_logging_check: CheckBox,
-	pub open_logs_btn: Button,
 	pub shortcuts_btn: Button,
 	pub share_menu_btn: Button,
 	pub reset_defaults_btn: Button,
@@ -118,7 +116,6 @@ pub struct SettingsDialogParts {
 	pub accounts_rename_btn: Button,
 	pub accounts_notify_btn: Button,
 	pub accounts_remove_btn: Button,
-	pub resync_btn: Button,
 	pub logout_btn: Button,
 
 	pub enter_is_send_check: CheckBox,
@@ -158,17 +155,11 @@ pub struct SettingsDialogParts {
 	pub call_ringtone_picker: SoundPicker,
 	pub group_call_ringtone_picker: SoundPicker,
 	pub follow_dnd_check: CheckBox,
-	pub reset_chat_notify_btn: Button,
-	pub announce_incoming_check: CheckBox,
-	pub announce_outgoing_check: CheckBox,
+	pub read_aloud_combo: ComboBox,
 
 	pub theme_combo: ComboBox,
 	pub language_combo: ComboBox,
 	pub time_format_combo: ComboBox,
-	pub tab_order_list: ListBox,
-	pub tab_move_up_btn: Button,
-	pub tab_move_down_btn: Button,
-	pub tab_reset_order_btn: Button,
 
 	pub name_field: TextCtrl,
 	pub about_field: TextCtrl,
@@ -229,7 +220,6 @@ pub struct SettingsDialogParts {
 	pub restore_btn: Button,
 
 	pub ok_btn: Button,
-	pub apply_btn: Button,
 	pub cancel_btn: Button,
 }
 
@@ -246,7 +236,7 @@ const VOICE_SEEK_CHOICES: [(&str, &str); 6] = [
 	("1 minute", "60"),
 ];
 
-fn make_scroll_page(parent: &Panel) -> (ScrolledWindow, Panel, BoxSizer) {
+fn make_scroll_page(parent: &Notebook) -> (ScrolledWindow, Panel, BoxSizer) {
 	let scroll = ScrolledWindow::builder(parent).with_style(ScrolledWindowStyle::VScroll).build();
 	scroll.set_scroll_rate(0, 16);
 	scroll.enable_scrolling(false, true);
@@ -440,104 +430,36 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	theme::style_content(&dialog);
 
 	let main_sizer = BoxSizer::builder(Orientation::Vertical).build();
-	let split_sizer = BoxSizer::builder(Orientation::Horizontal).build();
-
-	// Left category navigation rail
-	let sidebar_panel = Panel::builder(&dialog).build();
-	theme::style_sidebar(&sidebar_panel);
-	sidebar_panel.set_min_size(Size::new(220, -1));
-	let sidebar_sizer = BoxSizer::builder(Orientation::Vertical).build();
-
-	let cat_heading = StaticText::builder(&sidebar_panel).with_label(crate::i18n::tr("Categories")).build();
-	theme::style_muted_label(&cat_heading);
-	sidebar_sizer.add(&cat_heading, 0, SizerFlag::Left | SizerFlag::Top, 12);
-
-	let cat_labels: Vec<String> = CATEGORIES.iter().map(|(title, _)| crate::i18n::tr(title).to_string()).collect();
-	let category_list = ListBox::builder(&sidebar_panel)
-		.with_choices(cat_labels)
-		.with_style(ListBoxStyle::from_bits_retain(crate::ui::chat_rows::OWNER_DRAW))
-		.build();
-	category_list.set_font(&theme::Fonts::body());
-	theme::style_sidebar(&category_list);
-	owner_draw::install_settings_nav(&category_list);
-	category_list.set_selection(0, true);
-	sidebar_sizer.add(&category_list, 1, SizerFlag::Expand | SizerFlag::Top | SizerFlag::Bottom, 8);
-	sidebar_panel.set_sizer(sidebar_sizer, true);
-
-	let rail_divider = StaticLine::builder(&dialog).with_style(StaticLineStyle::Vertical).build();
-	theme::style_divider(&rail_divider);
-
-	// Right content host (header + 9 scrollable pages)
-	let content_host = Panel::builder(&dialog).build();
-	theme::style_content(&content_host);
-	let content_sizer = BoxSizer::builder(Orientation::Vertical).build();
-
-	let header_panel = Panel::builder(&content_host).build();
-	theme::style_content(&header_panel);
-	let header_sizer = BoxSizer::builder(Orientation::Vertical).build();
-	let category_title = StaticText::builder(&header_panel).with_label(crate::i18n::tr(CATEGORIES[0].0)).build();
-	theme::style_heading(&category_title);
-	header_sizer.add(&category_title, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 16);
-	let category_subtitle = StaticText::builder(&header_panel).with_label(crate::i18n::tr(CATEGORIES[0].1)).build();
-	theme::style_muted_label(&category_subtitle);
-	header_sizer.add(&category_subtitle, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 4);
-	header_sizer.add_spacer(10);
-	let header_divider = StaticLine::builder(&header_panel).build();
-	theme::style_divider(&header_divider);
-	header_sizer.add(&header_divider, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right, 12);
-	header_panel.set_sizer(header_sizer, true);
-	content_sizer.add(&header_panel, 0, SizerFlag::Expand, 0);
+	let notebook = Notebook::builder(&dialog).build();
+	let content_host = notebook;
 
 	// 1. General Page
 	let (general_scroll, general_panel, general_sizer) = make_scroll_page(&content_host);
 	section_header(&general_panel, &general_sizer, "Startup & Window");
-	let autostart_check = setting_switch(
-		&general_panel,
-		&general_sizer,
-		"Start whatSnap when Windows starts: starts in the background so you still get messages and calls",
-	);
+	let autostart_check = setting_switch(&general_panel, &general_sizer, "Start whatSnap when Windows starts");
 	let tray_icon_check = setting_switch(
 		&general_panel,
 		&general_sizer,
-		"System tray icon: show an icon in the notification area; closing minimizes to it",
+		"Show an icon in the notification area; closing minimizes to it",
 	);
-	let start_maximized_check = setting_switch(
-		&general_panel,
-		&general_sizer,
-		"Start maximized: open the main window full-screen when it appears",
-	);
+	let start_maximized_check = setting_switch(&general_panel, &general_sizer, "Start maximized");
 
 	section_divider(&general_panel, &general_sizer);
 	section_header(&general_panel, &general_sizer, "Updates & Troubleshooting");
-	let check_updates_check = setting_switch(
-		&general_panel,
-		&general_sizer,
-		"Check for updates on startup: notify when a new Development Build is ready",
-	);
+	let check_updates_check = setting_switch(&general_panel, &general_sizer, "Check for updates when whatSnap starts");
 	let verbose_backend_logging_check = setting_switch(
 		&general_panel,
 		&general_sizer,
-		"Verbose backend logging: write detailed protocol and database logs next time whatSnap starts",
+		"Verbose backend logging, for troubleshooting connection issues (takes effect next time whatSnap starts)",
 	);
 	let commit: String = env!("WHATSNAP_COMMIT_HASH").chars().take(7).collect();
 	let version_text = crate::i18n::tr_fmt("Current version: {} ({})", &[&env!("CARGO_PKG_VERSION"), &commit]);
 	let version_label = StaticText::builder(&general_panel).with_label(&version_text).build();
 	theme::style_muted_label(&version_label);
 	general_sizer.add(&version_label, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 8);
-	let diag_btn_sizer = BoxSizer::builder(Orientation::Horizontal).build();
-	let check_updates_now_btn = setting_button(&general_panel, "Check for Updates Now...");
-	diag_btn_sizer.add(&check_updates_now_btn, 0, SizerFlag::Right, 8);
-	let open_logs_btn = setting_button(&general_panel, "Open Logs Folder...");
-	diag_btn_sizer.add(&open_logs_btn, 0, SizerFlag::empty(), 0);
-	general_sizer.add_sizer(&diag_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top | SizerFlag::Bottom, 12);
 
 	section_divider(&general_panel, &general_sizer);
 	section_header(&general_panel, &general_sizer, "Shortcuts & Windows Integration");
-	setting_note(
-		&general_panel,
-		&general_sizer,
-		"Customize keyboard shortcuts for menus, messages, and calls, or register whatSnap in the Windows Share menu (one-time administrator approval).",
-	);
 	let shortcuts_btn = setting_button(&general_panel, "&Keyboard Shortcuts...");
 	general_sizer.add(&shortcuts_btn, 0, SizerFlag::Left | SizerFlag::Top, 10);
 	let share_menu_btn = setting_button(&general_panel, "Add whatSnap to the Windows Share Menu...");
@@ -545,11 +467,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	section_divider(&general_panel, &general_sizer);
 	section_header(&general_panel, &general_sizer, "Settings Backup & Reset");
-	setting_note(
-		&general_panel,
-		&general_sizer,
-		"Export your whatSnap preferences (shortcuts, notifications, audio settings, theme, and chat options) to a JSON file, or restore from a backup. Your chats, contacts, media, and account sessions are not included.",
-	);
 	let backup_btn_sizer = BoxSizer::builder(Orientation::Horizontal).build();
 	let backup_btn = setting_button(&general_panel, "Backup Settings...");
 	backup_btn_sizer.add(&backup_btn, 0, SizerFlag::Right, 8);
@@ -558,11 +475,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	general_sizer.add_sizer(&backup_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 10);
 	let reset_defaults_btn = setting_button(&general_panel, "Reset All Settings to Defaults...");
 	general_sizer.add(&reset_defaults_btn, 0, SizerFlag::Left | SizerFlag::Top, 8);
-	setting_note(
-		&general_panel,
-		&general_sizer,
-		"Resets local preferences in Settings until you press Save or Apply; Cancel undoes the reset.",
-	);
 	finish_scroll_page(general_scroll, general_panel, general_sizer);
 
 	// 2. Account & Profile Page
@@ -577,6 +489,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	profile_info_sizer.add(&account_identity_label, 0, SizerFlag::Expand, 0);
 
 	profile_avatar_panel.set_min_size(Size::new(64, 64));
+	// Only a picture: a panel with no children takes keyboard focus, which
+	// left an empty Tab stop that a screen reader announced as nothing.
+	profile_avatar_panel.enable(false);
 	profile_avatar_panel.set_background_style(BackgroundStyle::Paint);
 	{
 		let avatar_panel_paint = profile_avatar_panel;
@@ -670,7 +585,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let phone_field =
 		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(TextCtrlStyle::ReadOnly)).build();
 	dialog_look::add_field(&account_sizer, &phone_field, Field::Line, 0);
-	setting_note(&account_panel, &account_sizer, "Linked phone number for this account (read-only).");
 	dialog_look::paint_fields(
 		&account_panel,
 		&[(name_field, Field::Line), (about_field, Field::Line), (phone_field, Field::Line)],
@@ -691,11 +605,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	section_divider(&account_panel, &account_sizer);
 	section_header(&account_panel, &account_sizer, "Linked Accounts");
-	setting_note(
-		&account_panel,
-		&account_sizer,
-		"whatSnap stays connected to your phone as a linked device. Switch accounts, add another account, rename labels, or configure background alerts here.",
-	);
 	let accounts_list_label =
 		StaticText::builder(&account_panel).with_label(crate::i18n::tr("Linked accounts")).build();
 	accounts_list_label.set_font(&theme::Fonts::body());
@@ -719,18 +628,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	account_sizer.add_sizer(&accounts_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 10);
 
 	section_divider(&account_panel, &account_sizer);
-	section_header(&account_panel, &account_sizer, "Sync & Session");
-	setting_note(
-		&account_panel,
-		&account_sizer,
-		"If chats, contacts, or synced preferences look out of date after reconnecting, request a fresh sync from WhatsApp.",
-	);
-	let account_actions_sizer = BoxSizer::builder(Orientation::Horizontal).build();
-	let resync_btn = setting_button(&account_panel, "Resyn&c Chats && Settings Now");
+	section_header(&account_panel, &account_sizer, "Session");
 	let logout_btn = setting_button(&account_panel, "Log Out Active Account...");
-	account_actions_sizer.add(&resync_btn, 0, SizerFlag::Right, 8);
-	account_actions_sizer.add(&logout_btn, 0, SizerFlag::empty(), 0);
-	account_sizer.add_sizer(&account_actions_sizer, 0, SizerFlag::Left | SizerFlag::Top | SizerFlag::Bottom, 8);
+	account_sizer.add(&logout_btn, 0, SizerFlag::Left | SizerFlag::Top | SizerFlag::Bottom, 8);
 	finish_scroll_page(account_scroll, account_panel, account_sizer);
 
 	// 3. Privacy Page
@@ -739,11 +639,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let default_timer_combo =
 		visibility_combo(&privacy_panel, &privacy_sizer, "Default Message Timer for New Chats", DEFAULT_TIMER_CHOICES);
 	default_timer_combo.enable(false);
-	setting_note(
-		&privacy_panel,
-		&privacy_sizer,
-		"New individual chats start with this timer automatically. Existing chats keep their own timer.",
-	);
 
 	section_divider(&privacy_panel, &privacy_sizer);
 	section_header(&privacy_panel, &privacy_sizer, "Who Can See My Info");
@@ -774,11 +669,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let groups_combo = visibility_combo(&privacy_panel, &privacy_sizer, "Who Can Add Me to Groups", VISIBILITY_CHOICES);
 	let groups_except_btn = except_button(&privacy_panel, &privacy_sizer, "groupadd");
 	let calls_combo = visibility_combo(&privacy_panel, &privacy_sizer, "Silence Unknown Callers", CALL_CHOICES);
-	setting_note(
-		&privacy_panel,
-		&privacy_sizer,
-		"When turned on, calls from unsaved numbers are silenced, though they still appear in Calls and notifications.",
-	);
 	let protect_ip_check = setting_switch(
 		&privacy_panel,
 		&privacy_sizer,
@@ -790,20 +680,14 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let chat_lock_hello_check = setting_switch(&privacy_panel, &privacy_sizer, CHAT_LOCK_HELLO_LABEL);
 	let chat_lock_auto_lock_combo =
 		visibility_combo(&privacy_panel, &privacy_sizer, "Lock Chats Again When Idle For", CHAT_LOCK_AUTO_LOCK_CHOICES);
-	let chat_lock_on_minimize_check = setting_switch(
-		&privacy_panel,
-		&privacy_sizer,
-		"Lock on minimize or hide: lock chats again automatically when whatSnap is minimized or hidden",
-	);
-	let chat_lock_notify_check = setting_switch(
-		&privacy_panel,
-		&privacy_sizer,
-		"Locked chat notifications: alert about new messages in locked chats while they remain locked",
-	);
+	let chat_lock_on_minimize_check =
+		setting_switch(&privacy_panel, &privacy_sizer, "Lock chats again when whatSnap is minimized or hidden");
+	let chat_lock_notify_check =
+		setting_switch(&privacy_panel, &privacy_sizer, "Notify about messages in locked chats while they are locked");
 	let chat_lock_always_show_sidebar_check = setting_switch(
 		&privacy_panel,
 		&privacy_sizer,
-		"Always show Locked Chats: keep the Locked Chats button visible even when hidden on your phone",
+		"Always show the Locked Chats button, even when locked chats are hidden on the phone",
 	);
 
 	section_divider(&privacy_panel, &privacy_sizer);
@@ -839,97 +723,58 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let type_to_compose_check = setting_switch(
 		&chats_panel,
 		&chats_sizer,
-		"Type to start message: typing a letter in the message list starts composing (shortcuts then need Alt)",
+		"Typing a letter in the message list starts a message (message shortcuts then need Alt)",
 	);
 	let keep_list_position_check = setting_switch(
 		&chats_panel,
 		&chats_sizer,
-		"Keep message list position: stay on your current message instead of jumping to the newest one",
+		"Keep my place in the message list instead of jumping to the newest message",
 	);
-	let open_in_message_box_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Focus message box on open: open chats directly in the message box instead of the message list",
-	);
-	let up_arrow_edits_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Up Arrow edits last message: pressing Up Arrow in an empty message box edits your last message",
-	);
-	let replace_emoji_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Replace text with emoji: convert shortcuts like :-) or (y) into emoji as you type",
-	);
+	let open_in_message_box_check =
+		setting_switch(&chats_panel, &chats_sizer, "Open chats in the message box instead of the message list");
+	let up_arrow_edits_check =
+		setting_switch(&chats_panel, &chats_sizer, "Up Arrow in an empty message box edits your last message");
+	let replace_emoji_check =
+		setting_switch(&chats_panel, &chats_sizer, "Replace text with emoji as you type, like :-) or (y)");
 	let emoji_help_btn = setting_button(&chats_panel, "Replace Text With Emoji: See Help...");
 	chats_sizer.add(&emoji_help_btn, 0, SizerFlag::Left | SizerFlag::Top, 10);
 
 	section_divider(&chats_panel, &chats_sizer);
 	section_header(&chats_panel, &chats_sizer, "Voice Messages");
-	let voice_autoplay_next_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Auto-play voice messages: automatically play consecutive voice messages one after another",
-	);
+	let voice_autoplay_next_check =
+		setting_switch(&chats_panel, &chats_sizer, "Play the next voice message automatically");
 	let voice_speed_combo =
 		visibility_combo(&chats_panel, &chats_sizer, "Default playback speed", &VOICE_SPEED_CHOICES);
 	let voice_seek_combo =
 		visibility_combo(&chats_panel, &chats_sizer, "Go back and forward in voice messages by", &VOICE_SEEK_CHOICES);
-	setting_note(
-		&chats_panel,
-		&chats_sizer,
-		"Used by keyboard rewind and fast-forward shortcuts during voice playback.",
-	);
 
 	section_divider(&chats_panel, &chats_sizer);
 	section_header(&chats_panel, &chats_sizer, "Spelling");
-	let spell_check_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Check spelling: underline misspelled words in the message box (F7 goes to the next mistake)",
-	);
-	let spell_announce_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Announce misspellings: say when a word you finish typing is misspelled",
-	);
+	let spell_check_check =
+		setting_switch(&chats_panel, &chats_sizer, "Check spelling in the message box (F7 goes to the next mistake)");
+	let spell_announce_check = setting_switch(&chats_panel, &chats_sizer, "Say when a word you type is misspelled");
 	let spell_language_combo = spelling_language_combo(&chats_panel, &chats_sizer);
 
 	section_divider(&chats_panel, &chats_sizer);
 	section_header(&chats_panel, &chats_sizer, "Status Updates");
-	let status_auto_advance_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Auto-advance status updates: play the next status update automatically after the current one",
-	);
+	let status_auto_advance_check = setting_switch(&chats_panel, &chats_sizer, "Play next status update automatically");
 
 	section_divider(&chats_panel, &chats_sizer);
 	section_header(&chats_panel, &chats_sizer, "New Chat & Contacts");
-	let meta_ai_enabled_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Show Meta AI button: show a button to message Meta AI inside New Chat",
-	);
 	let new_chat_hide_saved_numbers_check = setting_switch(
 		&chats_panel,
 		&chats_sizer,
 		"Hide phone numbers for saved contacts: show only name and About status",
 	);
-	let new_chat_show_status_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Show contact About status: display each contact's About bio in New Chat",
-	);
+	let new_chat_show_status_check =
+		setting_switch(&chats_panel, &chats_sizer, "Show contact's About (status) in New Chat");
 	let new_chat_auto_lookup_check = setting_switch(
 		&chats_panel,
 		&chats_sizer,
-		"Auto-check unsaved numbers: check whether typed phone numbers are on WhatsApp automatically",
+		"Automatically check unsaved phone numbers on WhatsApp while typing",
 	);
-	let new_chat_frequently_contacted_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"List recent chats first: show recently messaged chats at the top of New Chat",
-	);
+	let new_chat_frequently_contacted_check =
+		setting_switch(&chats_panel, &chats_sizer, "List recent chats first in New Chat");
 	finish_scroll_page(chats_scroll, chats_panel, chats_sizer);
 
 	// 5. Notifications Page
@@ -970,19 +815,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	section_divider(&notifications_panel, &notifications_sizer);
 	section_header(&notifications_panel, &notifications_sizer, "Quiet Hours");
-	let follow_dnd_check = notify_switch(
-		"Follow Windows Do Not Disturb: mute message sounds during Do Not Disturb, full-screen games, or presentations",
-	);
+	let follow_dnd_check =
+		notify_switch("No message sound while Windows Do Not Disturb, a full-screen game or a presentation is on");
 
-	section_divider(&notifications_panel, &notifications_sizer);
-	section_header(&notifications_panel, &notifications_sizer, "Per-Chat Overrides");
-	setting_note(
-		&notifications_panel,
-		&notifications_sizer,
-		"Chats can individually override message alerts, tones, or live announcements from each chat's menu.",
-	);
-	let reset_chat_notify_btn = setting_button(&notifications_panel, "Reset Custom Chat Notifications (None)...");
-	notifications_sizer.add(&reset_chat_notify_btn, 0, SizerFlag::Left | SizerFlag::Top | SizerFlag::Bottom, 8);
 	finish_scroll_page(notifications_scroll, notifications_panel, notifications_sizer);
 
 	// 6. Personalization Page
@@ -1013,46 +848,13 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	section_header(&personalization_panel, &personalization_sizer, "Clock Format");
 	let time_format_combo =
 		visibility_combo(&personalization_panel, &personalization_sizer, "Time Format", CLOCK_FORMAT_CHOICES);
-	setting_note(
-		&personalization_panel,
-		&personalization_sizer,
-		"Choose 12-hour or 24-hour message timestamps, or follow your phone and interface language.",
-	);
 
 	section_divider(&personalization_panel, &personalization_sizer);
 	section_header(&personalization_panel, &personalization_sizer, "Navigation & Layout");
-	let show_frequent_calls_check = setting_switch(
-		&personalization_panel,
-		&personalization_sizer,
-		"Show frequent contacts in Calls: display your most frequently called contacts at the top of the Calls tab",
-	);
-	let tab_order_label =
-		StaticText::builder(&personalization_panel).with_label(crate::i18n::tr("Navigation tab order")).build();
-	tab_order_label.set_font(&theme::Fonts::body());
-	personalization_sizer.add(&tab_order_label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 12);
-	let tab_order_list = ListBox::builder(&personalization_panel).build();
-	tab_order_list.set_font(&theme::Fonts::body());
-	theme::style_content(&tab_order_list);
-	tab_order_list.set_min_size(Size::new(-1, 148));
-	personalization_sizer.add(
-		&tab_order_list,
-		0,
-		SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top,
-		6,
-	);
-	let tab_btn_sizer = BoxSizer::builder(Orientation::Horizontal).build();
-	let tab_move_up_btn = setting_button(&personalization_panel, "Move &Up");
-	let tab_move_down_btn = setting_button(&personalization_panel, "Move &Down");
-	let tab_reset_order_btn = setting_button(&personalization_panel, "Reset Tab Order");
-	tab_btn_sizer.add(&tab_move_up_btn, 0, SizerFlag::Right, 8);
-	tab_btn_sizer.add(&tab_move_down_btn, 0, SizerFlag::Right, 8);
-	tab_btn_sizer.add(&tab_reset_order_btn, 0, SizerFlag::empty(), 0);
-	personalization_sizer.add_sizer(&tab_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 8);
-	setting_note(
-		&personalization_panel,
-		&personalization_sizer,
-		"Tip: You can also press Ctrl+Shift+Left or Ctrl+Shift+Right in the main sidebar tab list anytime.",
-	);
+	let show_frequent_calls_check =
+		setting_switch(&personalization_panel, &personalization_sizer, "Show frequent contacts in the Calls tab");
+	let meta_ai_enabled_check =
+		setting_switch(&personalization_panel, &personalization_sizer, "Show a button to message Meta AI in New Chat");
 
 	section_divider(&personalization_panel, &personalization_sizer);
 	section_header(&personalization_panel, &personalization_sizer, "Templates");
@@ -1085,7 +887,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	setting_note(
 		&personalization_panel,
 		&personalization_sizer,
-		"Window title variables: {{ app }}, {{ account }}, {{ chat }}, {{ unread_elsewhere }}. Chat list variables: {{ name }}, {{ tags }}, {{ unread }}, {{ time }}, {{ message }}. Leaving a field blank restores its default.",
+		"Templates use Jinja syntax, like {{ name }} or {% if unread %}, {{ unread }}{% endif %}. The user manual lists every name you can use.",
 	);
 	reset_templates_btn.on_click(move |_| {
 		window_title_template_field.set_value(crate::template::DEFAULT_WINDOW_TITLE_TEMPLATE);
@@ -1118,33 +920,21 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	// 7. Accessibility Page
 	let (accessibility_scroll, accessibility_panel, accessibility_sizer) = make_scroll_page(&content_host);
 	section_header(&accessibility_panel, &accessibility_sizer, "Live Message Announcements");
-	let announce_incoming_check = setting_switch(
+	let read_aloud_combo = visibility_combo(
 		&accessibility_panel,
 		&accessibility_sizer,
-		"Read new messages aloud: announce incoming messages in the open chat (Alt+L toggles per chat)",
-	);
-	let announce_outgoing_check = setting_switch(
-		&accessibility_panel,
-		&accessibility_sizer,
-		"Read sent messages aloud: also announce messages you send in the open chat",
+		"Read messages aloud in the open chat (Alt+L changes it for one chat)",
+		READ_ALOUD_CHOICES,
 	);
 
 	section_divider(&accessibility_panel, &accessibility_sizer);
 	section_header(&accessibility_panel, &accessibility_sizer, "Chat Activity Announcements");
-	let announce_typing_check = setting_switch(
-		&accessibility_panel,
-		&accessibility_sizer,
-		"Announce typing: speak when someone in the open chat is typing",
-	);
+	let announce_typing_check =
+		setting_switch(&accessibility_panel, &accessibility_sizer, "Announce when someone is typing");
 	let announce_recording_check = setting_switch(
 		&accessibility_panel,
 		&accessibility_sizer,
-		"Announce voice recording: speak when someone is recording a voice message",
-	);
-	setting_note(
-		&accessibility_panel,
-		&accessibility_sizer,
-		"Screen reader announcements use Windows live regions so NVDA, JAWS, and Narrator speak updates without moving focus. Misspelled-word speech is under Chats > Spelling.",
+		"Announce when someone is recording a voice message",
 	);
 	finish_scroll_page(accessibility_scroll, accessibility_panel, accessibility_sizer);
 
@@ -1167,11 +957,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		&audio_sizer,
 		"Like WhatsApp Web: removes background noise and brings quiet speech up to a steady, loud level. Off sends the raw mic signal.",
 	);
-	let voice_message_stereo_check = setting_switch(
-		&audio_panel,
-		&audio_sizer,
-		"Stereo voice messages: record and send voice notes in stereo instead of mono",
-	);
+	let voice_message_stereo_check = setting_switch(&audio_panel, &audio_sizer, "Send voice messages in stereo");
 	setting_note(
 		&audio_panel,
 		&audio_sizer,
@@ -1180,12 +966,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	section_divider(&audio_panel, &audio_sizer);
 	section_header(&audio_panel, &audio_sizer, "Camera");
-	let camera_device_combo = device_selector(
-		&audio_panel,
-		&audio_sizer,
-		"Camera (video calls)",
-		Some("Used when placing or turning on video in a call."),
-	);
+	let camera_device_combo = device_selector(&audio_panel, &audio_sizer, "Camera (video calls)", None);
 
 	section_divider(&audio_panel, &audio_sizer);
 	section_header(&audio_panel, &audio_sizer, "Speakers");
@@ -1196,40 +977,24 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		"&Test Speaker",
 		Some("Used for notification sounds, message tones and voice message playback."),
 	);
-	let (call_output_device_combo, test_call_output_device_btn) = device_selector_with_test(
-		&audio_panel,
-		&audio_sizer,
-		"Speaker for calls",
-		"Test Call Spea&ker",
-		Some("Used for call audio, ringtones, and call tones."),
-	);
+	let (call_output_device_combo, test_call_output_device_btn) =
+		device_selector_with_test(&audio_panel, &audio_sizer, "Speaker for calls", "Test Call Spea&ker", None);
 
 	section_divider(&audio_panel, &audio_sizer);
 	section_header(&audio_panel, &audio_sizer, "Calls");
-	let call_start_muted_check = setting_switch(
-		&audio_panel,
-		&audio_sizer,
-		"Start calls muted: mute your microphone automatically when placing or joining calls",
-	);
-	let call_raw_audio_check = setting_switch(
-		&audio_panel,
-		&audio_sizer,
-		"Raw audio in calls: turn off echo cancelling, noise removal, and automatic gain",
-	);
+	let call_start_muted_check =
+		setting_switch(&audio_panel, &audio_sizer, "Mute microphone by default when placing or joining calls");
+	let call_raw_audio_check = setting_switch(&audio_panel, &audio_sizer, "Turn off all sound processing in calls");
 	setting_note(
 		&audio_panel,
 		&audio_sizer,
-		"Takes effect right away, also during a call, so you can hear the difference; Save/Apply keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension.",
+		"Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension.",
 	);
-	let call_stereo_check = setting_switch(
-		&audio_panel,
-		&audio_sizer,
-		"Send stereo in calls: experimental stereo for screen-share sound or raw stereo microphones",
-	);
+	let call_stereo_check = setting_switch(&audio_panel, &audio_sizer, "Send stereo in calls (experimental)");
 	setting_note(
 		&audio_panel,
 		&audio_sizer,
-		"Only other whatSnap users hear it in stereo; WhatsApp's own apps play it in mono. Uses a little more data.",
+		"Sends left and right apart while you share your screen's sound, or with a stereo microphone while all sound processing is off. Only other whatSnap users hear it in stereo; WhatsApp's own apps play it in mono. Uses a little more data.",
 	);
 
 	section_divider(&audio_panel, &audio_sizer);
@@ -1244,30 +1009,15 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	// 9. Storage & Media Page
 	let (storage_scroll, storage_panel, storage_sizer) = make_scroll_page(&content_host);
 	section_header(&storage_panel, &storage_sizer, "Media Auto-Download");
-	let auto_download_photos_check = setting_switch(
-		&storage_panel,
-		&storage_sizer,
-		"Auto-download photos: download incoming photos automatically from trusted chats",
-	);
-	let auto_download_audio_check = setting_switch(
-		&storage_panel,
-		&storage_sizer,
-		"Auto-download audio: download incoming audio files automatically (voice notes always download)",
-	);
-	let auto_download_videos_check = setting_switch(
-		&storage_panel,
-		&storage_sizer,
-		"Auto-download videos: download incoming videos automatically from trusted chats",
-	);
-	let auto_download_documents_check = setting_switch(
-		&storage_panel,
-		&storage_sizer,
-		"Auto-download documents: download incoming documents automatically from trusted chats",
-	);
+	let auto_download_photos_check = setting_switch(&storage_panel, &storage_sizer, "Download photos automatically");
+	let auto_download_audio_check = setting_switch(&storage_panel, &storage_sizer, "Download audio automatically");
+	let auto_download_videos_check = setting_switch(&storage_panel, &storage_sizer, "Download videos automatically");
+	let auto_download_documents_check =
+		setting_switch(&storage_panel, &storage_sizer, "Download documents automatically");
 	setting_note(
 		&storage_panel,
 		&storage_sizer,
-		"Other media downloads automatically only from saved contacts and chats you've written in.",
+		"Voice messages are always downloaded automatically. Other media downloads by itself only from contacts and chats you've written in.",
 	);
 
 	section_divider(&storage_panel, &storage_sizer);
@@ -1280,11 +1030,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	);
 	let upload_quality_combo =
 		visibility_combo(&storage_panel, &storage_sizer, "Media Upload Quality", UPLOAD_QUALITY_CHOICES);
-	setting_note(
-		&storage_panel,
-		&storage_sizer,
-		"Standard quality sends and downloads faster using less data. HD quality keeps sharper detail.",
-	);
 
 	section_divider(&storage_panel, &storage_sizer);
 	section_header(&storage_panel, &storage_sizer, "Local Media Cache");
@@ -1303,11 +1048,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let clear_media_cache_btn = setting_button(&storage_panel, "Clear Media Cache...");
 	cache_btn_sizer.add(&clear_media_cache_btn, 0, SizerFlag::empty(), 0);
 	storage_sizer.add_sizer(&cache_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 10);
-	setting_note(
-		&storage_panel,
-		&storage_sizer,
-		"Clearing cached media frees disk space for the active account. Your chats stay intact, and media can still be re-downloaded when opened.",
-	);
 	finish_scroll_page(storage_scroll, storage_panel, storage_sizer);
 
 	let pages = [
@@ -1333,15 +1073,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		storage_panel,
 	];
 	for (i, scroll) in pages.iter().enumerate() {
-		scroll.show(i == 0);
-		content_sizer.add(scroll, 1, SizerFlag::Expand, 0);
+		notebook.add_page(scroll, crate::i18n::tr(CATEGORIES[i].0), i == 0, None);
 	}
-	content_host.set_sizer(content_sizer, true);
-
-	split_sizer.add(&sidebar_panel, 0, SizerFlag::Expand, 0);
-	split_sizer.add(&rail_divider, 0, SizerFlag::Expand, 0);
-	split_sizer.add(&content_host, 1, SizerFlag::Expand, 0);
-	main_sizer.add_sizer(&split_sizer, 1, SizerFlag::Expand, 0);
+	main_sizer.add(&notebook, 1, SizerFlag::Expand | SizerFlag::All, 5);
 
 	let bottom_divider = StaticLine::builder(&dialog).build();
 	theme::style_divider(&bottom_divider);
@@ -1349,11 +1083,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	let ok_btn = Button::builder(&dialog).with_id(ID_OK).with_label(crate::i18n::tr("Save")).build();
 	dialog_look::pill_button(&ok_btn, true, theme::Palette::CONTENT_BG());
-	let apply_btn = Button::builder(&dialog).with_label(crate::i18n::tr("&Apply")).build();
-	dialog_look::pill_button(&apply_btn, false, theme::Palette::CONTENT_BG());
 	let cancel_btn = Button::builder(&dialog).with_id(ID_CANCEL).with_label(crate::i18n::tr("Cancel")).build();
 	dialog_look::pill_button(&cancel_btn, false, theme::Palette::CONTENT_BG());
-	dialog_look::button_row(&main_sizer, &[&ok_btn, &apply_btn, &cancel_btn]);
+	dialog_look::button_row(&main_sizer, &[&ok_btn, &cancel_btn]);
 
 	dialog.set_sizer(main_sizer, true);
 	if let Some(display) = wxdragon::display::Display::from_window(&dialog) {
@@ -1366,11 +1098,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	let parts = SettingsDialogParts {
 		dialog,
-		sidebar_panel,
-		category_list,
-		content_host,
-		category_title,
-		category_subtitle,
+		notebook,
 		pages,
 		page_panels,
 		announce_typing_check,
@@ -1379,10 +1107,8 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		autostart_check,
 		start_maximized_check,
 		check_updates_check,
-		check_updates_now_btn,
 		meta_ai_enabled_check,
 		verbose_backend_logging_check,
-		open_logs_btn,
 		shortcuts_btn,
 		share_menu_btn,
 		reset_defaults_btn,
@@ -1396,7 +1122,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		accounts_rename_btn,
 		accounts_notify_btn,
 		accounts_remove_btn,
-		resync_btn,
 		logout_btn,
 		enter_is_send_check,
 		hide_phone_numbers_check,
@@ -1434,16 +1159,10 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		call_ringtone_picker,
 		group_call_ringtone_picker,
 		follow_dnd_check,
-		reset_chat_notify_btn,
-		announce_incoming_check,
-		announce_outgoing_check,
+		read_aloud_combo,
 		theme_combo,
 		language_combo,
 		time_format_combo,
-		tab_order_list,
-		tab_move_up_btn,
-		tab_move_down_btn,
-		tab_reset_order_btn,
 		name_field,
 		about_field,
 		about_duration_combo,
@@ -1497,48 +1216,19 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		backup_btn,
 		restore_btn,
 		ok_btn,
-		apply_btn,
 		cancel_btn,
 	};
 
-	category_list.on_selection_changed(move |event| {
-		if let Some(idx) = event.get_selection().map(|i| i as usize)
-			&& idx < CATEGORIES.len()
-			&& !parts.pages[idx].is_shown()
-		{
-			parts.show_category(idx);
-		}
-	});
-
 	dialog.bind_internal(EventType::CHAR_HOOK, move |event| {
-		if let WindowEventData::Keyboard(ref key) = WindowEventData::new(event) {
-			if crate::ui::keys::is_escape(key.get_key_code()) {
-				dialog.end_modal(ID_CANCEL);
-				event.skip(false);
-				return;
-			}
-			if crate::ui::keys::is_tab(key.get_key_code()) && key.control_down() {
-				let count = CATEGORIES.len();
-				let cur = category_list.get_selection().map(|i| i as usize).unwrap_or(0).min(count - 1);
-				let next = if key.shift_down() { (cur + count - 1) % count } else { (cur + 1) % count };
-				parts.select_category(next);
-				event.skip(false);
-				return;
-			}
+		if let WindowEventData::Keyboard(ref key) = WindowEventData::new(event)
+			&& crate::ui::keys::is_escape(key.get_key_code())
+		{
+			dialog.end_modal(ID_CANCEL);
+			event.skip(false);
+			return;
 		}
 		event.skip(true);
 	});
-
-	for toggle in [
-		notifications_check,
-		sounds_check,
-		group_sounds_check,
-		call_ringtone_check,
-		spell_check_check,
-		announce_incoming_check,
-	] {
-		toggle.on_toggled(move |_| parts.sync_dependent_states());
-	}
 
 	emoji_help_btn.on_click(move |_| crate::ui::emoji_replace::show_help(&dialog));
 	for picker in [message_tone_picker, group_tone_picker] {
@@ -1556,10 +1246,9 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		crate::audio::preview_ringtone(whatsnap::RINGTONE_WHATSAPP, device);
 	});
 
-	tab_order_list.on_selection_changed(move |_| parts.update_tab_order_buttons());
-	tab_move_up_btn.on_click(move |_| parts.move_tab_order(-1));
-	tab_move_down_btn.on_click(move |_| parts.move_tab_order(1));
-	tab_reset_order_btn.on_click(move |_| parts.reset_tab_order());
+	for toggle in [notifications_check, sounds_check, group_sounds_check, call_ringtone_check, spell_check_check] {
+		toggle.on_toggled(move |_| parts.sync_dependent_states());
+	}
 
 	parts
 }
@@ -1591,25 +1280,11 @@ pub fn shown_value<'a>(choices: &[(&'a str, &'a str)], value: &str) -> &'a str {
 }
 
 impl SettingsDialogParts {
-	fn show_category(&self, index: usize) {
-		let index = index.min(CATEGORIES.len() - 1);
-		let (title, subtitle) = CATEGORIES[index];
-		self.category_title.set_label(crate::i18n::tr(title));
-		self.category_subtitle.set_label(crate::i18n::tr(subtitle));
-		for (i, scroll) in self.pages.iter().enumerate() {
-			scroll.show(i == index);
-		}
-		self.pages[index].scroll_coords(0, 0);
-		self.pages[index].layout();
-		self.content_host.layout();
-	}
-
 	pub fn select_category(&self, index: usize) {
 		let index = index.min(CATEGORIES.len() - 1);
-		if self.category_list.get_selection() != Some(index as u32) {
-			self.category_list.set_selection(index as u32, true);
-		}
-		self.show_category(index);
+		self.notebook.set_selection(index);
+		self.pages[index].scroll_coords(0, 0);
+		self.pages[index].layout();
 	}
 
 	pub fn sync_dependent_states(&self) {
@@ -1627,7 +1302,6 @@ impl SettingsDialogParts {
 		let spell_on = self.spell_check_check.is_checked();
 		self.spell_announce_check.enable(spell_on);
 		self.spell_language_combo.enable(spell_on);
-		self.announce_outgoing_check.enable(self.announce_incoming_check.is_checked());
 	}
 
 	pub fn privacy_controls(&self) -> [PrivacyControl; 6] {
@@ -1808,8 +1482,6 @@ impl SettingsDialogParts {
 	}
 
 	pub fn match_theme(&self) {
-		theme::style_sidebar(&self.sidebar_panel);
-		theme::style_sidebar(&self.category_list);
 		for scroll in &self.pages {
 			theme::style_content(scroll);
 		}
@@ -1819,8 +1491,7 @@ impl SettingsDialogParts {
 		theme::style_content(&self.profile_avatar_panel);
 		self.profile_avatar_panel.refresh(false, None);
 		theme::style_content(&self.accounts_list);
-		theme::style_content(&self.tab_order_list);
-		theme::style_content(&self.content_host);
+		theme::style_content(&self.notebook);
 		theme::style_content(&self.dialog);
 		theme::match_theme(&self.dialog);
 	}
@@ -1936,8 +1607,12 @@ impl SettingsDialogParts {
 		);
 		self.chat_lock_on_minimize_check.set_value(settings.chat_lock_on_minimize);
 		self.chat_lock_notify_check.set_value(settings.chat_lock_notify);
-		self.announce_incoming_check.set_value(settings.announce_incoming);
-		self.announce_outgoing_check.set_value(settings.announce_outgoing);
+		let read_aloud = serde_json::to_value(settings.read_aloud()).ok();
+		set_combo_from_value(
+			&self.read_aloud_combo,
+			READ_ALOUD_CHOICES,
+			read_aloud.as_ref().and_then(|v| v.as_str()).unwrap_or(""),
+		);
 		self.replace_emoji_check.set_value(settings.replace_text_with_emoji);
 		self.status_auto_advance_check.set_value(settings.status_auto_advance);
 		self.new_chat_hide_saved_numbers_check.set_value(settings.new_chat_hide_saved_numbers);
@@ -1953,7 +1628,6 @@ impl SettingsDialogParts {
 		set_combo_from_value(&self.theme_combo, THEME_CHOICES, theme.as_ref().and_then(|v| v.as_str()).unwrap_or(""));
 		set_combo_from_value(&self.language_combo, crate::i18n::language_choices(), settings.language.as_str());
 		self.show_time_format(settings.clock_24h);
-		self.show_tab_order(&settings.tab_order(), Some(0));
 		self.sync_dependent_states();
 	}
 
@@ -1972,76 +1646,6 @@ impl SettingsDialogParts {
 			"24h" => Some(true),
 			_ => None,
 		}
-	}
-
-	pub fn show_tab_order(&self, order: &[usize], select: Option<usize>) {
-		self.tab_order_list.clear();
-		for &tab in order {
-			if let Some(name) = crate::settings::TAB_NAMES.get(tab) {
-				self.tab_order_list.append(crate::i18n::tr(name));
-			}
-		}
-		if !order.is_empty() {
-			let idx = select.unwrap_or(0).min(order.len() - 1);
-			self.tab_order_list.set_selection(idx as u32, true);
-		}
-		self.update_tab_order_buttons();
-	}
-
-	pub fn read_tab_order(&self) -> Vec<usize> {
-		let count = self.tab_order_list.get_count();
-		if count as usize != crate::settings::DEFAULT_TAB_ORDER.len() {
-			return crate::settings::DEFAULT_TAB_ORDER.to_vec();
-		}
-		let mut out = Vec::with_capacity(count as usize);
-		for i in 0..count {
-			let Some(label) = self.tab_order_list.get_string(i) else {
-				return crate::settings::DEFAULT_TAB_ORDER.to_vec();
-			};
-			let Some(tab) = crate::settings::TAB_NAMES.iter().position(|n| crate::i18n::tr(n) == label) else {
-				return crate::settings::DEFAULT_TAB_ORDER.to_vec();
-			};
-			if out.contains(&tab) {
-				return crate::settings::DEFAULT_TAB_ORDER.to_vec();
-			}
-			out.push(tab);
-		}
-		out
-	}
-
-	pub fn update_tab_order_buttons(&self) {
-		let sel = self.tab_order_list.get_selection().map(|i| i as usize);
-		let order = self.read_tab_order();
-		let can_up = sel.is_some_and(|i| i > 0);
-		let can_down = sel.is_some_and(|i| i + 1 < order.len());
-		let can_reset = order.as_slice() != crate::settings::DEFAULT_TAB_ORDER;
-		if (!can_up && self.tab_move_up_btn.has_focus())
-			|| (!can_down && self.tab_move_down_btn.has_focus())
-			|| (!can_reset && self.tab_reset_order_btn.has_focus())
-		{
-			self.tab_order_list.set_focus();
-		}
-		self.tab_move_up_btn.enable(can_up);
-		self.tab_move_down_btn.enable(can_down);
-		self.tab_reset_order_btn.enable(can_reset);
-	}
-
-	pub fn move_tab_order(&self, delta: isize) {
-		let Some(pos) = self.tab_order_list.get_selection().map(|i| i as usize) else { return };
-		let mut order = self.read_tab_order();
-		let Some(new_pos) = crate::settings::move_tab(&mut order, pos, delta) else { return };
-		self.show_tab_order(&order, Some(new_pos));
-	}
-
-	pub fn reset_tab_order(&self) {
-		let selected_tab = self
-			.tab_order_list
-			.get_selection()
-			.and_then(|i| self.read_tab_order().get(i as usize).copied())
-			.unwrap_or(0);
-		let default_order = crate::settings::DEFAULT_TAB_ORDER;
-		let sel = default_order.iter().position(|&t| t == selected_tab).unwrap_or(0);
-		self.show_tab_order(&default_order, Some(sel));
 	}
 
 	pub fn apply_synced_setting(&self, name: &str, settings: &crate::settings::Settings) {
@@ -2147,8 +1751,8 @@ impl SettingsDialogParts {
 			.unwrap_or(0);
 		settings.chat_lock_on_minimize = self.chat_lock_on_minimize_check.is_checked();
 		settings.chat_lock_notify = self.chat_lock_notify_check.is_checked();
-		settings.announce_incoming = self.announce_incoming_check.is_checked();
-		settings.announce_outgoing = self.announce_outgoing_check.is_checked();
+		let read_aloud = combo_value(&self.read_aloud_combo, READ_ALOUD_CHOICES);
+		settings.set_read_aloud(serde_json::from_value(serde_json::Value::String(read_aloud)).unwrap_or_default());
 		settings.status_auto_advance = self.status_auto_advance_check.is_checked();
 		settings.replace_text_with_emoji = self.replace_emoji_check.is_checked();
 		settings.spell_check = self.spell_check_check.is_checked();
@@ -2166,7 +1770,6 @@ impl SettingsDialogParts {
 		let lang_str = combo_value(&self.language_combo, crate::i18n::language_choices());
 		settings.language = crate::i18n::LanguageChoice::from_code(&lang_str);
 		settings.clock_24h = self.read_time_format();
-		settings.tab_order = self.read_tab_order();
 	}
 
 	pub fn show_account_summary(&self, name: &str, phone: &str) {
@@ -2244,25 +1847,7 @@ impl SettingsDialogParts {
 			self.name_field.set_value(name);
 		}
 		self.name_field.enable(editable);
-		if !editable && self.resync_btn.has_focus() {
-			self.logout_btn.set_focus();
-		}
-		self.resync_btn.enable(editable);
 		self.show_own_photo(&crate::ui::owner_draw::own_jid(), editable);
-	}
-
-	pub fn show_custom_chat_notify_count(&self, count: usize) {
-		let label = match count {
-			0 => crate::i18n::tr("Reset Custom Chat Notifications (None)...").to_string(),
-			1 => crate::i18n::tr("Reset Custom Chat Notifications (1 chat)...").to_string(),
-			n => crate::i18n::tr_fmt("Reset Custom Chat Notifications ({} chats)...", &[&n]),
-		};
-		if count == 0 && self.reset_chat_notify_btn.has_focus() {
-			self.follow_dnd_check.set_focus();
-		}
-		self.reset_chat_notify_btn.set_label(&label);
-		self.reset_chat_notify_btn.enable(count > 0);
-		self.page_panels[CATEGORY_NOTIFICATIONS].layout();
 	}
 
 	pub fn show_about(&self, about: Option<(&str, i64)>) {

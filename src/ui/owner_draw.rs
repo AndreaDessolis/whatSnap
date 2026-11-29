@@ -33,7 +33,6 @@ const CONTROL_SUBCLASS: usize = 0x4f44_4354;
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
 	Nav,
-	SettingsNav,
 	Icon,
 	Header,
 	Tile,
@@ -120,11 +119,6 @@ mod glyph {
 	pub const VOLUME: char = '\u{E767}';
 	pub const VOLUME_OFF: char = '\u{E74F}';
 	pub const MORE: char = '\u{E712}';
-	pub const GEAR: char = '\u{E713}';
-	pub const PERSON: char = '\u{E77B}';
-	pub const BELL: char = '\u{EA8F}';
-	pub const PALETTE: char = '\u{E790}';
-	pub const ACCESSIBILITY: char = '\u{E776}';
 }
 
 fn nav_look(text: &str) -> (Option<char>, &str, u32) {
@@ -236,12 +230,6 @@ pub(crate) fn install_nav(list: &ListBox) {
 	let hwnd = hwnd_of(list);
 	register(hwnd, Kind::Nav, Palette::PANEL_BG());
 	set_nav_height(hwnd);
-}
-
-pub(crate) fn install_settings_nav(list: &ListBox) {
-	let hwnd = hwnd_of(list);
-	register(hwnd, Kind::SettingsNav, Palette::PANEL_BG());
-	set_settings_nav_height(hwnd);
 }
 
 pub(crate) fn install_icon_button(button: &Button, background: Colour) {
@@ -595,17 +583,6 @@ pub(crate) fn set_header_chat(jid: &str) {
 	}
 }
 
-fn settings_nav_height(fonts: &Fonts) -> i32 {
-	fonts.line + 18
-}
-
-fn set_settings_nav_height(hwnd: HWND) {
-	let height = with_fonts(hwnd, settings_nav_height);
-	unsafe {
-		SendMessageW(hwnd, LB_SETITEMHEIGHT, Some(WPARAM(0)), Some(LPARAM(height as isize)));
-	}
-}
-
 fn nav_height(fonts: &Fonts) -> i32 {
 	fonts.line * 2 + fonts.line * 4 / 5 + 14
 }
@@ -718,15 +695,6 @@ unsafe extern "system" fn control_proc(
 			set_nav_height(hwnd);
 			result
 		}
-		(LB_SETITEMHEIGHT, Some(Kind::SettingsNav)) => {
-			let height = with_fonts(hwnd, settings_nav_height);
-			unsafe { DefSubclassProc(hwnd, msg, wparam, LPARAM(height as isize)) }
-		}
-		(WM_SETFONT, Some(Kind::SettingsNav)) => {
-			let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
-			set_settings_nav_height(hwnd);
-			result
-		}
 		(WM_SETTEXT, Some(Kind::Icon | Kind::Header | Kind::Tile)) => {
 			let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
 			unsafe {
@@ -766,9 +734,7 @@ unsafe extern "system" fn parent_proc(
 		});
 		if let Some((kind, background)) = control {
 			let fits = match kind {
-				Kind::Nav | Kind::SettingsNav | Kind::Media | Kind::People => {
-					item.CtlType == ODT_LISTBOX && item.itemID != u32::MAX
-				}
+				Kind::Nav | Kind::Media | Kind::People => item.CtlType == ODT_LISTBOX && item.itemID != u32::MAX,
 				Kind::Icon | Kind::Header | Kind::Tile => item.CtlType == ODT_BUTTON,
 			};
 			if fits {
@@ -865,7 +831,7 @@ fn draw(item: &DRAWITEMSTRUCT, kind: Kind, background: Colour) {
 	let selected = item.itemState.0 & ODS_SELECTED.0 != 0;
 	let disabled = item.itemState.0 & ODS_DISABLED.0 != 0;
 	let focused = match kind {
-		Kind::Nav | Kind::SettingsNav | Kind::Media | Kind::People => (unsafe { GetFocus() }) == hwnd,
+		Kind::Nav | Kind::Media | Kind::People => (unsafe { GetFocus() }) == hwnd,
 		Kind::Icon | Kind::Header | Kind::Tile => item.itemState.0 & ODS_FOCUS.0 != 0,
 	};
 	// Drawn off screen and copied in one go, so it never flickers.
@@ -878,10 +844,6 @@ fn draw(item: &DRAWITEMSTRUCT, kind: Kind, background: Colour) {
 			Kind::Nav => {
 				let text = list_text(hwnd, item.itemID);
 				paint_nav(mem, width, height, &text, fonts, selected, focused, background);
-			}
-			Kind::SettingsNav => {
-				let text = list_text(hwnd, item.itemID);
-				paint_settings_nav(mem, width, height, &text, fonts, selected, focused, background);
 			}
 			Kind::Media => {
 				let text = list_text(hwnd, item.itemID);
@@ -922,74 +884,6 @@ fn blob(dc: HDC, x: i32, y: i32, w: i32, h: i32, colour: COLORREF) {
 fn ring(dc: HDC, x: i32, y: i32, w: i32, h: i32, colour: COLORREF, inside: COLORREF) {
 	blob(dc, x, y, w, h, colour);
 	blob(dc, x + 2, y + 2, w - 4, h - 4, inside);
-}
-
-fn settings_nav_icon(text: &str) -> char {
-	if matches_label(text, "General") {
-		glyph::GEAR
-	} else if matches_label(text, "Account & Profile") {
-		glyph::PERSON
-	} else if matches_label(text, "Privacy") {
-		glyph::LOCK
-	} else if matches_label(text, "Chats") {
-		glyph::CHATS
-	} else if matches_label(text, "Notifications") {
-		glyph::BELL
-	} else if matches_label(text, "Personalization") {
-		glyph::PALETTE
-	} else if matches_label(text, "Accessibility") {
-		glyph::ACCESSIBILITY
-	} else if matches_label(text, "Input & Output") {
-		glyph::VOLUME
-	} else {
-		glyph::ARCHIVED
-	}
-}
-
-#[allow(clippy::too_many_arguments)]
-fn paint_settings_nav(
-	dc: HDC,
-	width: i32,
-	height: i32,
-	text: &str,
-	fonts: &Fonts,
-	selected: bool,
-	focused: bool,
-	background: Colour,
-) {
-	let c = colours(background, selected && !theme::use_custom_colours());
-	gdi::fill(dc, rect(0, 0, width, height), c.background);
-	let pad_x = 6;
-	let pad_y = 2;
-	let row_w = (width - pad_x * 2).max(1);
-	let row_h = (height - pad_y * 2).max(1);
-	if c.custom && selected {
-		if focused && let Some(ring_shape) = gdi::round_rect(row_w, row_h, 6.0, theme::tuple(Palette::ACCENT())) {
-			ring_shape.draw(dc, pad_x, pad_y);
-			if row_w > 4
-				&& row_h > 4
-				&& let Some(inner) = gdi::round_rect(row_w - 4, row_h - 4, 5.0, theme::tuple(Palette::SELECTED_ROW()))
-			{
-				inner.draw(dc, pad_x + 2, pad_y + 2);
-			}
-		} else if let Some(pill) = gdi::round_rect(row_w, row_h, 6.0, theme::tuple(Palette::SELECTED_ROW())) {
-			pill.draw(dc, pad_x, pad_y);
-		}
-		if let Some(bar) = gdi::round_rect(3, (row_h - 12).max(8), 1.5, theme::tuple(Palette::ACCENT())) {
-			bar.draw(dc, pad_x + 2, pad_y + 6);
-		}
-	} else if !c.custom && focused {
-		gdi::fill(dc, rect(0, 0, 3, height), c.focus);
-	}
-	let icon = settings_nav_icon(text);
-	let icon_colour = if c.custom && selected { rgb(Palette::ACCENT()) } else { c.text };
-	let text_colour = if c.custom { rgb(Palette::TEXT_PRIMARY()) } else { c.text };
-	let icon_rect = rect(pad_x + 8, 0, pad_x + 32, height);
-	if let Some(font) = fonts.icons {
-		gdi::text(dc, font, icon_colour, &icon.to_string(), icon_rect, DT_CENTER);
-	}
-	let label_font = if selected { fonts.bold } else { fonts.body };
-	gdi::text(dc, label_font, text_colour, text, rect(pad_x + 38, 0, width - pad_x - 6, height), Default::default());
 }
 
 #[allow(clippy::too_many_arguments)]

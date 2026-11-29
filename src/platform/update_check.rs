@@ -18,7 +18,7 @@ fn install_kind() -> InstallKind {
 
 /// Since 0.2.0 there is only the development channel: builds come out too often
 /// for a separate stable channel to be worth following, so it can't be chosen.
-pub fn run(parent: &dyn WxWidget, ui_tx: &UiCommandSender, automatic: bool) {
+pub fn run(frame: &Frame, ui_tx: &UiCommandSender, automatic: bool) {
 	let config =
 		UpdaterConfig::new(GITHUB_REPO, "whatSnap", "whatSnap", MINISIGN_PUBLIC_KEY, env!("CARGO_PKG_VERSION"))
 			.with_commit(env!("WHATSNAP_COMMIT_HASH"))
@@ -29,7 +29,7 @@ pub fn run(parent: &dyn WxWidget, ui_tx: &UiCommandSender, automatic: bool) {
 	let config = Arc::new(config);
 	let trigger = if automatic { CheckTrigger::Automatic } else { CheckTrigger::Manual };
 	let tx = ui_tx.clone();
-	ship_shape::ui::run_update_check_with_exit_handler(config, parent, UpdateChannel::Dev, trigger, move || {
+	ship_shape::ui::run_update_check_with_exit_handler(config, frame, UpdateChannel::Dev, trigger, move || {
 		let _ = tx.send(UiCommand::ExitApp);
 	});
 }

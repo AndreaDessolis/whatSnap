@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"net"
 	"strconv"
 	"strings"
 	"time"
@@ -34,7 +35,64 @@ import (
 
 const (
 	settingsSyncTimeKey = "settings_sync_ts:"
+	// syncedValueKey keeps each app-wide synced setting's newest value in
+	// this account's database, so every account has its own (one phone's
+	// theme or tones don't carry over to another account) and the window
+	// can take them again when it switches to the account.
+	syncedValueKey = "synced_value:"
 )
+
+func (acc *Account) storeSyncedValue(name string, value interface{}, keepExisting bool) {
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return
+	}
+	verb := "INSERT OR REPLACE"
+	if keepExisting {
+		verb = "INSERT OR IGNORE"
+	}
+	acc.db.Exec(verb+` INTO app_settings (key, value) VALUES (?, ?)`, syncedValueKey+name, string(raw))
+}
+
+// syncedValues is every synced setting this account has a value for, by its
+// WhatsApp name (isEnterToSendEnabled, appTheme...).
+func (acc *Account) syncedValues() map[string]interface{} {
+	out := map[string]interface{}{}
+	rows, err := acc.db.Query(`SELECT key, CAST(value AS TEXT) FROM app_settings WHERE key LIKE ?`, syncedValueKey+"%")
+	if err != nil {
+		return out
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var key, raw string
+		if rows.Scan(&key, &raw) != nil {
+			continue
+		}
+		var value interface{}
+		if json.Unmarshal([]byte(raw), &value) == nil {
+			out[strings.TrimPrefix(key, syncedValueKey)] = value
+		}
+	}
+	return out
+}
+
+func (acc *Account) handleGetSyncedSettings(conn net.Conn) {
+	acc.sendEvent(conn, "synced_settings", acc.syncedValues())
+}
+
+// handleSeedSyncedSettings takes the window's current values for the synced
+// settings this account has none of yet (an account set up before they were
+// kept per account). Nothing is sent to the other devices, and a value the
+// account already has stays.
+func (acc *Account) handleSeedSyncedSettings(raw json.RawMessage) {
+	var values map[string]interface{}
+	if json.Unmarshal(raw, &values) != nil {
+		return
+	}
+	for name, value := range values {
+		acc.storeSyncedValue(name, value, true)
+	}
+}
 
 func settingName(fd protoreflect.FieldDescriptor) string {
 	name := fd.JSONName()
@@ -167,6 +225,7 @@ func (acc *Account) noteSettingsSync(v *events.SettingsSync) {
 		acc.broadcastEvent("app_prefs", acc.appPrefsPayload())
 		return
 	}
+	acc.storeSyncedValue(name, value, false)
 	acc.broadcastEvent("synced_setting", map[string]interface{}{"name": name, "value": value})
 }
 
@@ -200,6 +259,9 @@ func (acc *Account) syncSettings(changes map[string]interface{}) {
 			}
 		default:
 			continue
+		}
+		if _, pref := acc.syncedAppPrefs[name]; !pref {
+			acc.storeSyncedValue(name, value, false)
 		}
 		action := &waSyncAction.SettingsSyncAction{}
 		action.ProtoReflect().Set(fd, val)

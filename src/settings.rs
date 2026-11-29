@@ -334,22 +334,37 @@ impl Settings {
 	/// Whether a message in the open chat is read out: received ones when
 	/// the chat reads new messages aloud, our own only if asked for too.
 	pub fn announces_message(&self, jid: &str, from_me: bool) -> bool {
-		(!from_me || self.announce_outgoing) && self.announces_incoming(jid)
+		self.chat_read_aloud(jid).reads(from_me)
 	}
 
-	pub fn announces_incoming(&self, jid: &str) -> bool {
-		self.chat_notify(jid).announce.unwrap_or(self.announce_incoming)
+	/// Which messages Settings reads out in the open chat. Kept as the two
+	/// switches it used to be, so older settings files and backups still work.
+	pub fn read_aloud(&self) -> whatsnap::ReadAloud {
+		match (self.announce_incoming, self.announce_outgoing) {
+			(false, _) => whatsnap::ReadAloud::Off,
+			(true, false) => whatsnap::ReadAloud::Received,
+			(true, true) => whatsnap::ReadAloud::All,
+		}
 	}
 
-	/// Turns reading out new messages in `jid` the other way round and says
-	/// whether it is now on. A chat that ends up like Settings follows
-	/// Settings again.
-	pub fn toggle_chat_announce(&mut self, jid: &str) -> bool {
-		let on = !self.announces_incoming(jid);
+	pub fn set_read_aloud(&mut self, mode: whatsnap::ReadAloud) {
+		self.announce_incoming = mode != whatsnap::ReadAloud::Off;
+		self.announce_outgoing = mode == whatsnap::ReadAloud::All;
+	}
+
+	pub fn chat_read_aloud(&self, jid: &str) -> whatsnap::ReadAloud {
+		self.chat_notify(jid).announce.unwrap_or(self.read_aloud())
+	}
+
+	/// Moves `jid` on to the next of off, received messages, and sent and
+	/// received messages, and says which it is now. A chat that ends up like
+	/// Settings follows Settings again.
+	pub fn cycle_chat_read_aloud(&mut self, jid: &str) -> whatsnap::ReadAloud {
+		let mode = self.chat_read_aloud(jid).next();
 		let mut notify = self.chat_notify(jid);
-		notify.announce = (on != self.announce_incoming).then_some(on);
+		notify.announce = (mode != self.read_aloud()).then_some(mode);
 		self.set_chat_notify(jid, notify);
-		on
+		mode
 	}
 
 	pub fn message_alert(&self, jid: &str, muted: bool, archived: bool) -> whatsnap::IncomingAlert {
@@ -504,6 +519,39 @@ impl Settings {
 		std::mem::replace(field, on) != on
 	}
 
+	/// Every synced setting with a value, by its WhatsApp name: what an
+	/// account keeps as its own (see the backend's syncedValueKey).
+	pub fn synced_values(&self) -> serde_json::Map<String, serde_json::Value> {
+		let mut values: serde_json::Map<String, serde_json::Value> =
+			self.synced().into_iter().filter(|(_, v)| !v.is_null()).map(|(name, v)| (name.to_string(), v)).collect();
+		if let Some(on) = self.clock_24h {
+			values.insert("is24Hour".into(), on.into());
+		}
+		values
+	}
+
+	/// Takes an account's own synced settings. The names it returns are the
+	/// ones that changed.
+	pub fn apply_synced_values(&mut self, values: &serde_json::Map<String, serde_json::Value>) -> Vec<String> {
+		values
+			.iter()
+			// Starting with Windows belongs to this computer, not to an account.
+			.filter(|(name, _)| name.as_str() != "startAtLogin")
+			.filter_map(|(name, value)| self.apply_synced(name, value).then(|| name.clone()))
+			.collect()
+	}
+
+	/// These settings as an account not on screen has them.
+	pub fn for_account(&self, values: &serde_json::Map<String, serde_json::Value>) -> Self {
+		let mut settings = self.clone();
+		// apply_synced also sets the window's clock, which belongs to the
+		// account on screen; put it back.
+		let clock = self.clock_24h;
+		settings.apply_synced_values(values);
+		whatsnap::set_clock_24h(clock);
+		settings
+	}
+
 	pub fn audio_speed(&self) -> f32 {
 		if (self.audio_speed - 1.5).abs() < 0.01 {
 			1.5
@@ -566,6 +614,57 @@ mod tests {
 	fn a_reordered_list_is_kept() {
 		let s = Settings { tab_order: vec![6, 5, 4, 3, 2, 1, 0], ..Settings::default() };
 		assert_eq!(s.tab_order(), vec![6, 5, 4, 3, 2, 1, 0]);
+	}
+
+	#[test]
+	fn alt_l_goes_round_the_read_aloud_choices() {
+		use whatsnap::ReadAloud;
+		let mut s = Settings::default();
+		assert_eq!(s.read_aloud(), ReadAloud::Received);
+		assert_eq!(s.cycle_chat_read_aloud("a@s.whatsapp.net"), ReadAloud::All);
+		assert!(s.announces_message("a@s.whatsapp.net", true));
+		assert_eq!(s.cycle_chat_read_aloud("a@s.whatsapp.net"), ReadAloud::Off);
+		assert!(!s.announces_message("a@s.whatsapp.net", false));
+		// Back to what Settings says: the chat follows Settings again.
+		assert_eq!(s.cycle_chat_read_aloud("a@s.whatsapp.net"), ReadAloud::Received);
+		assert!(s.chat_notifications.is_empty());
+
+		s.set_read_aloud(ReadAloud::All);
+		assert!(s.announce_incoming && s.announce_outgoing);
+		s.set_read_aloud(ReadAloud::Off);
+		assert!(!s.announce_incoming);
+
+		// Chats saved when it was a switch.
+		let on: whatsnap::ChatNotify = serde_json::from_str(r#"{"announce": true}"#).unwrap();
+		let off: whatsnap::ChatNotify = serde_json::from_str(r#"{"announce": false}"#).unwrap();
+		let all: whatsnap::ChatNotify = serde_json::from_str(r#"{"announce": "all"}"#).unwrap();
+		let none: whatsnap::ChatNotify = serde_json::from_str("{}").unwrap();
+		assert_eq!(on.announce, Some(ReadAloud::Received));
+		assert_eq!(off.announce, Some(ReadAloud::Off));
+		assert_eq!(all.announce, Some(ReadAloud::All));
+		assert_eq!(none.announce, None);
+	}
+
+	#[test]
+	fn another_accounts_synced_values_dont_touch_these() {
+		let mine = Settings { enter_is_send: true, ..Settings::default() };
+		let mut theirs = Settings { enter_is_send: false, sounds_enabled: false, ..Settings::default() };
+		theirs.theme = crate::ui::theme::ThemeChoice::Dark;
+		let values = theirs.synced_values();
+		let mut start_at_login = values.clone();
+		start_at_login.insert("startAtLogin".into(), true.into());
+
+		let as_theirs = mine.for_account(&start_at_login);
+		assert!(!as_theirs.enter_is_send);
+		assert!(!as_theirs.sounds_enabled);
+		assert_eq!(as_theirs.theme, crate::ui::theme::ThemeChoice::Dark);
+		assert!(mine.enter_is_send);
+
+		let mut switched = mine.clone();
+		let changed = switched.apply_synced_values(&start_at_login);
+		assert!(changed.contains(&"isEnterToSendEnabled".to_string()));
+		assert!(!changed.contains(&"startAtLogin".to_string()));
+		assert!(switched.apply_synced_values(&values).is_empty());
 	}
 
 	#[test]
