@@ -236,27 +236,43 @@ func (acc *Account) refreshBlocklistLocked(c *whatsmeow.Client) error {
 }
 
 func (acc *Account) applyBlocklistLocked(c *whatsmeow.Client, bl *types.Blocklist) error {
+	previous, err := acc.storeBlocklistLocked(c, bl)
+	if err != nil {
+		return err
+	}
+	return acc.finishBlocklistUpdateLocked(c, bl.DHash, previous, true)
+}
+
+func (acc *Account) storeBlocklistLocked(c *whatsmeow.Client, bl *types.Blocklist) ([]blockedRow, error) {
 	if c != acc.wa() || acc.ctx.Err() != nil {
-		return fmt.Errorf("account changed while updating blocked contacts")
+		return nil, fmt.Errorf("account changed while updating blocked contacts")
 	}
 	previous, err := acc.loadBlockedRows()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	rows := make([]blockedRow, 0, len(bl.Entries))
 	for _, entry := range bl.Entries {
 		rows = append(rows, blockedRow{JID: entry.JID, PN: entry.PN})
 	}
 	if err := acc.storeBlockedRows(rows); err != nil {
-		return fmt.Errorf("couldn't save WhatsApp's blocked contacts: %w", err)
+		return nil, fmt.Errorf("couldn't save WhatsApp's blocked contacts: %w", err)
+	}
+	return previous, nil
+}
+
+func (acc *Account) finishBlocklistUpdateLocked(c *whatsmeow.Client, dhash string, previous []blockedRow, notify bool) error {
+	rows, err := acc.loadBlockedRows()
+	if err != nil {
+		return err
 	}
 	wasSynced := acc.blocklistSyncedFor == c
 	// Advance the hash only after commit, so a failed save can be fetched again.
-	acc.blocklistSyncedFor, acc.blocklistDHash = c, bl.DHash
+	acc.blocklistSyncedFor, acc.blocklistDHash = c, dhash
 	acc.broadcastEvent("blocklist", map[string]interface{}{
 		"entries": buildBlockedEntries(rows, acc.storeTwin, acc.resolveDisplayName),
 	})
-	if wasSynced {
+	if notify && wasSynced {
 		acc.noteBlocklistChanges(previous, rows)
 	}
 	return nil
@@ -289,26 +305,47 @@ func (acc *Account) setBlocked(jid types.JID, block bool) error {
 	}
 	ctx, cancel := context.WithTimeout(acc.ctx, 30*time.Second)
 	defer cancel()
+	var lastDHash string
+	storedAny := false
 	for _, target := range targets {
 		if c != acc.wa() || ctx.Err() != nil {
+			if storedAny {
+				_ = acc.finishBlocklistUpdateLocked(c, lastDHash, rows, true)
+			}
 			return fmt.Errorf("account changed while updating blocked contacts")
 		}
 		bl, err := c.UpdateBlocklist(ctx, target, action)
 		if err != nil {
+			if storedAny {
+				_ = acc.finishBlocklistUpdateLocked(c, lastDHash, rows, true)
+			}
 			return err
 		}
 		if bl == nil {
 			bl, err = c.GetBlocklist(ctx, "")
 			if err != nil {
+				if storedAny {
+					_ = acc.finishBlocklistUpdateLocked(c, lastDHash, rows, true)
+				}
 				return err
 			}
 		}
 		if bl == nil {
+			if storedAny {
+				_ = acc.finishBlocklistUpdateLocked(c, lastDHash, rows, true)
+			}
 			return fmt.Errorf("WhatsApp didn't return the updated blocked contacts")
 		}
-		// Use the server's mutation response rather than discard it and race
-		// another GET. Persist partial successes too when unblocking old LIDs.
-		if err := acc.applyBlocklistLocked(c, bl); err != nil {
+		// Persist each mutation immediately for partial durability, then emit one
+		// combined blocklist broadcast once all addresses for this contact finish.
+		if _, err := acc.storeBlocklistLocked(c, bl); err != nil {
+			return err
+		}
+		lastDHash = bl.DHash
+		storedAny = true
+	}
+	if storedAny {
+		if err := acc.finishBlocklistUpdateLocked(c, lastDHash, rows, true); err != nil {
 			return err
 		}
 	}

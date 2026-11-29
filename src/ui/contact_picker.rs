@@ -325,7 +325,9 @@ fn new_chat_row_label(s: &AppState, contact: &Contact) -> String {
 pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
 	let raw_q = query.trim();
 	let mut s = state.borrow_mut();
-	let open_chat = s.contact_picker_mode == crate::types::ContactPickerMode::OpenChat;
+	let mode = s.contact_picker_mode;
+	let open_chat = mode == crate::types::ContactPickerMode::OpenChat;
+	let block_mode = mode == crate::types::ContactPickerMode::BlockContact;
 	let own_jid = crate::ui::owner_draw::own_jid();
 	let own_phone = own_jid.strip_suffix("@s.whatsapp.net");
 	let search = whatsnap::search::Query::new(raw_q, own_phone);
@@ -362,16 +364,17 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 	// A pasted wa.me link, or an unsaved number looked up on WhatsApp: rows
 	// that aren't contacts, left out of the spoken count.
 	let rows_before_lookup = labels.len();
-	if !open_chat {
-		// Blocking or adding to a call picks from your contacts only.
-	} else if let Some(lp) = &link_phone {
+	let allow_lookup = open_chat || block_mode;
+	if !allow_lookup {
+		// Adding to a call picks from your contacts only.
+	} else if open_chat && let Some(lp) = &link_phone {
 		labels.push(format!(
 			"{}\t{}",
 			crate::i18n::tr_fmt("Chat with {}", &[&format_phone_digits(lp)]),
 			crate::i18n::tr("From WhatsApp link")
 		));
 		jids.push(format!("{lp}@s.whatsapp.net"));
-	} else if is_numeric_query && s.settings.new_chat_auto_lookup {
+	} else if is_numeric_query && (block_mode || s.settings.new_chat_auto_lookup) {
 		let formatted = format_phone_digits(&query_digits);
 		let checking = || {
 			format!(
@@ -395,12 +398,18 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 			labels.push(checking());
 			jids.push(String::new());
 		} else if !lookup.jid.is_empty() {
-			labels.push(format!(
-				"{}\t{}",
-				crate::i18n::tr_fmt("Chat with {}", &[&formatted]),
-				crate::i18n::tr("Not in your contacts")
-			));
-			jids.push(lookup.jid.clone());
+			if block_mode && crate::ui_commands::blocking::is_blocked(&s, &lookup.jid) {
+				labels.push(format!("{}\t{}", formatted, crate::i18n::tr("Already blocked")));
+				jids.push(String::new());
+			} else {
+				let title = if block_mode {
+					crate::i18n::tr_fmt("Block {}", &[&formatted])
+				} else {
+					crate::i18n::tr_fmt("Chat with {}", &[&formatted])
+				};
+				labels.push(format!("{title}\t{}", crate::i18n::tr("Not in your contacts")));
+				jids.push(lookup.jid.clone());
+			}
 		} else {
 			labels.push(crate::i18n::tr_fmt("{} is not on WhatsApp", &[&formatted]));
 			jids.push(String::new());
@@ -415,7 +424,13 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 	let mut matched: Vec<&Contact> = s
 		.all_contacts
 		.iter()
-		.filter(|c| !open_chat || own_jid.is_empty() || c.jid != own_jid)
+		.filter(|c| own_jid.is_empty() || (!is_own_chat(&s, &c.jid) && c.jid != own_jid))
+		.filter(|c| {
+			!block_mode
+				|| (c.jid != crate::types::META_AI_JID
+					&& c.jid != crate::types::WHATSAPP_SERVICE_JID
+					&& !crate::ui_commands::blocking::is_blocked(&s, &c.jid))
+		})
 		.filter(|c| {
 			let name = c.name.trim();
 			search.matches(&whatsnap::search::Searchable { names: &[name], phone: contact_phone(c) })
@@ -428,9 +443,42 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 			(chat_rank.get(c.jid.as_str()).copied().unwrap_or(usize::MAX), contact_sort_key(c))
 		});
 	}
+	let mut listed_jids = std::collections::HashSet::with_capacity(matched.len());
 	for contact in matched {
+		listed_jids.insert(contact.jid.clone());
 		labels.push(new_chat_row_label(&s, contact));
 		jids.push(contact.jid.clone());
+	}
+	if block_mode {
+		let known_contacts: std::collections::HashSet<&str> =
+			s.all_contacts.iter().map(|c| c.jid.as_str()).collect();
+		for chat_jid in &s.chats {
+			if (!chat_jid.ends_with("@s.whatsapp.net") && !chat_jid.ends_with("@lid"))
+				|| chat_jid == crate::types::META_AI_JID
+				|| chat_jid == crate::types::WHATSAPP_SERVICE_JID
+				|| (!own_jid.is_empty() && (is_own_chat(&s, chat_jid) || chat_jid == &own_jid))
+				|| known_contacts.contains(chat_jid.as_str())
+				|| listed_jids.contains(chat_jid)
+				|| crate::ui_commands::blocking::is_blocked(&s, chat_jid)
+			{
+				continue;
+			}
+			let name = s.contacts.get(chat_jid).map(String::as_str).unwrap_or("");
+			let phone = chat_jid.strip_suffix("@s.whatsapp.net");
+			if !search.matches(&whatsnap::search::Searchable { names: &[name], phone }) {
+				continue;
+			}
+			let contact = Contact {
+				jid: chat_jid.clone(),
+				name: name.to_string(),
+				phone: phone.unwrap_or("").to_string(),
+				saved: false,
+				about: String::new(),
+				is_business: s.business_jids.contains(chat_jid),
+			};
+			labels.push(contact_picker_label(&contact));
+			jids.push(chat_jid.clone());
+		}
 	}
 
 	let list = &parts.new_conv_dialog.results_list;

@@ -31,6 +31,9 @@ pub const CATEGORIES: [(&str, &str); 9] = [
 
 pub const VISIBILITY_CHOICES: &[(&str, &str)] =
 	&[("Everyone", "all"), ("My Contacts", "contacts"), ("My Contacts Except...", EXCEPT_VALUE), ("Nobody", "none")];
+/// Groups privacy on WhatsApp only allows Everyone, My Contacts, or My Contacts Except...
+pub const GROUP_VISIBILITY_CHOICES: &[(&str, &str)] =
+	&[("Everyone", "all"), ("My Contacts", "contacts"), ("My Contacts Except...", EXCEPT_VALUE)];
 pub const EXCEPT_VALUE: &str = "contact_blacklist";
 pub const ONLINE_CHOICES: &[(&str, &str)] = &[("Everyone", "all"), ("Same as Last Seen", "match_last_seen")];
 /// "calladd" is WhatsApp's "Silence unknown callers": with "known", calls
@@ -666,7 +669,8 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 
 	section_divider(&privacy_panel, &privacy_sizer);
 	section_header(&privacy_panel, &privacy_sizer, "Groups & Calls");
-	let groups_combo = visibility_combo(&privacy_panel, &privacy_sizer, "Who Can Add Me to Groups", VISIBILITY_CHOICES);
+	let groups_combo =
+		visibility_combo(&privacy_panel, &privacy_sizer, "Who Can Add Me to Groups", GROUP_VISIBILITY_CHOICES);
 	let groups_except_btn = except_button(&privacy_panel, &privacy_sizer, "groupadd");
 	let calls_combo = visibility_combo(&privacy_panel, &privacy_sizer, "Silence Unknown Callers", CALL_CHOICES);
 	let protect_ip_check = setting_switch(
@@ -702,6 +706,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let phone_protections_label =
 		StaticText::builder(&privacy_panel).with_label(crate::i18n::tr("Managed on your phone: Checking...")).build();
 	theme::style_muted_label(&phone_protections_label);
+	phone_protections_label.wrap(480);
 	privacy_sizer.add(
 		&phone_protections_label,
 		0,
@@ -1333,7 +1338,7 @@ impl SettingsDialogParts {
 				VISIBILITY_CHOICES,
 				Some(self.about_privacy_except_btn),
 			),
-			control("groupadd", "Groups", self.groups_combo, VISIBILITY_CHOICES, Some(self.groups_except_btn)),
+			control("groupadd", "Groups", self.groups_combo, GROUP_VISIBILITY_CHOICES, Some(self.groups_except_btn)),
 			control("calladd", "Calls", self.calls_combo, CALL_CHOICES, None),
 		]
 	}

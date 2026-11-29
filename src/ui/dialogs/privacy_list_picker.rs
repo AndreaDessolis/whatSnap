@@ -4,7 +4,11 @@ use wxdragon::prelude::*;
 
 use crate::{
 	Contact,
-	ui::{contact_picker::contact_picker_label, dialog_look, theme},
+	ui::{
+		contact_picker::contact_picker_label,
+		dialog_look::{self, Field},
+		theme,
+	},
 };
 
 struct PickerState {
@@ -61,7 +65,17 @@ const EXCLUDED: PickerWords<'static> = PickerWords {
 	none: "No contacts excluded.",
 	one: "1 contact excluded.",
 	many: "{} contacts excluded.",
-	require_one: Some("Choose at least one contact to exclude."),
+	require_one: None,
+};
+
+const SHARE_WITH: PickerWords<'static> = PickerWords {
+	search: "Search contacts",
+	on: "included",
+	off: "not included",
+	none: "No contacts selected.",
+	one: "1 contact selected.",
+	many: "{} contacts selected.",
+	require_one: Some("Choose at least one contact to share with."),
 };
 
 pub fn pick_contacts(
@@ -72,6 +86,16 @@ pub fn pick_contacts(
 	listed: &[Contact],
 ) -> Option<Vec<String>> {
 	pick_with(parent, title, hint, contacts, listed, &EXCLUDED)
+}
+
+pub fn pick_share_contacts(
+	parent: &impl WxWidget,
+	title: &str,
+	hint: &str,
+	contacts: &[Contact],
+	listed: &[Contact],
+) -> Option<Vec<String>> {
+	pick_with(parent, title, hint, contacts, listed, &SHARE_WITH)
 }
 
 pub fn pick_with(
@@ -95,19 +119,20 @@ pub fn pick_with(
 	let search_label = StaticText::builder(&panel).with_label(&crate::i18n::tr_str(words.search)).build();
 	theme::style_muted_label(&search_label);
 	sizer.add(&search_label, 0, SizerFlag::Left | SizerFlag::Top, 10);
-	let search_field = TextCtrl::builder(&panel).build();
-	search_field.set_font(&theme::Fonts::body());
-	sizer.add(&search_field, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+	let search_field = TextCtrl::builder(&panel).with_style(dialog_look::field_style(TextCtrlStyle::Default)).build();
+	dialog_look::add_field(&sizer, &search_field, Field::Search, 0);
 
 	let list_label = StaticText::builder(&panel).with_label(&crate::i18n::tr_str(hint)).build();
 	theme::style_muted_label(&list_label);
-	sizer.add(&list_label, 0, SizerFlag::Left | SizerFlag::Top, 10);
+	list_label.wrap(400);
+	sizer.add(&list_label, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 	let list = CheckListBox::builder(&panel).build();
 	list.set_font(&theme::Fonts::body());
 	sizer.add(&list, 1, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 
 	let select_all = CheckBox::builder(&panel).with_label(crate::i18n::tr("Select all")).build();
-	sizer.add(&select_all, 0, SizerFlag::Left | SizerFlag::Top, 10);
+	dialog_look::switch(&select_all, theme::Palette::CONTENT_BG());
+	sizer.add(&select_all, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 
 	let announcer = StaticText::builder(&panel).with_label("").build();
 	live_region::set_live_region(&announcer);
@@ -124,6 +149,7 @@ pub fn pick_with(
 	btn_sizer.add(&cancel_btn, 0, SizerFlag::empty(), 0);
 	sizer.add_sizer(&btn_sizer, 0, SizerFlag::Expand | SizerFlag::All, 12);
 	panel.set_sizer(sizer, true);
+	dialog_look::paint_fields(&panel, &[(search_field, Field::Search)]);
 	let outer = BoxSizer::builder(Orientation::Vertical).build();
 	outer.add(&panel, 1, SizerFlag::Expand, 0);
 	dialog.set_sizer(outer, true);
@@ -131,6 +157,14 @@ pub fn pick_with(
 
 	let (all, checked) = picker_rows(contacts, excluded);
 	let state = Rc::new(RefCell::new(PickerState { shown: Vec::new(), all, checked }));
+	let state_rows = state.clone();
+	dialog_look::contact_check_rows(&list, move |index| {
+		state_rows.try_borrow().ok().and_then(|s| s.shown.get(index).cloned())
+	});
+	fn sync_select_all(select_all: CheckBox, s: &PickerState) {
+		let all_shown_checked = !s.shown.is_empty() && s.shown.iter().all(|jid| s.checked.contains(jid));
+		select_all.set_value(all_shown_checked);
+	}
 	let fill = {
 		let state = state.clone();
 		move |query: &str| {
@@ -141,6 +175,7 @@ pub fn pick_with(
 				.filter(|(_, label)| query.is_empty() || label.to_lowercase().contains(query))
 				.cloned()
 				.collect();
+			list.freeze();
 			list.clear();
 			for (_, label) in &shown {
 				list.append(label);
@@ -153,7 +188,9 @@ pub fn pick_with(
 			if !shown.is_empty() {
 				list.set_selection(0, true);
 			}
+			list.thaw();
 			s.shown = shown.into_iter().map(|(jid, _)| jid).collect();
+			sync_select_all(select_all, &s);
 			s.shown.len()
 		}
 	};
@@ -201,6 +238,7 @@ pub fn pick_with(
 			s.checked.remove(&jid);
 			off.as_str()
 		};
+		sync_select_all(select_all, &s);
 		crate::platform::announce::announce(
 			announcer,
 			&format!("{}: {}. {}", label, now, counted(&toggle_words, s.checked.len())),

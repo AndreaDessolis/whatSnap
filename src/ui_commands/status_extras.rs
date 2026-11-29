@@ -548,16 +548,31 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 				crate::i18n::tr("Only checked contacts will see your status updates"),
 			)
 		};
-		let picked = if parts.settings_dialog.dialog.is_shown() {
-			crate::ui::dialogs::privacy_list_picker::pick_contacts(
+		let picked = match (mode, parts.settings_dialog.dialog.is_shown()) {
+			("except", true) => crate::ui::dialogs::privacy_list_picker::pick_contacts(
 				&parts.settings_dialog.dialog,
 				title,
 				hint,
 				&contacts,
 				preset,
-			)
-		} else {
-			crate::ui::dialogs::privacy_list_picker::pick_contacts(&parts.frame, title, hint, &contacts, preset)
+			),
+			("except", false) => {
+				crate::ui::dialogs::privacy_list_picker::pick_contacts(&parts.frame, title, hint, &contacts, preset)
+			}
+			(_, true) => crate::ui::dialogs::privacy_list_picker::pick_share_contacts(
+				&parts.settings_dialog.dialog,
+				title,
+				hint,
+				&contacts,
+				preset,
+			),
+			(_, false) => crate::ui::dialogs::privacy_list_picker::pick_share_contacts(
+				&parts.frame,
+				title,
+				hint,
+				&contacts,
+				preset,
+			),
 		};
 		let Some(picked) = picked else {
 			return;
@@ -568,6 +583,7 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 		}
 		jids = picked;
 	}
-	send(state, "set_status_privacy", serde_json::json!({ "mode": mode, "jids": jids }));
+	let effective_mode = if mode == "except" && jids.is_empty() { "contacts" } else { mode };
+	send(state, "set_status_privacy", serde_json::json!({ "mode": effective_mode, "jids": jids }));
 	announce(parts, crate::i18n::tr("Saving who sees your status..."));
 }

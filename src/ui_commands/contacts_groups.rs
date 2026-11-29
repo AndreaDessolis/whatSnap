@@ -137,13 +137,19 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	}
 	state.borrow_mut().contact_picker_mode = mode;
 	parts.new_conv_dialog.search_field.set_value("");
-	let heading = match mode {
-		ContactPickerMode::OpenChat => crate::i18n::tr("Search name or number"),
-		ContactPickerMode::AddCallParticipant => {
-			crate::i18n::tr("Search a contact to add to the call, then press Enter")
+	let (title, heading) = match mode {
+		ContactPickerMode::OpenChat => {
+			(crate::i18n::tr("New Chat"), crate::i18n::tr("Search name or number"))
 		}
-		ContactPickerMode::BlockContact => crate::i18n::tr("Search a contact to block, then press Enter"),
+		ContactPickerMode::AddCallParticipant => (
+			crate::i18n::tr("Add Participant"),
+			crate::i18n::tr("Search a contact to add to the call, then press Enter"),
+		),
+		ContactPickerMode::BlockContact => {
+			(crate::i18n::tr("Block a Contact"), crate::i18n::tr("Search name or number to block"))
+		}
 	};
+	parts.new_conv_dialog.dialog.set_label(title);
 	parts.new_conv_dialog.search_label.set_label(heading);
 	let is_open_chat = mode == ContactPickerMode::OpenChat;
 	parts.new_conv_dialog.new_group_btn.show(is_open_chat);
@@ -159,6 +165,11 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	let result = crate::ui::show_modal_again(&parts.new_conv_dialog.dialog);
 	if mode == ContactPickerMode::AddCallParticipant {
 		return_to_call_window(parts, result == wxdragon::id::ID_OK);
+	} else if mode == ContactPickerMode::BlockContact
+		&& let Some(blocked) = state.borrow().blocked_contacts.clone()
+		&& blocked.dialog.is_shown()
+	{
+		crate::platform::focus::bring_to_front(windows::Win32::Foundation::HWND(blocked.dialog.get_handle()));
 	}
 }
 

@@ -164,10 +164,13 @@ func (acc *Account) handleSetPrivacyList(raw json.RawMessage) {
 		return
 	}
 	go func() {
+		acc.privacyMu.Lock()
+		defer acc.privacyMu.Unlock()
 		ctx := context.Background()
 		name := types.PrivacySettingType(data.Name)
 		fail := func(err error) {
 			acc.broadcastEvent("error", map[string]string{"message": "Couldn't save the excluded contacts: " + err.Error()})
+			acc.broadcastPrivacySettings(true)
 		}
 		list, err := acc.wa().GetPrivacyDisallowedList(ctx, name)
 		if err != nil {
@@ -197,7 +200,7 @@ func (acc *Account) handleSetPrivacyList(raw json.RawMessage) {
 			fail(err)
 			return
 		}
-		if settings, err := acc.wa().TryFetchPrivacySettings(ctx, false); err == nil {
+		if settings, err := acc.wa().TryFetchPrivacySettings(ctx, true); err == nil {
 			acc.broadcastEvent("privacy_settings", privacySettingsToMap(settings))
 		}
 		if fresh, err := acc.wa().GetPrivacyDisallowedList(ctx, name); err == nil {

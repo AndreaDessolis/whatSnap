@@ -68,6 +68,18 @@ func (acc *Account) handleSetPushName(raw json.RawMessage) {
 	}()
 }
 
+func (acc *Account) broadcastPrivacySettings(forceRefresh bool) {
+	c := acc.wa()
+	if c == nil || !c.IsLoggedIn() {
+		return
+	}
+	settings, err := c.TryFetchPrivacySettings(context.Background(), forceRefresh)
+	if err != nil {
+		return
+	}
+	acc.broadcastEvent("privacy_settings", privacySettingsToMap(settings))
+}
+
 func (acc *Account) handleGetPrivacySettings(conn net.Conn) {
 	go func() {
 		settings, err := acc.wa().TryFetchPrivacySettings(context.Background(), true)
@@ -85,16 +97,42 @@ func (acc *Account) handleSetPrivacySetting(raw json.RawMessage) {
 		return
 	}
 	go func() {
+		acc.privacyMu.Lock()
+		defer acc.privacyMu.Unlock()
+
+		ctx := context.Background()
+		if data.Name == "groupadd" && data.Value == "none" {
+			acc.broadcastEvent("error", map[string]string{
+				"message": "WhatsApp doesn't allow Nobody for Groups privacy.",
+			})
+			acc.broadcastPrivacySettings(true)
+			return
+		}
+
 		settings, err := acc.wa().SetPrivacySetting(
-			context.Background(),
+			ctx,
 			types.PrivacySettingType(data.Name),
 			types.PrivacySetting(data.Value),
 		)
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
+			acc.broadcastPrivacySettings(true)
 			return
 		}
-		acc.broadcastEvent("privacy_settings", privacySettingsToMap(&settings))
+		// whatsmeow's SetPrivacySetting copies its cached struct and doesn't inspect
+		// <category value="error">; re-fetch from server to verify & merge safely.
+		fresh, fetchErr := acc.wa().TryFetchPrivacySettings(ctx, true)
+		if fetchErr != nil {
+			acc.broadcastEvent("privacy_settings", privacySettingsToMap(&settings))
+			return
+		}
+		mapped := privacySettingsToMap(fresh)
+		if got, ok := mapped[data.Name].(string); ok && data.Value != "" && got != data.Value {
+			acc.broadcastEvent("error", map[string]string{
+				"message": "Couldn't change that privacy setting on WhatsApp.",
+			})
+		}
+		acc.broadcastEvent("privacy_settings", mapped)
 	}()
 }
 

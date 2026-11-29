@@ -66,6 +66,7 @@ type Account struct {
 	localScreenShares          map[string]*localScreenShare
 	localScreenSharesMutex     sync.Mutex
 	listsMu                    sync.Mutex
+	privacyMu                  sync.Mutex
 	favoritesSendMu            sync.Mutex
 	displayNames               struct {
 		sync.Mutex

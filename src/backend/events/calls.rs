@@ -899,6 +899,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							s.display_names.get(group_jid).or_else(|| s.contacts.get(group_jid)).cloned()
 						});
 					let is_video = data.get("is_video").and_then(|v| v.as_bool()).unwrap_or(false);
+					let silenced = data.get("silenced").and_then(|v| v.as_bool()).unwrap_or(false) && !answer_now;
 					s.call_last_target = Some((chat_jid.unwrap_or(caller).to_string(), is_video));
 					let description = incoming_call_description(is_group, is_video, &name, group_name.as_deref());
 					s.call_video = CallVideo {
@@ -950,14 +951,22 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					parts.call_parts.leave_btn.show(false);
 					parts.call_parts.add_participant_btn.show(false);
 					show_call_device_combos(&s, parts);
-					parts.call_parts.frame.show(true);
-					parts.call_parts.frame.iconize(false);
-					parts.call_parts.frame.raise();
-					parts.call_parts.accept_btn.set_focus();
-					if s.settings.call_ringtone {
-						let chat_jid = data.get("chat_jid").and_then(|j| j.as_str()).unwrap_or(caller);
-						let ringtone = s.settings.ringtone_for(chat_jid, is_group);
-						crate::audio::start_call_ringtone(&mut s, &ringtone);
+					if silenced {
+						let banner_lbl = crate::i18n::tr_fmt("Silenced unknown call from {}", &[&name]);
+						parts.conversations_parts.incoming_call_banner_label.set_label(&banner_lbl);
+						parts.conversations_parts.incoming_call_banner.show(true);
+						parts.conversations_parts.panel.layout();
+						parts.frame.layout();
+					} else {
+						parts.call_parts.frame.show(true);
+						parts.call_parts.frame.iconize(false);
+						parts.call_parts.frame.raise();
+						parts.call_parts.accept_btn.set_focus();
+						if s.settings.call_ringtone {
+							let chat_jid = data.get("chat_jid").and_then(|j| j.as_str()).unwrap_or(caller);
+							let ringtone = s.settings.ringtone_for(chat_jid, is_group);
+							crate::audio::start_call_ringtone(&mut s, &ringtone);
+						}
 					}
 					let (call_hotkeys, unavailable) = crate::calls::hotkeys::start(&s.ui_tx, &s.keymap);
 					s.call_hotkeys = call_hotkeys;
@@ -968,7 +977,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 						);
 						announce_call(parts, &msg, Priority::High);
 					}
-					if s.settings.notifications_enabled && s.settings.call_notifications {
+					if !silenced && s.settings.notifications_enabled && s.settings.call_notifications {
 						let toast_body = if crate::i18n::is_indonesian()
 							&& (description.starts_with("group ")
 								|| description.starts_with("video call ")
@@ -990,7 +999,12 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 						show_toast_notification(crate::i18n::tr("Incoming call"), &toast_body);
 					}
 					if !answer_now {
-						announce_call(parts, &win_title, Priority::High);
+						if silenced {
+							let spoken = crate::i18n::tr_fmt("Silenced unknown call from {}.", &[&name]);
+							announce_call(parts, &spoken, Priority::Medium);
+						} else {
+							announce_call(parts, &win_title, Priority::High);
+						}
 					}
 					call_log(parts, &s, "incoming shown", call_id);
 				}

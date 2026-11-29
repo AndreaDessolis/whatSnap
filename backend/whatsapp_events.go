@@ -2077,6 +2077,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 			go acc.retryPendingTextMessages()
 			go acc.flushPendingResends()
 			go acc.refreshBlocklistOnConnect()
+			go acc.broadcastPrivacySettings(true)
 			go func() {
 				time.Sleep(3 * time.Second)
 				acc.populateChatsFromStore()
@@ -2602,6 +2603,8 @@ func (acc *Account) eventHandler(evt interface{}) {
 		})
 	case *events.Blocklist:
 		go acc.refreshBlocklist()
+	case *events.PrivacySettings:
+		go acc.broadcastPrivacySettings(false)
 	case *events.ABPropsRefreshed:
 		go acc.refreshServerFlags()
 	case *events.ScheduledMessageReveal:

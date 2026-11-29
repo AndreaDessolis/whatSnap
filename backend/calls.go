@@ -504,6 +504,25 @@ func (acc *Account) initCallClient() {
 	})
 }
 
+// isIncomingCallSilenced reports whether "Silence unknown callers" applies
+// to this incoming 1:1 call.
+func (acc *Account) isIncomingCallSilenced(call *meowcaller.Call, isGroupCall bool) bool {
+	if isGroupCall || call == nil {
+		return false
+	}
+	c := acc.wa()
+	if c == nil {
+		return false
+	}
+	ctx, cancel := context.WithTimeout(acc.ctx, 2*time.Second)
+	defer cancel()
+	settings, err := c.TryFetchPrivacySettings(ctx, false)
+	if err != nil || settings.CallAdd != types.PrivacySettingKnown {
+		return false
+	}
+	return !acc.isSavedContact(call.Peer())
+}
+
 // incomingCallPayload is the incoming_call (and call_waiting) event for call.
 func (acc *Account) incomingCallPayload(call *meowcaller.Call, chatJID, groupJID types.JID, hasGroupJID, isGroupCall bool) map[string]interface{} {
 	peer := acc.preferPN(call.Peer().ToNonAD())
@@ -515,6 +534,7 @@ func (acc *Account) incomingCallPayload(call *meowcaller.Call, chatJID, groupJID
 		"caller_phone": acc.callerPhoneDigits(peer),
 		"is_group":     isGroupCall,
 		"is_video":     call.IsVideo(),
+		"silenced":     acc.isIncomingCallSilenced(call, isGroupCall),
 	}
 	if hasGroupJID {
 		payload["group_jid"] = groupJID.String()

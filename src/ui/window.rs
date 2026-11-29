@@ -2671,7 +2671,7 @@ pub fn bind_input_handlers(
 		settings_parts_open.show_about(None);
 		settings_parts_open.show_privacy(None);
 		settings_parts_open.show_privacy_lists(&s.privacy_settings, &s.privacy_lists, &s.privacy_list_edits);
-		settings_parts_open.show_blocked_count(s.blocked_jids.len());
+		settings_parts_open.show_blocked_count(s.blocked_entries.len());
 		s.app_prefs = None;
 		settings_parts_open.show_app_prefs(None);
 		settings_parts_open.select_category(open_category);
@@ -2681,6 +2681,7 @@ pub fn bind_input_handlers(
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_own_profile"}).to_string());
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_default_timer"}).to_string());
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_privacy_settings"}).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({"action": "get_blocklist"}).to_string());
 			for control in settings_parts_open.privacy_controls() {
 				if control.except_btn.is_some() {
 					let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
@@ -3915,7 +3916,11 @@ pub fn bind_input_handlers(
 				for control in settings_parts_ok.privacy_controls() {
 					let server = s.privacy_settings.get(control.name).cloned().unwrap_or_default();
 					if control.is_except() {
-						if let Some(jids) = s.privacy_list_edits.get(control.name) {
+						if let Some(jids) = s.privacy_list_edits.get(control.name).cloned() {
+							s.privacy_settings.insert(
+								control.name.to_string(),
+								crate::ui::dialogs::settings_dialog::EXCEPT_VALUE.to_string(),
+							);
 							let payload = serde_json::json!({"action": "set_privacy_list", "data": {"name": control.name, "jids": jids}});
 							let _ = s.ws_tx.send(payload.to_string());
 						}
@@ -8055,7 +8060,19 @@ fn choose_excluded_contacts(
 		crate::ui::dialogs::privacy_list_picker::pick_excluded_contacts(&dialog, control.label, &contacts, &excluded)
 	{
 		let mut s = state.borrow_mut();
-		s.privacy_list_edits.insert(control.name.to_string(), jids);
+		if jids.is_empty() {
+			s.privacy_list_edits.remove(control.name);
+			crate::ui::dialogs::settings_dialog::set_combo_from_value(
+				&control.combo,
+				control.choices,
+				"contacts",
+			);
+			if let Some(btn) = control.except_btn {
+				btn.enable(false);
+			}
+		} else {
+			s.privacy_list_edits.insert(control.name.to_string(), jids);
+		}
 		let privacy_settings = s.privacy_settings.clone();
 		let privacy_lists = s.privacy_lists.clone();
 		let privacy_list_edits = s.privacy_list_edits.clone();

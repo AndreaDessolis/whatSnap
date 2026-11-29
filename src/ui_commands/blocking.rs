@@ -223,7 +223,7 @@ pub(crate) fn blocklist_received(state: &Rc<RefCell<AppState>>, parts: &Rc<Windo
 	}
 	let s = state.borrow();
 	if parts.settings_dialog.dialog.is_shown() {
-		parts.settings_dialog.show_blocked_count(s.blocked_jids.len());
+		parts.settings_dialog.show_blocked_count(s.blocked_entries.len());
 	}
 	if selected_changed && let Some(jid) = s.selected_chat.as_deref() {
 		let cp = &parts.conversations_parts;

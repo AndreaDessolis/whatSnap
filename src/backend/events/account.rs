@@ -51,13 +51,26 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		"default_timer" => {
 			if let Some(data) = val.get("data") {
 				if let Some(seconds) = data.get("seconds").and_then(|s| s.as_i64()) {
+					let previous = state.borrow().default_timer;
 					state.borrow_mut().default_timer = Some(seconds);
 					let combo = &parts.settings_dialog.default_timer_combo;
-					crate::ui::dialogs::settings_dialog::set_combo_from_value(
-						combo,
-						crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
-						&seconds.to_string(),
-					);
+					let user_edited = parts.settings_dialog.dialog.is_shown()
+						&& previous.is_some_and(|prev| {
+							crate::ui::dialogs::settings_dialog::combo_value(
+								combo,
+								crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
+							) != crate::ui::dialogs::settings_dialog::shown_value(
+								crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
+								&prev.to_string(),
+							)
+						});
+					if !user_edited {
+						crate::ui::dialogs::settings_dialog::set_combo_from_value(
+							combo,
+							crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
+							&seconds.to_string(),
+						);
+					}
 					combo.enable(true);
 				} else if let Some(err) = data.get("error").and_then(|e| e.as_str()) {
 					eprintln!("Failed to load default disappearing timer: {err}");
