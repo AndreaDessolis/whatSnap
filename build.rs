@@ -434,12 +434,162 @@ fn build_mo_catalogs() {
 	];
 	let wxstd_it_mo = build_mo_bytes(wxstd_it_entries, SINGULAR_AND_PLURAL);
 	std::fs::write(out_dir.join("wxstd_it.mo"), wxstd_it_mo).expect("write wxstd_it.mo");
+
+	let patois_ar_entries: &[(&str, &str)] = &[
+		("%d hour\0%d hours", "%d ساعة\0ساعة واحدة\0ساعتان\0%d ساعات\0%d ساعة\0%d ساعة"),
+		("%d minute\0%d minutes", "%d دقيقة\0دقيقة واحدة\0دقيقتان\0%d دقائق\0%d دقيقة\0%d دقيقة"),
+		("%d second\0%d seconds", "%d ثانية\0ثانية واحدة\0ثانيتان\0%d ثوانٍ\0%d ثانية\0%d ثانية"),
+		("%s Update", "تحديث %s"),
+		("&Alt", "&Alt"),
+		("&Clear", "&مسح"),
+		("&Clear Shortcut", "&مسح الاختصار"),
+		("&Cmd", "&Cmd"),
+		("&Ctrl", "&Ctrl"),
+		("&Key:", "&مفتاح:"),
+		("&No", "&لا"),
+		("&Option", "&Option"),
+		("&Reset to Default", "&إعادة التعيين إلى الافتراضي"),
+		("&Set Shortcut...", "&تعيين الاختصار..."),
+		("&Shift", "&Shift"),
+		("&Shortcuts:", "&الاختصارات:"),
+		("&Win", "&Win"),
+		("&Yes", "&نعم"),
+		(
+			"'{}' is already assigned to '{}'. Reassign it to '{}'?",
+			"تم تعيين ' {} ' بالفعل إلى ' {} '. هل تريد إعادة تعيينه إلى \"{}\"؟",
+		),
+		("A new version of %s is available. Here's what's new:", "يتوفر إصدار جديد من %s. إليك ما هو الجديد:"),
+		(
+			"A system-wide shortcut needs Ctrl, Alt, or Win, or it would take that key from every other program.",
+			"يحتاج الاختصار على مستوى النظام إلى Ctrl أو Alt أو Win، وإلا فإنه سيأخذ هذا المفتاح من كل برنامج آخر.",
+		),
+		("Cancel", "إلغاء"),
+		("Checking for updates...", "جارٍ التحقق من وجود تحديثات..."),
+		("Configure shortcut for {}:", "تكوين الاختصار لـ {}:"),
+		("Could not reach the update server: %s", "تعذر الوصول إلى خادم التحديث: %s"),
+		("Current version is not a valid semver.", "رقم الإصدار الحالي غير صالح."),
+		("Customize Keyboard Shortcuts", "تخصيص اختصارات لوحة المفاتيح"),
+		("Detected: (none)", "تم الكشف: (لا يوجد)"),
+		("Detected: {}", "تم الكشف: {}"),
+		("Downloading update...", "جارٍ تنزيل التحديث..."),
+		("Error", "خطأ"),
+		("Failed to create file", "فشل في إنشاء الملف"),
+		("Failed to create private download directory", "فشل في إنشاء دليل التنزيل الخاص"),
+		("Failed to determine exe path", "فشل في تحديد مسار exe"),
+		("Failed to get current exe path", "فشل في الحصول على مسار exe الحالي"),
+		("Failed to get exe directory", "فشل في الحصول على دليل exe"),
+		("Failed to launch update script", "فشل في تشغيل البرنامج النصي للتحديث"),
+		("Failed to parse release JSON", "فشل تحليل الإصدار JSON"),
+		("Failed to read file for verification", "فشل في قراءة الملف للتحقق"),
+		("Failed to read signature", "فشل في قراءة التوقيع"),
+		("Failed to rename verified file", "فشلت إعادة تسمية الملف الذي تم التحقق منه"),
+		("Failed to write file", "فشل في كتابة الملف"),
+		("Info", "معلومات"),
+		("Invalid public key", "المفتاح العام غير صالح"),
+		("Invalid signature", "توقيع غير صالح"),
+		("Latest release does not include downloadable assets.", "الإصدار الأخير لا يتضمن الأصول القابلة للتنزيل."),
+		("Latest release tag is not a valid semver.", "رقم أحدث إصدار غير صالح."),
+		("No key detected", "لم يتم اكتشاف أي مفتاح"),
+		("No release notes provided.", "لم يتم توفير ملاحظات الإصدار."),
+		("No updates available.", "لا توجد تحديثات متاحة."),
+		("No updates available. Latest version: %s", "لا توجد تحديثات متاحة. أحدث إصدار: %s"),
+		("None", "بلا"),
+		("OK", "موافق"),
+		("Preparing update...", "جارٍ تحضير التحديث..."),
+		("Reset &All to Defaults", "&إعادة تعيين الكل إلى الإعدادات الافتراضية"),
+		("Reset Shortcuts", "إعادة تعيين الاختصارات"),
+		(
+			"Reset all shortcuts in this tab to their default values?",
+			"هل تريد إعادة تعيين جميع الاختصارات في علامة التبويب هذه إلى قيمها الافتراضية؟",
+		),
+		("Reset all shortcuts to their default values?", "هل تريد إعادة تعيين جميع الاختصارات إلى قيمها الافتراضية؟"),
+		("Security Error", "خطأ أمني"),
+		(
+			"Security verification failed. The update might have been tampered with: %s",
+			"فشل التحقق من الأمان. ربما تم العبث بالتحديث: %s",
+		),
+		("Set Shortcut for {}", "تعيين اختصار لـ {}"),
+		("Shortcut Conflict", "تعارض الاختصارات"),
+		("Shortcut Not Allowed", "الاختصار غير مسموح به"),
+		("Signature verification failed", "فشل التحقق من التوقيع"),
+		("The update server returned HTTP error %s.", "أرجع خادم التحديث الخطأ HTTP  %s."),
+		(
+			"Tip: click in the key field and press the key combination you want.",
+			"نصيحة: انقر في حقل المفتاح واضغط على مجموعة المفاتيح التي تريدها.",
+		),
+		("Update Ready", "التحديث جاهز"),
+		("Update cancelled.", "تم إلغاء التحديث."),
+		(
+			"Update is available but no matching download asset or signature was found.",
+			"التحديث متاح ولكن لم يتم العثور على أصول التنزيل أو التوقيع المطابق.",
+		),
+		("Update to %s", "التحديث إلى %s"),
+		("{} (not on this keyboard layout)", "{} (غير موجود في تخطيط لوحة المفاتيح هذا)"),
+	];
+	let patois_ar_mo = build_mo_bytes(patois_ar_entries, ARABIC_PLURALS);
+	std::fs::write(out_dir.join("patois_ar.mo.deflate"), deflate_stored(&patois_ar_mo))
+		.expect("write patois_ar.mo.deflate");
+
+	let wxstd_ar_entries: &[(&str, &str)] = &[
+		("&Apply", "&تطبيق"),
+		("&Cancel", "&إلغاء"),
+		("&Clear", "&مسح"),
+		("&Close", "&إغلاق"),
+		("&Copy", "&نسخ"),
+		("&Delete", "&حذف"),
+		("&Details", "&التفاصيل"),
+		("&Help", "&مساعدة"),
+		("&No", "&لا"),
+		("&OK", "&موافق"),
+		("&Open", "&فتح"),
+		("&Paste", "&لصق"),
+		("&Redo", "&إعادة"),
+		("&Save", "&حفظ"),
+		("&Undo", "&تراجع"),
+		("&Yes", "&نعم"),
+		("All files (*)|*", "كل الملفات (*)|*"),
+		("All files (*.*)|*.*", "كل الملفات (*.*)|*.*"),
+		("All files (%s)|%s", "كل الملفات (%s)|%s"),
+		("Apply", "تطبيق"),
+		("Cancel", "إلغاء"),
+		("Choose a directory", "اختر دليلاً"),
+		("Choose a file", "اختر ملفًا"),
+		("Clear", "مسح"),
+		("Close", "إغلاق"),
+		("Cu&t", "ق&ص"),
+		("Elapsed time:", "الوقت المنقضي:"),
+		("Elapsed time : ", "الوقت المنقضي: "),
+		("Error", "خطأ"),
+		("Estimated time:", "الوقت المقدر:"),
+		("Estimated time : ", "الوقت المقدر : "),
+		("Help", "مساعدة"),
+		("Hide details", "إخفاء التفاصيل"),
+		("Information", "معلومات"),
+		("No", "لا"),
+		("OK", "موافق"),
+		("Open", "فتح"),
+		("Open file", "افتح الملف"),
+		("Please wait...", "انتظر من فضلك..."),
+		("Remaining time:", "الوقت المتبقي:"),
+		("Remaining time : ", "الوقت المتبقي : "),
+		("Save", "حفظ"),
+		("Save file", "احفظ الملف"),
+		("Searching...", "جارٍ البحث..."),
+		("Select &All", "&حدد الكل"),
+		("Show details", "إظهار التفاصيل"),
+		("Warning", "تحذير"),
+		("Working...", "عمل..."),
+		("Yes", "نعم"),
+	];
+	let wxstd_ar_mo = build_mo_bytes(wxstd_ar_entries, ARABIC_PLURALS);
+	std::fs::write(out_dir.join("wxstd_ar.mo"), wxstd_ar_mo).expect("write wxstd_ar.mo");
 }
 
-/// Plural rules for the catalogs above: Indonesian has one form, Italian a
-/// singular and a plural.
+// Plural rules for the embedded gettext catalogs.
 const ONE_FORM: &str = "nplurals=1; plural=0;";
 const SINGULAR_AND_PLURAL: &str = "nplurals=2; plural=(n != 1);";
+
+const ARABIC_PLURALS: &str = "nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : 5);";
 
 fn build_mo_bytes(entries: &[(&str, &str)], plural_forms: &str) -> Vec<u8> {
 	let header = format!(

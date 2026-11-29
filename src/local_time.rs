@@ -171,7 +171,10 @@ impl LocalTime {
 				Some('l') => write!(out, "{:2}", hour12),
 				Some('M') => write!(out, "{:02}", self.minute),
 				Some('S') => write!(out, "{:02}", self.second),
-				Some('p') => write!(out, "{}", if self.hour < 12 { "AM" } else { "PM" }),
+				Some('p') => {
+					let period = crate::i18n::tr(if self.hour < 12 { "AM" } else { "PM" });
+					write!(out, "{period}")
+				}
 				Some('A') => write!(out, "{weekday}"),
 				Some('a') => write!(out, "{}", abbreviated(weekday)),
 				Some('B') => write!(out, "{month}"),

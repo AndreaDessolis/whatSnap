@@ -1,6 +1,9 @@
 use std::borrow::Cow;
 
 pub fn translate_country_name(name: &str) -> &str {
+	if crate::i18n::current_language().as_str() == "ar" {
+		return super::po::catalog_index("ar").and_then(|index| super::po::translate(index, name)).unwrap_or(name);
+	}
 	if !crate::i18n::is_indonesian() {
 		return name;
 	}
@@ -149,9 +152,6 @@ pub fn translate_country_name(name: &str) -> &str {
 }
 
 pub fn translate_country_entry(entry: &str) -> Cow<'_, str> {
-	if !crate::i18n::is_indonesian() {
-		return Cow::Borrowed(entry);
-	}
 	if let Some((name, suffix)) = entry.rsplit_once(" (+") {
 		let translated = translate_country_name(name);
 		if translated != name {

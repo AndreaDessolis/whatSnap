@@ -8578,3 +8578,9 @@ msgstr "Prova altoparlante delle &chiamate"
 msgid "Status: {}"
 msgstr "Stato: {}"
 
+msgid "AM"
+msgstr "AM"
+
+msgid "PM"
+msgstr "PM"
+

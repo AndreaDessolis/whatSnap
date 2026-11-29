@@ -806,6 +806,9 @@ msgstr ""
 msgid "A poll needs at least two options, one per line."
 msgstr ""
 
+msgid "AM"
+msgstr ""
+
 msgid "About"
 msgstr ""
 
@@ -4269,6 +4272,9 @@ msgid "Ownership handed over. You're now an admin."
 msgstr ""
 
 msgid "P&oll"
+msgstr ""
+
+msgid "PM"
 msgstr ""
 
 msgid "Pa&use"
