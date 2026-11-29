@@ -441,6 +441,9 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				{
 					crate::platform::autostart::set_enabled(on);
 				}
+				if parts.settings_dialog.dialog.is_shown() {
+					parts.settings_dialog.autostart_check.set_value(crate::platform::autostart::is_enabled());
+				}
 				return true;
 			}
 			let mut s = state.borrow_mut();
@@ -454,12 +457,16 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			let settings = s.settings.clone();
 			drop(s);
 			if parts.settings_dialog.dialog.is_shown() {
-				parts.settings_dialog.show_chat_settings(&settings);
-				parts.settings_dialog.sounds_check.set_value(settings.sounds_enabled);
-				parts.settings_dialog.notifications_check.set_value(settings.notifications_enabled);
+				parts.settings_dialog.apply_synced_setting(name, &settings);
 			}
 			if theme != old_theme {
-				wxdragon::call_after(Box::new(move || crate::ui::theme::change_theme(theme)));
+				let settings_dlg = parts.settings_dialog;
+				wxdragon::call_after(Box::new(move || {
+					crate::ui::theme::change_theme(theme);
+					if settings_dlg.dialog.is_shown() {
+						settings_dlg.match_theme();
+					}
+				}));
 			}
 		}
 		"chat_tone" => {

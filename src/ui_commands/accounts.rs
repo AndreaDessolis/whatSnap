@@ -569,6 +569,16 @@ pub(crate) fn reply_in_background(state: &Rc<RefCell<AppState>>, account: &str, 
 /// Shows another account in the window. False when it can't right now (a
 /// call is on) or the account doesn't exist.
 pub(crate) fn switch_to(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, target: &str) -> bool {
+	let frame = parts.frame;
+	switch_to_with_parent(state, parts, &frame, target)
+}
+
+pub(crate) fn switch_to_with_parent(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	parent: &impl WxWidget,
+	target: &str,
+) -> bool {
 	let accounts = accounts(state);
 	let from = accounts.borrow().registry.active.clone();
 	if from == target {
@@ -582,7 +592,7 @@ pub(crate) fn switch_to(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, 
 	let reason = busy(&state.borrow());
 	if let Some(reason) = reason {
 		crate::platform::announce::announce(parts.conversations_parts.messages_announcer, reason);
-		MessageDialog::builder(&parts.frame, reason, crate::i18n::tr("Switch Account"))
+		MessageDialog::builder(parent, reason, crate::i18n::tr("Switch Account"))
 			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
 			.build()
 			.show_modal();
@@ -682,13 +692,18 @@ pub(crate) fn switch_to(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, 
 /// Account, Add Account: a new account waiting to be linked, shown at once
 /// on the login window.
 fn add_account(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	let frame = parts.frame;
+	let _ = add_from(state, parts, &frame);
+}
+
+pub(crate) fn add_from(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, parent: &impl WxWidget) -> bool {
 	let reason = busy(&state.borrow());
 	if let Some(reason) = reason {
-		MessageDialog::builder(&parts.frame, reason, crate::i18n::tr("Add Account"))
+		MessageDialog::builder(parent, reason, crate::i18n::tr("Add Account"))
 			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
 			.build()
 			.show_modal();
-		return;
+		return false;
 	}
 	let accounts = accounts(state);
 	// Only one account at a time can be waiting to be linked.
@@ -707,23 +722,25 @@ fn add_account(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
 				}
 				Err(err) => {
 					let msg = crate::i18n::tr_fmt("Couldn't add an account: {}", &[&err]);
-					MessageDialog::builder(&parts.frame, &msg, crate::i18n::tr("Add Account"))
+					MessageDialog::builder(parent, &msg, crate::i18n::tr("Add Account"))
 						.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconError)
 						.build()
 						.show_modal();
-					return;
+					return false;
 				}
 			}
 		}
 	};
 	let from = accounts.borrow().registry.active.clone();
 	if from == id {
-		return;
+		return false;
 	}
 	accounts.borrow_mut().adding_from = Some(from);
-	if !switch_to(state, parts, &id) {
+	if !switch_to_with_parent(state, parts, parent, &id) {
 		accounts.borrow_mut().adding_from = None;
+		return false;
 	}
+	true
 }
 
 /// The login window was closed while another account is linked: go back to
@@ -829,33 +846,80 @@ fn account_rows(a: &Accounts) -> Vec<crate::ui::dialogs::accounts::AccountRow> {
 		.collect()
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum RemoveOutcome {
+	Cancelled,
+	Stayed,
+	Switched,
+}
+
+pub(crate) fn account_rows_and_active(
+	state: &Rc<RefCell<AppState>>,
+) -> (Vec<crate::ui::dialogs::accounts::AccountRow>, String) {
+	let accounts = accounts(state);
+	let a = accounts.borrow();
+	(account_rows(&a), a.registry.active.clone())
+}
+
+pub(crate) fn active_summary(state: &Rc<RefCell<AppState>>) -> (String, String) {
+	let accounts = accounts(state);
+	let a = accounts.borrow();
+	let Some(acc) = a.registry.get(&a.registry.active) else {
+		return (crate::i18n::tr("Active account").to_string(), String::new());
+	};
+	let phone = if acc.phone.is_empty() { String::new() } else { format!("+{}", acc.phone) };
+	(acc.display_name(), phone)
+}
+
 /// Account, Accounts...
 pub(crate) fn open_accounts(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, focus: Option<String>) {
 	use crate::ui::dialogs::accounts::AccountsAction;
+	if !parts.login_panel.is_shown() {
+		if parts.settings_dialog.dialog.is_shown() {
+			parts.settings_dialog.select_category(crate::ui::dialogs::settings_dialog::CATEGORY_ACCOUNT);
+			if let Some(target_id) = focus.as_deref() {
+				let (rows, active) = account_rows_and_active(state);
+				if let Some(pos) = rows.iter().position(|r| r.id == target_id) {
+					parts.settings_dialog.accounts_list.set_selection(pos as u32, true);
+					parts.settings_dialog.update_accounts_buttons(Some(target_id), &active);
+				}
+			}
+			parts.settings_dialog.accounts_list.set_focus();
+			parts.settings_dialog.dialog.raise();
+			return;
+		}
+		state.borrow_mut().open_settings_at = Some((crate::ui::dialogs::settings_dialog::CATEGORY_ACCOUNT, focus));
+		unsafe {
+			wxdragon::ffi::wxd_Window_PostMenuCommand(
+				parts.frame.handle_ptr() as *mut wxdragon::ffi::wxd_Window_t,
+				crate::ui::window::MENU_ID_SETTINGS,
+			);
+		}
+		return;
+	}
 	let accounts = accounts(state);
 	let (rows, active) = {
 		let a = accounts.borrow();
 		(account_rows(&a), a.registry.active.clone())
 	};
-	let action = if parts.login_panel.is_shown() {
-		crate::ui::dialogs::accounts::show(&parts.login_panel, &rows, &active, focus.as_deref())
-	} else {
-		crate::ui::dialogs::accounts::show(&parts.frame, &rows, &active, focus.as_deref())
-	};
+	let action = crate::ui::dialogs::accounts::show(&parts.login_panel, &rows, &active, focus.as_deref());
 	match action {
 		Some(AccountsAction::Switch(id)) => {
 			switch_to(state, parts, &id);
 		}
 		Some(AccountsAction::Add) => add_account(state, parts),
 		Some(AccountsAction::Rename(id)) => {
-			rename(state, parts, &id);
+			let frame = parts.frame;
+			let _ = rename_from(state, parts, &frame, &id);
 			let _ = state.borrow().ui_tx.send(UiCommand::OpenAccounts(Some(id)));
 		}
 		Some(AccountsAction::Remove(id)) => {
-			remove(state, parts, &id);
+			let frame = parts.frame;
+			let _ = remove_from(state, parts, &frame, &id, || true);
 		}
 		Some(AccountsAction::Notifications(id)) => {
-			notifications(state, parts, &id);
+			let frame = parts.frame;
+			let _ = notifications_from(state, parts, &frame, &id);
 			let _ = state.borrow().ui_tx.send(UiCommand::OpenAccounts(Some(id)));
 		}
 		None => {}
@@ -863,16 +927,21 @@ pub(crate) fn open_accounts(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPart
 }
 
 /// Accounts, Notifications...: how an account alerts while it isn't on screen.
-fn notifications(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
+pub(crate) fn notifications_from(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	parent: &impl WxWidget,
+	id: &str,
+) -> bool {
 	let accounts = accounts(state);
 	let Some((name, messages, calls)) =
 		accounts.borrow().registry.get(id).map(|x| (x.display_name(), x.messages, x.calls))
 	else {
-		return;
+		return false;
 	};
-	let Some((messages, calls)) = crate::ui::dialogs::accounts::ask_notifications(&parts.frame, &name, messages, calls)
+	let Some((messages, calls)) = crate::ui::dialogs::accounts::ask_notifications(parent, &name, messages, calls)
 	else {
-		return;
+		return false;
 	};
 	let mut a = accounts.borrow_mut();
 	if let Some(account) = a.registry.get_mut(id) {
@@ -883,20 +952,26 @@ fn notifications(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &st
 	drop(a);
 	refresh_title(state, parts);
 	crate::platform::tray::refresh_tray_tooltip(&state.borrow(), parts);
+	true
 }
 
-fn rename(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
+pub(crate) fn rename_from(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	parent: &impl WxWidget,
+	id: &str,
+) -> bool {
 	let accounts = accounts(state);
 	let current = accounts.borrow().registry.get(id).map(|a| a.label.clone()).unwrap_or_default();
 	let dialog = TextEntryDialog::builder(
-		&parts.frame,
+		parent,
 		crate::i18n::tr("Name for this account in whatSnap (leave empty to use its WhatsApp name):"),
 		crate::i18n::tr("Rename Account"),
 	)
 	.with_default_value(&current)
 	.build();
 	if dialog.show_modal() != ID_OK {
-		return;
+		return false;
 	}
 	let label = dialog.get_value().unwrap_or_default();
 	{
@@ -907,26 +982,33 @@ fn rename(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
 		a.save();
 	}
 	refresh_title(state, parts);
+	true
 }
 
-fn remove(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
+pub(crate) fn remove_from(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	parent: &impl WxWidget,
+	id: &str,
+	before_switch: impl FnOnce() -> bool,
+) -> RemoveOutcome {
 	let accounts = accounts(state);
 	let (name, linked, others) = {
 		let a = accounts.borrow();
-		let Some(account) = a.registry.get(id) else { return };
+		let Some(account) = a.registry.get(id) else { return RemoveOutcome::Cancelled };
 		let others: Vec<String> = a.registry.live().filter(|x| x.id != id).map(|x| x.id.clone()).collect();
 		(account.display_name(), account.state == AccountState::Paired, others)
 	};
 	if others.is_empty() {
 		MessageDialog::builder(
-			&parts.frame,
-			crate::i18n::tr("This is the only account in whatSnap. To unlink it, use Account, Log Out."),
+			parent,
+			crate::i18n::tr("This is the only account in whatSnap. To unlink it, use Log Out."),
 			crate::i18n::tr("Remove Account"),
 		)
 		.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
 		.build()
 		.show_modal();
-		return;
+		return RemoveOutcome::Cancelled;
 	}
 	let question = if linked {
 		crate::i18n::tr_fmt(
@@ -936,14 +1018,18 @@ fn remove(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
 	} else {
 		crate::i18n::tr_fmt("Remove {} from whatSnap?", &[&name])
 	};
-	let answer = MessageDialog::builder(&parts.frame, &question, crate::i18n::tr("Remove Account"))
+	let answer = MessageDialog::builder(parent, &question, crate::i18n::tr("Remove Account"))
 		.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconWarning)
 		.build()
 		.show_modal();
 	if answer != ID_YES {
-		return;
+		return RemoveOutcome::Cancelled;
 	}
+	let mut switched = false;
 	if is_active(state, id) {
+		if !before_switch() {
+			return RemoveOutcome::Cancelled;
+		}
 		let next = {
 			let a = accounts.borrow();
 			others
@@ -952,9 +1038,10 @@ fn remove(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
 				.unwrap_or(&others[0])
 				.clone()
 		};
-		if !switch_to(state, parts, &next) {
-			return;
+		if !switch_to_with_parent(state, parts, parent, &next) {
+			return RemoveOutcome::Cancelled;
 		}
+		switched = true;
 	}
 	// Switching away from a never-linked account already removed it.
 	if accounts.borrow().registry.get(id).is_some_and(|x| x.state != AccountState::Deleting) {
@@ -963,4 +1050,5 @@ fn remove(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: &str) {
 	let removed_msg = crate::i18n::tr_fmt("Removed {}.", &[&name]);
 	crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &removed_msg);
 	refresh_title(state, parts);
+	if switched { RemoveOutcome::Switched } else { RemoveOutcome::Stayed }
 }

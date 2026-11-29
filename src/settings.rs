@@ -53,6 +53,8 @@ pub struct Settings {
 	/// Up Arrow in an empty message box edits your last message, like
 	/// WhatsApp on phones and Windows.
 	pub up_arrow_edits_last: bool,
+	/// Automatically play consecutive voice messages one after another.
+	pub voice_autoplay_next: bool,
 	/// How far the voice message keys go back and forward, in seconds.
 	pub voice_seek_seconds: u32,
 	/// What the window title says, see [`crate::template`].
@@ -192,6 +194,7 @@ impl Default for Settings {
 			keep_list_position: false,
 			open_chat_in_message_box: false,
 			up_arrow_edits_last: true,
+			voice_autoplay_next: true,
 			voice_seek_seconds: 5,
 			window_title_template: crate::template::DEFAULT_WINDOW_TITLE_TEMPLATE.to_string(),
 			chat_list_template: crate::template::DEFAULT_CHAT_TEMPLATE.to_string(),

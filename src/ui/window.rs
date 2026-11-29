@@ -844,6 +844,24 @@ fn reorder_go_menu(menu_bar: &MenuBar, order: &[usize]) {
 	}
 }
 
+fn apply_tab_order(s: &crate::AppState, nav_list: &ListBox, frame: &Frame, order: &[usize]) {
+	for (p, &tab) in order.iter().enumerate() {
+		let unread_chats = crate::ui::message_display::unread_chats_in_tab(s, tab);
+		nav_list.set_string(p as u32, &crate::settings::nav_tab_label(tab, unread_chats));
+	}
+	if let Some(sel) = order.iter().position(|&t| t == s.active_tab) {
+		nav_list.set_selection(sel as u32, true);
+	}
+	if let Some(menu_bar) = frame.get_menu_bar() {
+		reorder_go_menu(&menu_bar, order);
+	}
+	SPARE_MENU_BAR.with(|spare| {
+		if let Some(bar) = spare.borrow().as_ref() {
+			reorder_go_menu(bar, order);
+		}
+	});
+}
+
 /// The command whose shortcut `key` is, when that command has no item on the
 /// menu bar right now to hold its accelerator: New Chat and New Group (in
 /// the New Chat dialog, not a menu), the open chat's commands (in its More
@@ -1519,7 +1537,7 @@ pub fn build_main_window() -> WindowParts {
 }
 
 pub fn bind_input_handlers(
-	parts: &WindowParts,
+	parts: &Rc<WindowParts>,
 	ui_tx: UiCommandSender,
 	state: &std::rc::Rc<std::cell::RefCell<crate::AppState>>,
 ) {
@@ -2578,28 +2596,36 @@ pub fn bind_input_handlers(
 	state.borrow_mut().keymap = keymap;
 	let pending_shortcuts: Rc<std::cell::RefCell<Option<crate::keymap::Keymap>>> = Rc::default();
 
+	let settings_accounts_state: Rc<std::cell::RefCell<(Vec<String>, String)>> =
+		Rc::new(std::cell::RefCell::new((Vec::new(), String::new())));
+	let refresh_settings_accounts = {
+		let state = state.clone();
+		let settings_parts = parts.settings_dialog;
+		let accounts_state = settings_accounts_state.clone();
+		move |focus: Option<&str>| {
+			let (rows, active) = crate::ui_commands::accounts::account_rows_and_active(&state);
+			let ids: Vec<String> = rows.iter().map(|r| r.id.clone()).collect();
+			*accounts_state.borrow_mut() = (ids, active.clone());
+			settings_parts.show_accounts(&rows, &active, focus);
+			let (name, phone) = crate::ui_commands::accounts::active_summary(&state);
+			settings_parts.show_account_summary(&name, &phone);
+		}
+	};
+	let settings_parts_avatar = parts.settings_dialog;
+	let state_avatar = state.clone();
+	crate::ui::avatars::on_change(move || {
+		if settings_parts_avatar.dialog.is_shown() {
+			let online = state_avatar.try_borrow().map(|s| s.conn_online).unwrap_or(false);
+			settings_parts_avatar.show_own_photo(&crate::ui::owner_draw::own_jid(), online);
+		}
+	});
+
 	let settings_dialog = parts.settings_dialog.dialog;
-	let sounds_check = parts.settings_dialog.sounds_check;
-	let notifications_check = parts.settings_dialog.notifications_check;
-	let follow_dnd_check_open = parts.settings_dialog.follow_dnd_check;
-	let announce_typing_check = parts.settings_dialog.announce_typing_check;
-	let announce_recording_check = parts.settings_dialog.announce_recording_check;
-	let tray_icon_check = parts.settings_dialog.tray_icon_check;
 	let autostart_check = parts.settings_dialog.autostart_check;
-	let start_maximized_check_open = parts.settings_dialog.start_maximized_check;
-	let check_updates_check_open = parts.settings_dialog.check_updates_check;
-	let meta_ai_enabled_check_open = parts.settings_dialog.meta_ai_enabled_check;
-	let verbose_logging_check_open = parts.settings_dialog.verbose_backend_logging_check;
-	let name_field_open = parts.settings_dialog.name_field;
 	let settings_parts_open = parts.settings_dialog;
-	let input_device_combo_open = parts.settings_dialog.input_device_combo;
-	let output_device_combo_open = parts.settings_dialog.output_device_combo;
-	let call_output_device_combo_open = parts.settings_dialog.call_output_device_combo;
-	let noise_suppression_check_open = parts.settings_dialog.voice_message_noise_suppression_check;
-	let stereo_voice_check_open = parts.settings_dialog.voice_message_stereo_check;
-	let dual_stream_check_open = parts.settings_dialog.dual_stream_screen_share_check;
 	let state_settings_open = state.clone();
 	let pending_shortcuts_open = pending_shortcuts.clone();
+	let refresh_accounts_open = refresh_settings_accounts.clone();
 	// Settings can be asked for while something further up is still using
 	// the app state (a dialog or menu opened from a call, say). Opening it
 	// then would panic and nothing would show, so it tries again shortly.
@@ -2630,22 +2656,12 @@ pub fn bind_input_handlers(
 		};
 		settings_retries.set(0);
 		pending_shortcuts_open.borrow_mut().take();
-		use crate::ui::dialogs::settings_dialog::*;
-		sounds_check.set_value(s.settings.sounds_enabled);
-		notifications_check.set_value(s.settings.notifications_enabled);
-		follow_dnd_check_open.set_value(s.settings.follow_windows_do_not_disturb);
-		announce_typing_check.set_value(s.settings.announce_typing);
-		announce_recording_check.set_value(s.settings.announce_recording);
-		tray_icon_check.set_value(s.settings.show_tray_icon);
-		meta_ai_enabled_check_open.set_value(s.settings.meta_ai_enabled);
-		verbose_logging_check_open.set_value(s.settings.verbose_backend_logging);
-		start_maximized_check_open.set_value(s.settings.start_maximized);
-		check_updates_check_open.set_value(s.settings.check_for_updates_on_startup);
-		noise_suppression_check_open.set_value(s.settings.voice_message_noise_suppression);
-		stereo_voice_check_open.set_value(s.settings.voice_message_stereo);
-		dual_stream_check_open.set_value(s.settings.dual_stream_screen_share);
-
-		name_field_open.set_value(&s.own_push_name);
+		use crate::ui::dialogs::settings_dialog::{CATEGORY_ACCOUNT, CATEGORY_GENERAL};
+		let target_open = s.open_settings_at.take();
+		let open_category = target_open.as_ref().map(|(c, _)| *c).unwrap_or(CATEGORY_GENERAL);
+		let open_focus = target_open.and_then(|(_, f)| f);
+		settings_parts_open.populate_from_settings(&s.settings);
+		settings_parts_open.show_name(Some(&s.own_push_name), s.conn_online);
 		s.own_about_loaded = false;
 		s.default_timer = None;
 		settings_parts_open.default_timer_combo.enable(false);
@@ -2654,46 +2670,45 @@ pub fn bind_input_handlers(
 		s.privacy_list_edits.clear();
 		settings_parts_open.show_about(None);
 		settings_parts_open.show_privacy(None);
+		settings_parts_open.show_privacy_lists(&s.privacy_settings, &s.privacy_lists, &s.privacy_list_edits);
+		settings_parts_open.show_blocked_count(s.blocked_jids.len());
+		settings_parts_open.show_custom_chat_notify_count(s.settings.chat_notifications.len());
 		s.app_prefs = None;
 		settings_parts_open.show_app_prefs(None);
-		settings_parts_open.show_chat_settings(&s.settings);
+		settings_parts_open.select_category(open_category);
 		settings_parts_open.match_theme();
 
-		set_device_combo(
-			&input_device_combo_open,
-			&crate::audio::devices::input_device_names(),
-			s.settings.input_device_name.as_deref(),
-		);
-		set_device_combo(
-			&output_device_combo_open,
-			&crate::audio::devices::output_device_names(),
-			s.settings.output_device_name.as_deref(),
-		);
-		set_device_combo(
-			&call_output_device_combo_open,
-			&crate::audio::devices::output_device_names(),
-			s.settings.call_output_device_name.as_deref(),
-		);
-
-		let _ = s.ws_tx.send(serde_json::json!({"action": "get_own_profile"}).to_string());
-		let _ = s.ws_tx.send(serde_json::json!({"action": "get_default_timer"}).to_string());
-		let _ = s.ws_tx.send(serde_json::json!({"action": "get_privacy_settings"}).to_string());
-		let _ = s.ws_tx.send(serde_json::json!({"action": "get_app_prefs"}).to_string());
-		for control in settings_parts_open.privacy_controls() {
-			if control.except_btn.is_some() {
-				let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
-				let _ = s.ws_tx.send(payload.to_string());
+		if s.conn_online {
+			let _ = s.ws_tx.send(serde_json::json!({"action": "get_own_profile"}).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({"action": "get_default_timer"}).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({"action": "get_privacy_settings"}).to_string());
+			for control in settings_parts_open.privacy_controls() {
+				if control.except_btn.is_some() {
+					let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
+					let _ = s.ws_tx.send(payload.to_string());
+				}
 			}
 		}
+		let _ = s.ws_tx.send(serde_json::json!({"action": "get_app_prefs"}).to_string());
 		let _ = s.ws_tx.send(serde_json::json!({"action": "get_contacts"}).to_string());
+		let active_acc = s.accounts.borrow().registry.active.clone();
 		drop(s);
+		let (cache_files, cache_bytes) = crate::ui::dialogs::settings_dialog::scan_media_cache(&active_acc);
+		settings_parts_open.show_media_cache_stats(cache_files, cache_bytes);
+		refresh_accounts_open(open_focus.as_deref());
+		if open_category == CATEGORY_ACCOUNT {
+			settings_parts_open.accounts_list.set_focus();
+		}
 		autostart_check.set_value(crate::platform::autostart::is_enabled());
 		crate::ui::show_modal_again(&settings_dialog);
-		// OK has saved the calls processing switch by now; anything else
-		// (Cancel, Escape, closing) undoes a toggle that wasn't saved.
-		let saved_raw_audio = state_settings_open.try_borrow().map(|s| s.settings.call_raw_audio);
-		if let Ok(raw) = saved_raw_audio {
-			crate::calls::audio::set_call_raw_audio(raw);
+		crate::audio::preview_message_tone(whatsnap::TONE_NONE, "", None);
+		// Save/Apply have persisted call_raw_audio and theme by now; anything
+		// else (Cancel, Escape, closing) restores the saved values.
+		if let Ok(s) = state_settings_open.try_borrow() {
+			crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
+			let saved_theme = s.settings.theme;
+			drop(s);
+			crate::ui::theme::change_theme(saved_theme);
 		}
 	});
 
@@ -3175,6 +3190,71 @@ pub fn bind_input_handlers(
 		}
 	});
 
+	let settings_dialog_updates = parts.settings_dialog.dialog;
+	let tx_updates_settings = ui_tx.clone();
+	parts.settings_dialog.check_updates_now_btn.on_click(move |_| {
+		crate::platform::update_check::run(&settings_dialog_updates, &tx_updates_settings, false);
+	});
+
+	parts.settings_dialog.open_logs_btn.on_click(move |_| {
+		let dir = crate::platform::paths::log_dir();
+		crate::platform::shell_open::open_file(&dir);
+	});
+
+	let state_media_folder = state.clone();
+	parts.settings_dialog.open_media_folder_btn.on_click(move |_| {
+		let active = state_media_folder.borrow().accounts.borrow().registry.active.clone();
+		let dir = crate::ui::dialogs::settings_dialog::media_cache_folder(&active);
+		let _ = std::fs::create_dir_all(&dir);
+		crate::platform::shell_open::open_file(&dir);
+	});
+
+	let state_media_clear = state.clone();
+	let settings_dialog_media = parts.settings_dialog.dialog;
+	let settings_parts_media = parts.settings_dialog;
+	parts.settings_dialog.clear_media_cache_btn.on_click(move |_| {
+		use crate::ui::dialogs::settings_dialog::*;
+		let active = state_media_clear.borrow().accounts.borrow().registry.active.clone();
+		let (files, bytes) = scan_media_cache(&active);
+		if files == 0 {
+			settings_parts_media.show_media_cache_stats(0, 0);
+			return;
+		}
+		let size_str = format_storage_size(bytes);
+		let question = if files == 1 {
+			crate::i18n::tr_fmt(
+				"Clear 1 cached media file ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened.",
+				&[&size_str],
+			)
+		} else {
+			crate::i18n::tr_fmt(
+				"Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened.",
+				&[&files, &size_str],
+			)
+		};
+		let confirm = MessageDialog::builder(&settings_dialog_media, &question, crate::i18n::tr("Clear Media Cache"))
+			.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+			.build();
+		if confirm.show_modal() != wxdragon::id::ID_YES {
+			return;
+		}
+		let (removed, skipped) = clear_media_cache(&active);
+		let (rem_files, rem_bytes) = scan_media_cache(&active);
+		settings_parts_media.show_media_cache_stats(rem_files, rem_bytes);
+		let done_msg = if skipped == 0 {
+			crate::i18n::tr_fmt("Cleared {} cached media files.", &[&removed])
+		} else {
+			crate::i18n::tr_fmt(
+				"Cleared {} cached media files ({} currently in use could not be removed).",
+				&[&removed, &skipped],
+			)
+		};
+		MessageDialog::builder(&settings_dialog_media, &done_msg, crate::i18n::tr("Clear Media Cache"))
+			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+			.build()
+			.show_modal();
+	});
+
 	let settings_dialog_shortcuts = parts.settings_dialog.dialog;
 	let state_shortcuts = state.clone();
 	let pending_shortcuts_edit = pending_shortcuts.clone();
@@ -3293,6 +3373,9 @@ pub fn bind_input_handlers(
 	let state_restore = state.clone();
 	let pending_shortcuts_restore = pending_shortcuts.clone();
 	let frame_restore = parts.frame;
+	let nav_list_restore = parts.nav_list;
+	let conv_parts_restore = parts.conversations_parts;
+	let apply_tray_restore = apply_tray_setting.clone();
 	let shortcut_buttons_restore = ShortcutButtons::new(&parts.conversations_parts);
 	let tx_settings_restore = ui_tx.clone();
 	parts.settings_dialog.restore_btn.on_click(move |_| {
@@ -3350,6 +3433,11 @@ pub fn bind_input_handlers(
 		let mut s = state_restore.borrow_mut();
 		s.settings = restored.clone();
 		settings_parts_restore.populate_from_settings(&s.settings);
+		settings_parts_restore.show_custom_chat_notify_count(s.settings.chat_notifications.len());
+		let restored_speed = s.settings.audio_speed();
+		if (restored_speed - s.audio_speed).abs() >= 0.01 {
+			crate::ui_commands::voice::apply_audio_speed(&mut s, &conv_parts_restore, restored_speed);
+		}
 
 		let keymap = crate::keymap::Keymap::from_saved(&s.settings.shortcuts);
 		keymap.apply(&frame_restore);
@@ -3359,9 +3447,25 @@ pub fn bind_input_handlers(
 		pending_shortcuts_restore.borrow_mut().take();
 
 		let theme = s.settings.theme;
-		wxdragon::call_after(Box::new(move || crate::ui::theme::change_theme(theme)));
+		let settings_parts_theme = settings_parts_restore;
+		wxdragon::call_after(Box::new(move || {
+			crate::ui::theme::change_theme(theme);
+			settings_parts_theme.match_theme();
+		}));
 
 		crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
+		whatsnap::set_clock_24h(s.settings.clock_24h);
+		apply_tab_order(&s, &nav_list_restore, &frame_restore, &s.settings.tab_order());
+		crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
+		crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
+
+		let show_locked_btn = crate::ui::message_display::locked_chats_button_shown(&s);
+		if conv_parts_restore.locked_chats_btn.is_shown() != show_locked_btn {
+			conv_parts_restore.locked_chats_btn.show(show_locked_btn);
+			conv_parts_restore.panel.layout();
+		}
+		frame_restore.set_title(&crate::ui_commands::accounts::title_text(&s));
+		let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
 
 		s.audio_out.stream = None;
 		s.call_audio_out.stream = None;
@@ -3375,7 +3479,9 @@ pub fn bind_input_handlers(
 		if !map.is_empty() {
 			let _ = s.ws_tx.send(serde_json::json!({"action": "sync_settings", "data": map}).to_string());
 		}
+		let tray_restore = s.settings.show_tray_icon && s.main_ui_shown;
 		drop(s);
+		apply_tray_restore(tray_restore);
 
 		if language_changed {
 			let prompt = MessageDialog::builder(
@@ -3408,35 +3514,295 @@ pub fn bind_input_handlers(
 		let settings_parts = parts.settings_dialog;
 		let name = control.name;
 		let find = move || settings_parts.privacy_controls().into_iter().find(|c| c.name == name);
+		let state_combo = state.clone();
 		control.combo.on_selection_changed(move |_| {
 			if let Some(control) = find() {
 				except_btn.enable(control.is_except());
+				let s = state_combo.borrow();
+				settings_parts.show_privacy_lists(&s.privacy_settings, &s.privacy_lists, &s.privacy_list_edits);
 			}
 		});
 		let state_except = state.clone();
 		except_btn.on_click(move |_| {
 			if let Some(control) = find() {
-				choose_excluded_contacts(&state_except, settings_parts.dialog, &control);
+				choose_excluded_contacts(&state_except, settings_parts, &control);
 			}
 		});
 	}
 
+	let settings_parts_theme_live = parts.settings_dialog;
+	parts.settings_dialog.theme_combo.on_selection_changed(move |_| {
+		use crate::ui::dialogs::settings_dialog::{THEME_CHOICES, combo_value};
+		let picked = combo_value(&settings_parts_theme_live.theme_combo, THEME_CHOICES);
+		let theme = serde_json::from_value(serde_json::Value::String(picked)).unwrap_or_default();
+		crate::ui::theme::change_theme(theme);
+		settings_parts_theme_live.match_theme();
+	});
+
+	let settings_dialog_reset = parts.settings_dialog.dialog;
+	let settings_parts_reset = parts.settings_dialog;
+	let pending_shortcuts_reset = pending_shortcuts.clone();
+	parts.settings_dialog.reset_defaults_btn.on_click(move |_| {
+		let confirm = MessageDialog::builder(
+			&settings_dialog_reset,
+			crate::i18n::tr(
+				"Reset all local whatSnap preferences (notifications, chats, accessibility, audio/video devices, templates, and shortcuts) to their defaults?\n\nYour linked accounts, chats, and WhatsApp privacy settings will not be changed.",
+			),
+			crate::i18n::tr("Reset Settings"),
+		)
+		.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+		.build();
+		if confirm.show_modal() != wxdragon::id::ID_YES {
+			return;
+		}
+		let defaults = crate::settings::Settings::default();
+		settings_parts_reset.populate_from_settings(&defaults);
+		*pending_shortcuts_reset.borrow_mut() =
+			Some(crate::keymap::Keymap::from_saved(&defaults.shortcuts));
+		crate::ui::theme::change_theme(defaults.theme);
+		settings_parts_reset.match_theme();
+		crate::calls::audio::set_call_raw_audio(defaults.call_raw_audio);
+	});
+
 	// Log Out and Accounts leave Settings: what they lead to (the login
 	// window, another account's chats) doesn't belong under it.
+	let confirm_leave_unsaved = {
+		let pending_shortcuts_leave = pending_shortcuts.clone();
+		move |dialog: Dialog,
+		      settings_parts: crate::ui::dialogs::settings_dialog::SettingsDialogParts,
+		      state: &Rc<std::cell::RefCell<crate::AppState>>|
+		      -> bool {
+			let dirty = pending_shortcuts_leave.borrow().is_some()
+				|| settings_parts.autostart_check.is_checked() != crate::platform::autostart::is_enabled()
+				|| settings_parts.has_unsaved_local_changes(&state.borrow().settings);
+			if !dirty {
+				return true;
+			}
+			let prompt = MessageDialog::builder(
+				&dialog,
+				crate::i18n::tr("You have unsaved changes in Settings. Leave without saving?"),
+				crate::i18n::tr("Unsaved Changes"),
+			)
+			.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+			.build();
+			prompt.show_modal() == wxdragon::id::ID_YES
+		}
+	};
+
+	let settings_dialog_resync = parts.settings_dialog.dialog;
+	let state_resync_btn = state.clone();
+	let last_resync = Rc::new(std::cell::Cell::new(None::<std::time::Instant>));
+	parts.settings_dialog.resync_btn.on_click(move |_| {
+		const RESYNC_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(30);
+		let online = state_resync_btn.borrow().conn_online;
+		let (msg, style) = if !online {
+			(
+				crate::i18n::tr("Connect to WhatsApp before resyncing account data."),
+				MessageDialogStyle::OK | MessageDialogStyle::IconWarning,
+			)
+		} else if let Some(prev) = last_resync.get()
+			&& prev.elapsed() < RESYNC_COOLDOWN
+		{
+			(
+				crate::i18n::tr("A sync was just started. Please wait a few seconds before resyncing again."),
+				MessageDialogStyle::OK | MessageDialogStyle::IconInformation,
+			)
+		} else {
+			last_resync.set(Some(std::time::Instant::now()));
+			let s = state_resync_btn.borrow();
+			let _ = s.ws_tx.send(serde_json::json!({ "action": "force_sync" }).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_own_profile" }).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_privacy_settings" }).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_app_prefs" }).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_default_timer" }).to_string());
+			(
+				crate::i18n::tr(
+					"A fresh sync with WhatsApp has been started. Updated chats, contacts, and settings will appear shortly.",
+				),
+				MessageDialogStyle::OK | MessageDialogStyle::IconInformation,
+			)
+		};
+		MessageDialog::builder(&settings_dialog_resync, msg, crate::i18n::tr("Sync Account Data"))
+			.with_style(style)
+			.build()
+			.show_modal();
+	});
+
+	let settings_dialog_reset_chat_notify = parts.settings_dialog.dialog;
+	let settings_parts_reset_chat_notify = parts.settings_dialog;
+	let state_reset_chat_notify = state.clone();
+	parts.settings_dialog.reset_chat_notify_btn.on_click(move |_| {
+		let confirm = MessageDialog::builder(
+			&settings_dialog_reset_chat_notify,
+			crate::i18n::tr(
+				"Reset custom alert, sound, tone, and live announcement overrides for all chats back to your global defaults?",
+			),
+			crate::i18n::tr("Reset Custom Chat Notifications"),
+		)
+		.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+		.build();
+		if confirm.show_modal() != wxdragon::id::ID_YES {
+			return;
+		}
+		{
+			let mut s = state_reset_chat_notify.borrow_mut();
+			let custom_tone_jids: Vec<String> = s
+				.settings
+				.chat_notifications
+				.iter()
+				.filter(|(_, n)| n.tone != whatsnap::TONE_DEFAULT && n.tone != whatsnap::TONE_CUSTOM)
+				.map(|(jid, _)| jid.clone())
+				.collect();
+			for jid in custom_tone_jids {
+				let payload = serde_json::json!({
+					"action": "sync_chat_tone",
+					"data": {"jid": jid, "tone": whatsnap::TONE_DEFAULT}
+				});
+				let _ = s.ws_tx.send(payload.to_string());
+			}
+			s.settings.chat_notifications.clear();
+			s.settings.save();
+		}
+		settings_parts_reset_chat_notify.show_custom_chat_notify_count(0);
+	});
+
 	let settings_dialog_logout = parts.settings_dialog.dialog;
+	let settings_parts_logout = parts.settings_dialog;
 	let state_logout_btn = state.clone();
+	let confirm_leave_logout = confirm_leave_unsaved.clone();
 	parts.settings_dialog.logout_btn.on_click(move |_| {
+		if !confirm_leave_logout(settings_dialog_logout, settings_parts_logout, &state_logout_btn) {
+			return;
+		}
 		if confirm_logout(&settings_dialog_logout, &state_logout_btn) {
 			settings_dialog_logout.end_modal(wxdragon::id::ID_CANCEL);
 		}
 	});
 
-	let settings_dialog_accounts = parts.settings_dialog.dialog;
-	let tx_accounts_btn = ui_tx.clone();
-	parts.settings_dialog.accounts_btn.on_click(move |_| {
-		settings_dialog_accounts.end_modal(wxdragon::id::ID_CANCEL);
-		let _ = tx_accounts_btn.send(UiCommand::OpenAccounts(None));
+	let selected_account_id = {
+		let list = parts.settings_dialog.accounts_list;
+		let accounts_state = settings_accounts_state.clone();
+		move || -> Option<String> {
+			let idx = list.get_selection()? as usize;
+			accounts_state.borrow().0.get(idx).cloned()
+		}
+	};
+
+	let settings_parts_acc_sel = parts.settings_dialog;
+	let accounts_state_sel = settings_accounts_state.clone();
+	let selected_id_sel = selected_account_id.clone();
+	parts.settings_dialog.accounts_list.on_selection_changed(move |_| {
+		let sel = selected_id_sel();
+		let active = accounts_state_sel.borrow().1.clone();
+		settings_parts_acc_sel.update_accounts_buttons(sel.as_deref(), &active);
 	});
+
+	let trigger_account_switch = {
+		let settings_dialog = parts.settings_dialog.dialog;
+		let settings_parts = parts.settings_dialog;
+		let state = state.clone();
+		let parts = Rc::clone(parts);
+		let accounts_state = settings_accounts_state.clone();
+		let selected_id = selected_account_id.clone();
+		let confirm_leave = confirm_leave_unsaved.clone();
+		move || {
+			let Some(target) = selected_id() else { return };
+			if accounts_state.borrow().1 == target {
+				return;
+			}
+			if !confirm_leave(settings_dialog, settings_parts, &state) {
+				return;
+			}
+			if crate::ui_commands::accounts::switch_to_with_parent(&state, &parts, &settings_dialog, &target) {
+				settings_dialog.end_modal(wxdragon::id::ID_CANCEL);
+			}
+		}
+	};
+	let switch_click = trigger_account_switch.clone();
+	parts.settings_dialog.accounts_switch_btn.on_click(move |_| switch_click());
+	let switch_double_click = trigger_account_switch.clone();
+	parts.settings_dialog.accounts_list.on_item_double_clicked(move |_| switch_double_click());
+	let accounts_state_enter = settings_accounts_state.clone();
+	let selected_id_enter = selected_account_id.clone();
+	parts.settings_dialog.accounts_list.on_key_down(move |event| {
+		if let WindowEventData::Keyboard(ref key) = event
+			&& crate::ui::keys::is_enter(key.get_key_code())
+			&& !key.control_down()
+			&& !key.alt_down()
+			&& !key.shift_down()
+			&& selected_id_enter().is_some_and(|id| accounts_state_enter.borrow().1 != id)
+		{
+			trigger_account_switch();
+			event.skip(false);
+			return;
+		}
+		event.skip(true);
+	});
+
+	{
+		let settings_dialog = parts.settings_dialog.dialog;
+		let settings_parts = parts.settings_dialog;
+		let state = state.clone();
+		let parts_add = Rc::clone(parts);
+		let confirm_leave = confirm_leave_unsaved.clone();
+		parts.settings_dialog.accounts_add_btn.on_click(move |_| {
+			if !confirm_leave(settings_dialog, settings_parts, &state) {
+				return;
+			}
+			if crate::ui_commands::accounts::add_from(&state, &parts_add, &settings_dialog) {
+				settings_dialog.end_modal(wxdragon::id::ID_CANCEL);
+			}
+		});
+	}
+
+	{
+		let settings_dialog = parts.settings_dialog.dialog;
+		let state = state.clone();
+		let parts_rename = Rc::clone(parts);
+		let selected_id = selected_account_id.clone();
+		let refresh = refresh_settings_accounts.clone();
+		parts.settings_dialog.accounts_rename_btn.on_click(move |_| {
+			let Some(id) = selected_id() else { return };
+			if crate::ui_commands::accounts::rename_from(&state, &parts_rename, &settings_dialog, &id) {
+				refresh(Some(&id));
+			}
+		});
+	}
+
+	{
+		let settings_dialog = parts.settings_dialog.dialog;
+		let state = state.clone();
+		let parts_notify = Rc::clone(parts);
+		let selected_id = selected_account_id.clone();
+		let refresh = refresh_settings_accounts.clone();
+		parts.settings_dialog.accounts_notify_btn.on_click(move |_| {
+			let Some(id) = selected_id() else { return };
+			if crate::ui_commands::accounts::notifications_from(&state, &parts_notify, &settings_dialog, &id) {
+				refresh(Some(&id));
+			}
+		});
+	}
+
+	{
+		let settings_dialog = parts.settings_dialog.dialog;
+		let settings_parts = parts.settings_dialog;
+		let state = state.clone();
+		let parts_remove = Rc::clone(parts);
+		let selected_id = selected_account_id;
+		let refresh = refresh_settings_accounts;
+		parts.settings_dialog.accounts_remove_btn.on_click(move |_| {
+			let Some(id) = selected_id() else { return };
+			match crate::ui_commands::accounts::remove_from(&state, &parts_remove, &settings_dialog, &id, || {
+				confirm_leave_unsaved(settings_dialog, settings_parts, &state)
+			}) {
+				crate::ui_commands::accounts::RemoveOutcome::Cancelled => {}
+				crate::ui_commands::accounts::RemoveOutcome::Stayed => refresh(None),
+				crate::ui_commands::accounts::RemoveOutcome::Switched => {
+					settings_dialog.end_modal(wxdragon::id::ID_CANCEL);
+				}
+			}
+		});
+	}
 
 	// Blocked Contacts opens over Settings (see blocking::show_blocked_contacts).
 	let tx_blocked = ui_tx.clone();
@@ -3465,222 +3831,222 @@ pub fn bind_input_handlers(
 		}
 	});
 
-	let settings_dialog_ok = parts.settings_dialog.dialog;
-	let sounds_check_ok = parts.settings_dialog.sounds_check;
-	let notifications_check_ok = parts.settings_dialog.notifications_check;
-	let follow_dnd_check_ok = parts.settings_dialog.follow_dnd_check;
-	let announce_typing_check_ok = parts.settings_dialog.announce_typing_check;
-	let announce_recording_check_ok = parts.settings_dialog.announce_recording_check;
-	let tray_icon_check_ok = parts.settings_dialog.tray_icon_check;
-	let autostart_check_ok = parts.settings_dialog.autostart_check;
-	let start_maximized_check_ok = parts.settings_dialog.start_maximized_check;
-	let check_updates_check_ok = parts.settings_dialog.check_updates_check;
-	let meta_ai_enabled_check_ok = parts.settings_dialog.meta_ai_enabled_check;
-	let verbose_logging_check_ok = parts.settings_dialog.verbose_backend_logging_check;
-	let name_field_ok = parts.settings_dialog.name_field;
-	let settings_parts_ok = parts.settings_dialog;
-	let input_device_combo_ok = parts.settings_dialog.input_device_combo;
-	let output_device_combo_ok = parts.settings_dialog.output_device_combo;
-	let call_output_device_combo_ok = parts.settings_dialog.call_output_device_combo;
-	let noise_suppression_check_ok = parts.settings_dialog.voice_message_noise_suppression_check;
-	let stereo_voice_check_ok = parts.settings_dialog.voice_message_stereo_check;
-	let dual_stream_check_ok = parts.settings_dialog.dual_stream_screen_share_check;
-	let state_settings_save = state.clone();
-	let frame_shortcuts_save = parts.frame;
-	let conv_parts_save = parts.conversations_parts;
-	let shortcut_buttons_save = ShortcutButtons::new(&parts.conversations_parts);
-	let tx_settings_save = ui_tx.clone();
-	parts.settings_dialog.ok_btn.on_click(move |_| {
-		use crate::ui::dialogs::settings_dialog::*;
-		let mut s = state_settings_save.borrow_mut();
-		if s.privacy_settings_loaded {
-			for control in settings_parts_ok.privacy_controls() {
-				let already_except = s.privacy_settings.get(control.name).map(String::as_str) == Some(EXCEPT_VALUE);
-				if control.is_except() && !already_except && !s.privacy_list_edits.contains_key(control.name) {
-					drop(s);
-					let label = crate::i18n::tr(control.label);
-					let msg = crate::i18n::tr_fmt(
-						"Choose the contacts excluded from {} first, with the button under it.",
-						&[&label],
-					);
-					MessageDialog::builder(&settings_dialog_ok, &msg, crate::i18n::tr("Settings"))
-						.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
-						.build()
-						.show_modal();
-					if let Some(btn) = control.except_btn {
-						btn.set_focus();
+	let commit_settings = {
+		let settings_dialog_ok = parts.settings_dialog.dialog;
+		let settings_parts_ok = parts.settings_dialog;
+		let state_settings_save = state.clone();
+		let frame_shortcuts_save = parts.frame;
+		let nav_list_save = parts.nav_list;
+		let conv_parts_save = parts.conversations_parts;
+		let shortcut_buttons_save = ShortcutButtons::new(&parts.conversations_parts);
+		let tx_settings_save = ui_tx.clone();
+		let apply_tray_save = apply_tray_setting.clone();
+		Rc::new(move |close_after: bool| {
+			use crate::ui::dialogs::settings_dialog::*;
+			let mut s = state_settings_save.borrow_mut();
+			if s.privacy_settings_loaded {
+				for control in settings_parts_ok.privacy_controls() {
+					let already_except = s.privacy_settings.get(control.name).map(String::as_str) == Some(EXCEPT_VALUE);
+					if control.is_except() && !already_except && !s.privacy_list_edits.contains_key(control.name) {
+						drop(s);
+						let label = crate::i18n::tr(control.label);
+						let msg = crate::i18n::tr_fmt(
+							"Choose the contacts excluded from {} first, with the button under it.",
+							&[&label],
+						);
+						MessageDialog::builder(&settings_dialog_ok, &msg, crate::i18n::tr("Settings"))
+							.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+							.build()
+							.show_modal();
+						settings_parts_ok.select_category(CATEGORY_PRIVACY);
+						if let Some(btn) = control.except_btn {
+							btn.set_focus();
+						}
+						return;
 					}
-					return;
 				}
 			}
-		}
-		if let Some((field, name, error)) = settings_parts_ok.template_error() {
-			drop(s);
-			let msg = crate::i18n::tr_fmt("The {} has a mistake: {}", &[&crate::i18n::tr(name), &error]);
-			MessageDialog::builder(&settings_dialog_ok, &msg, crate::i18n::tr("Settings"))
-				.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconWarning)
-				.build()
-				.show_modal();
-			field.set_focus();
-			return;
-		}
-		if let Some(keymap) = pending_shortcuts.borrow_mut().take() {
-			keymap.apply(&frame_shortcuts_save);
-			forget_menu_layouts();
-			shortcut_buttons_save.apply(&keymap);
-			s.settings.shortcuts = keymap.saved();
-			s.keymap = Rc::new(keymap);
-		}
-		let synced_before = s.settings.synced();
-		s.settings.sounds_enabled = sounds_check_ok.is_checked();
-		s.settings.notifications_enabled = notifications_check_ok.is_checked();
-		s.settings.follow_windows_do_not_disturb = follow_dnd_check_ok.is_checked();
-		s.settings.announce_typing = announce_typing_check_ok.is_checked();
-		s.settings.announce_recording = announce_recording_check_ok.is_checked();
-		s.settings.show_tray_icon = tray_icon_check_ok.is_checked();
-		s.settings.meta_ai_enabled = meta_ai_enabled_check_ok.is_checked();
-		s.settings.verbose_backend_logging = verbose_logging_check_ok.is_checked();
-		s.settings.start_maximized = start_maximized_check_ok.is_checked();
-		s.settings.check_for_updates_on_startup = check_updates_check_ok.is_checked();
-		s.settings.voice_message_noise_suppression = noise_suppression_check_ok.is_checked();
-		s.settings.voice_message_stereo = stereo_voice_check_ok.is_checked();
-		s.settings.dual_stream_screen_share = dual_stream_check_ok.is_checked();
-		let old_theme = s.settings.theme;
-		let old_language = crate::i18n::current_language();
-		let old_templates = (s.settings.window_title_template.clone(), s.settings.chat_list_template.clone());
-		settings_parts_ok.read_chat_settings(&mut s.settings);
-		let show_locked_btn = crate::ui::message_display::locked_chats_button_shown(&s);
-		if conv_parts_save.locked_chats_btn.is_shown() != show_locked_btn {
-			conv_parts_save.locked_chats_btn.show(show_locked_btn);
-			conv_parts_save.panel.layout();
-		}
-		if old_templates.1 != s.settings.chat_list_template {
-			let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
-		}
-		if old_templates.0 != s.settings.window_title_template {
-			frame_shortcuts_save.set_title(&crate::ui_commands::accounts::title_text(&s));
-		}
-		crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
-		crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
-		let language_changed = crate::i18n::current_language() != old_language;
-		crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
-		if s.settings.theme != old_theme {
-			let theme = s.settings.theme;
-			wxdragon::call_after(Box::new(move || theme::change_theme(theme)));
-		}
-		let changes = s.app_prefs.as_ref().map(|loaded| settings_parts_ok.app_prefs_changes(loaded));
-		if let Some(changes) = changes.filter(|c| !c.is_empty()) {
-			if let Some(prefs) = s.app_prefs.as_mut().and_then(|p| p.as_object_mut()) {
-				prefs.extend(changes.clone());
+			if let Some((field, name, error)) = settings_parts_ok.template_error() {
+				drop(s);
+				let msg = crate::i18n::tr_fmt("The {} has a mistake: {}", &[&crate::i18n::tr(name), &error]);
+				MessageDialog::builder(&settings_dialog_ok, &msg, crate::i18n::tr("Settings"))
+					.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconWarning)
+					.build()
+					.show_modal();
+				settings_parts_ok.select_category(CATEGORY_PERSONALIZATION);
+				field.set_focus();
+				return;
 			}
-			let payload = serde_json::json!({"action": "set_app_prefs", "data": changes});
-			let _ = s.ws_tx.send(payload.to_string());
-		}
-		crate::ui_commands::calls::send_call_options(&s);
-		s.settings.input_device_name = device_combo_value(&input_device_combo_ok);
-		let new_output_device = device_combo_value(&output_device_combo_ok);
-		if new_output_device != s.settings.output_device_name {
-			s.settings.output_device_name = new_output_device;
-			s.audio_out.stream = None;
-		}
-		let new_call_output_device = device_combo_value(&call_output_device_combo_ok);
-		if new_call_output_device != s.settings.call_output_device_name {
-			s.settings.call_output_device_name = new_call_output_device;
-			crate::audio::reopen_call_audio_stream(&mut s);
-		}
-		s.settings.save();
-		let mut synced = s.settings.synced_changes(&synced_before);
-		if crate::platform::autostart::is_enabled() != autostart_check_ok.is_checked() {
-			synced.insert("startAtLogin".into(), autostart_check_ok.is_checked().into());
-		}
-		if !synced.is_empty() {
-			let _ = s.ws_tx.send(serde_json::json!({"action": "sync_settings", "data": synced}).to_string());
-		}
+			if let Some(keymap) = pending_shortcuts.borrow_mut().take() {
+				keymap.apply(&frame_shortcuts_save);
+				forget_menu_layouts();
+				shortcut_buttons_save.apply(&keymap);
+				s.settings.shortcuts = keymap.saved();
+				s.keymap = Rc::new(keymap);
+			}
+			let synced_before = s.settings.synced();
+			let old_theme = s.settings.theme;
+			let old_language = crate::i18n::current_language();
+			let old_clock_24h = s.settings.clock_24h;
+			let old_tab_order = s.settings.tab_order();
+			let old_templates = (s.settings.window_title_template.clone(), s.settings.chat_list_template.clone());
+			let old_output_device = s.settings.output_device_name.clone();
+			let old_call_output_device = s.settings.call_output_device_name.clone();
+			let old_camera_device = s.settings.camera_device_name.clone();
+			settings_parts_ok.read_all_settings(&mut s.settings);
+			let saved_audio_speed = s.settings.audio_speed();
+			if (saved_audio_speed - s.audio_speed).abs() >= 0.01 {
+				crate::ui_commands::voice::apply_audio_speed(&mut s, &conv_parts_save, saved_audio_speed);
+			}
+			crate::i18n::set_language(s.settings.language);
+			whatsnap::set_clock_24h(s.settings.clock_24h);
+			let new_tab_order = s.settings.tab_order();
+			if new_tab_order != old_tab_order {
+				apply_tab_order(&s, &nav_list_save, &frame_shortcuts_save, &new_tab_order);
+			}
+			let show_locked_btn = crate::ui::message_display::locked_chats_button_shown(&s);
+			if conv_parts_save.locked_chats_btn.is_shown() != show_locked_btn {
+				conv_parts_save.locked_chats_btn.show(show_locked_btn);
+				conv_parts_save.panel.layout();
+			}
+			if old_templates.1 != s.settings.chat_list_template || s.settings.clock_24h != old_clock_24h {
+				let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
+			}
+			if old_templates.0 != s.settings.window_title_template {
+				frame_shortcuts_save.set_title(&crate::ui_commands::accounts::title_text(&s));
+			}
+			crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
+			crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
+			let language_changed = crate::i18n::current_language() != old_language;
+			crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
+			if s.settings.theme != old_theme {
+				let theme = s.settings.theme;
+				wxdragon::call_after(Box::new(move || {
+					theme::change_theme(theme);
+					settings_parts_ok.match_theme();
+				}));
+			}
+			let changes = s.app_prefs.as_ref().map(|loaded| settings_parts_ok.app_prefs_changes(loaded));
+			if let Some(changes) = changes.filter(|c| !c.is_empty()) {
+				if let Some(prefs) = s.app_prefs.as_mut().and_then(|p| p.as_object_mut()) {
+					prefs.extend(changes.clone());
+				}
+				let payload = serde_json::json!({"action": "set_app_prefs", "data": changes});
+				let _ = s.ws_tx.send(payload.to_string());
+			}
+			crate::ui_commands::calls::send_call_options(&s);
+			if s.settings.output_device_name != old_output_device {
+				s.audio_out.stream = None;
+			}
+			if s.settings.call_output_device_name != old_call_output_device {
+				crate::audio::reopen_call_audio_stream(&mut s);
+			}
+			if s.settings.camera_device_name != old_camera_device
+				&& let Some(video_send) = &s.active_call_video_send
+			{
+				video_send.set_device(s.settings.camera_device_name.clone());
+			}
+			s.settings.save();
+			let mut synced = s.settings.synced_changes(&synced_before);
+			let autostart_on = settings_parts_ok.autostart_check.is_checked();
+			if crate::platform::autostart::is_enabled() != autostart_on {
+				synced.insert("startAtLogin".into(), autostart_on.into());
+			}
+			if !synced.is_empty() {
+				let _ = s.ws_tx.send(serde_json::json!({"action": "sync_settings", "data": synced}).to_string());
+			}
 
-		let new_name = name_field_ok.get_value();
-		if new_name != s.own_push_name {
-			s.own_push_name = new_name.clone();
-			let _ =
-				s.ws_tx.send(serde_json::json!({"action": "set_push_name", "data": {"name": new_name}}).to_string());
-		}
-		if s.own_about_loaded {
-			let new_about = settings_parts_ok.about_field.get_value();
-			let picked = combo_value(&settings_parts_ok.about_duration_combo, ABOUT_DURATION_CHOICES);
-			let duration = if picked == shown_value(ABOUT_DURATION_CHOICES, &s.own_about_duration.to_string()) {
-				s.own_about_duration
-			} else {
-				picked.parse().unwrap_or(-1)
-			};
-			if new_about != s.own_about || duration != s.own_about_duration {
-				s.own_about = new_about.clone();
-				s.own_about_duration = duration;
-				let payload =
-					serde_json::json!({"action": "set_about", "data": {"text": new_about, "duration": duration}});
-				let _ = s.ws_tx.send(payload.to_string());
+			let new_name = settings_parts_ok.name_field.get_value();
+			if new_name != s.own_push_name {
+				s.own_push_name = new_name.clone();
+				let _ = s
+					.ws_tx
+					.send(serde_json::json!({"action": "set_push_name", "data": {"name": new_name}}).to_string());
 			}
-		}
-		if let Some(current) = s.default_timer {
-			let picked = combo_value(&settings_parts_ok.default_timer_combo, DEFAULT_TIMER_CHOICES);
-			if picked != shown_value(DEFAULT_TIMER_CHOICES, &current.to_string()) {
-				let seconds: i64 = picked.parse().unwrap_or(0);
-				s.default_timer = Some(seconds);
-				let payload = serde_json::json!({"action": "set_default_timer", "data": {"seconds": seconds}});
-				let _ = s.ws_tx.send(payload.to_string());
-			}
-		}
-		if s.privacy_settings_loaded
-			&& let Some(value) = settings_parts_ok.read_receipts_change(&s.privacy_settings)
-		{
-			s.privacy_settings.insert("readreceipts".to_string(), value.to_string());
-			let payload =
-				serde_json::json!({"action": "set_privacy_setting", "data": {"name": "readreceipts", "value": value}});
-			let _ = s.ws_tx.send(payload.to_string());
-		}
-		if s.privacy_settings_loaded {
-			for control in settings_parts_ok.privacy_controls() {
-				let server = s.privacy_settings.get(control.name).cloned().unwrap_or_default();
-				if control.is_except() {
-					if let Some(jids) = s.privacy_list_edits.get(control.name) {
-						let payload = serde_json::json!({"action": "set_privacy_list", "data": {"name": control.name, "jids": jids}});
-						let _ = s.ws_tx.send(payload.to_string());
-					}
-					continue;
-				}
-				let value = combo_value(&control.combo, control.choices);
-				if value != shown_value(control.choices, &server) {
-					s.privacy_settings.insert(control.name.to_string(), value.clone());
-					let payload = serde_json::json!({"action": "set_privacy_setting", "data": {"name": control.name, "value": value}});
+			if s.own_about_loaded {
+				let new_about = settings_parts_ok.about_field.get_value();
+				let picked = combo_value(&settings_parts_ok.about_duration_combo, ABOUT_DURATION_CHOICES);
+				let duration = if picked == shown_value(ABOUT_DURATION_CHOICES, &s.own_about_duration.to_string()) {
+					s.own_about_duration
+				} else {
+					picked.parse().unwrap_or(-1)
+				};
+				if new_about != s.own_about || duration != s.own_about_duration {
+					s.own_about = new_about.clone();
+					s.own_about_duration = duration;
+					let payload =
+						serde_json::json!({"action": "set_about", "data": {"text": new_about, "duration": duration}});
 					let _ = s.ws_tx.send(payload.to_string());
 				}
 			}
-		}
-		let logged_in = s.main_ui_shown;
-		drop(s);
-		// Respect the setting, but never surface the icon while logged out.
-		apply_tray_setting(tray_icon_check_ok.is_checked() && logged_in);
-		if crate::platform::autostart::is_enabled() != autostart_check_ok.is_checked() {
-			crate::platform::autostart::set_enabled(autostart_check_ok.is_checked());
-		}
-		let should_restart = if language_changed {
-			MessageDialog::builder(
-				&settings_dialog_ok,
-				crate::i18n::tr(
-					"The interface language was changed. Restart whatSnap now so the change takes full effect?",
-				),
-				crate::i18n::tr("Restart Required"),
-			)
-			.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
-			.build()
-			.show_modal()
-				== wxdragon::id::ID_YES
-		} else {
-			false
-		};
-		settings_dialog_ok.end_modal(wxdragon::id::ID_OK);
-		if should_restart {
-			let _ = tx_settings_save.send(UiCommand::RestartApp);
-		}
-	});
+			if let Some(current) = s.default_timer {
+				let picked = combo_value(&settings_parts_ok.default_timer_combo, DEFAULT_TIMER_CHOICES);
+				if picked != shown_value(DEFAULT_TIMER_CHOICES, &current.to_string()) {
+					let seconds: i64 = picked.parse().unwrap_or(0);
+					s.default_timer = Some(seconds);
+					let payload = serde_json::json!({"action": "set_default_timer", "data": {"seconds": seconds}});
+					let _ = s.ws_tx.send(payload.to_string());
+				}
+			}
+			if s.privacy_settings_loaded
+				&& let Some(value) = settings_parts_ok.read_receipts_change(&s.privacy_settings)
+			{
+				s.privacy_settings.insert("readreceipts".to_string(), value.to_string());
+				let payload = serde_json::json!({"action": "set_privacy_setting", "data": {"name": "readreceipts", "value": value}});
+				let _ = s.ws_tx.send(payload.to_string());
+			}
+			if s.privacy_settings_loaded {
+				for control in settings_parts_ok.privacy_controls() {
+					let server = s.privacy_settings.get(control.name).cloned().unwrap_or_default();
+					if control.is_except() {
+						if let Some(jids) = s.privacy_list_edits.get(control.name) {
+							let payload = serde_json::json!({"action": "set_privacy_list", "data": {"name": control.name, "jids": jids}});
+							let _ = s.ws_tx.send(payload.to_string());
+						}
+						continue;
+					}
+					let value = combo_value(&control.combo, control.choices);
+					if value != shown_value(control.choices, &server) {
+						s.privacy_settings.insert(control.name.to_string(), value.clone());
+						let payload = serde_json::json!({"action": "set_privacy_setting", "data": {"name": control.name, "value": value}});
+						let _ = s.ws_tx.send(payload.to_string());
+					}
+				}
+			}
+			let tray_on = settings_parts_ok.tray_icon_check.is_checked();
+			let logged_in = s.main_ui_shown;
+			drop(s);
+			// Respect the setting, but never surface the icon while logged out.
+			apply_tray_save(tray_on && logged_in);
+			if crate::platform::autostart::is_enabled() != autostart_on {
+				crate::platform::autostart::set_enabled(autostart_on);
+			}
+			let should_restart = if language_changed {
+				MessageDialog::builder(
+					&settings_dialog_ok,
+					crate::i18n::tr(
+						"The interface language was changed. Restart whatSnap now so the change takes full effect?",
+					),
+					crate::i18n::tr("Restart Required"),
+				)
+				.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+				.build()
+				.show_modal()
+					== wxdragon::id::ID_YES
+			} else {
+				false
+			};
+			if close_after || should_restart {
+				settings_dialog_ok.end_modal(wxdragon::id::ID_OK);
+			}
+			if should_restart {
+				let _ = tx_settings_save.send(UiCommand::RestartApp);
+			}
+		})
+	};
+	let commit_ok = commit_settings.clone();
+	parts.settings_dialog.ok_btn.on_click(move |_| commit_ok(true));
+	parts.settings_dialog.apply_btn.on_click(move |_| commit_settings(false));
 
 	let state_photo = state.clone();
 	let settings_dialog_photo = parts.settings_dialog.dialog;
@@ -4517,6 +4883,11 @@ pub fn bind_input_handlers(
 		if let Some(menu_bar) = frame_nav_move.get_menu_bar() {
 			reorder_go_menu(&menu_bar, &order);
 		}
+		SPARE_MENU_BAR.with(|spare| {
+			if let Some(bar) = spare.borrow().as_ref() {
+				reorder_go_menu(bar, &order);
+			}
+		});
 		{
 			let mut s = state_nav_move.borrow_mut();
 			s.settings.tab_order = order;
@@ -7705,9 +8076,10 @@ pub fn bind_input_handlers(
 
 fn choose_excluded_contacts(
 	state: &std::rc::Rc<std::cell::RefCell<crate::AppState>>,
-	dialog: Dialog,
+	settings_parts: crate::ui::dialogs::settings_dialog::SettingsDialogParts,
 	control: &crate::ui::dialogs::settings_dialog::PrivacyControl,
 ) {
+	let dialog = settings_parts.dialog;
 	let tell = |message: &str| {
 		MessageDialog::builder(&dialog, message, crate::i18n::tr("Settings"))
 			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
@@ -7768,7 +8140,13 @@ fn choose_excluded_contacts(
 	if let Some(jids) =
 		crate::ui::dialogs::privacy_list_picker::pick_excluded_contacts(&dialog, control.label, &contacts, &excluded)
 	{
-		state.borrow_mut().privacy_list_edits.insert(control.name.to_string(), jids);
+		let mut s = state.borrow_mut();
+		s.privacy_list_edits.insert(control.name.to_string(), jids);
+		let privacy_settings = s.privacy_settings.clone();
+		let privacy_lists = s.privacy_lists.clone();
+		let privacy_list_edits = s.privacy_list_edits.clone();
+		drop(s);
+		settings_parts.show_privacy_lists(&privacy_settings, &privacy_lists, &privacy_list_edits);
 	}
 }
 

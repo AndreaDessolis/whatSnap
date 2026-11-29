@@ -30,9 +30,18 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				};
 				let push_name = s.own_push_name.clone();
 				let about = (s.own_about.clone(), s.own_about_duration);
+				let online = s.conn_online;
+				let profile_jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or_default().to_string();
 				drop(s);
 				if parts.settings_dialog.dialog.is_shown() {
-					parts.settings_dialog.name_field.set_value(&push_name);
+					let phone_digits = crate::platform::accounts::phone_from_jid(&profile_jid);
+					if !phone_digits.is_empty() {
+						let (name, stored_phone) = crate::ui_commands::accounts::active_summary(state);
+						let display_phone =
+							if stored_phone.is_empty() { format!("+{phone_digits}") } else { stored_phone };
+						parts.settings_dialog.show_account_summary(&name, &display_phone);
+					}
+					parts.settings_dialog.show_name(Some(&push_name), online);
 					if about_arrived {
 						parts.settings_dialog.show_about(Some((&about.0, about.1)));
 					}
@@ -40,22 +49,35 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			}
 		}
 		"default_timer" => {
-			if let Some(data) = val.get("data")
-				&& let Some(seconds) = data.get("seconds").and_then(|s| s.as_i64())
-			{
-				state.borrow_mut().default_timer = Some(seconds);
-				let combo = &parts.settings_dialog.default_timer_combo;
-				crate::ui::dialogs::settings_dialog::set_combo_from_value(
-					combo,
-					crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
-					&seconds.to_string(),
-				);
-				combo.enable(true);
+			if let Some(data) = val.get("data") {
+				if let Some(seconds) = data.get("seconds").and_then(|s| s.as_i64()) {
+					state.borrow_mut().default_timer = Some(seconds);
+					let combo = &parts.settings_dialog.default_timer_combo;
+					crate::ui::dialogs::settings_dialog::set_combo_from_value(
+						combo,
+						crate::ui::dialogs::settings_dialog::DEFAULT_TIMER_CHOICES,
+						&seconds.to_string(),
+					);
+					combo.enable(true);
+				} else if let Some(err) = data.get("error").and_then(|e| e.as_str()) {
+					eprintln!("Failed to load default disappearing timer: {err}");
+				}
 			}
 		}
 		"own_photo_changed" => {
 			let removed = val.get("data").and_then(|d| d.get("removed")).and_then(|r| r.as_bool()) == Some(true);
+			let own = crate::ui::owner_draw::own_jid();
+			if removed {
+				crate::ui::avatars::mark_unset(&own);
+			} else {
+				crate::ui::avatars::on_updated(&own);
+				let _ = crate::ui::avatars::path_of(&own);
+			}
 			let parent = &parts.settings_dialog.dialog;
+			let online = state.borrow().conn_online;
+			if parent.is_shown() {
+				parts.settings_dialog.show_own_photo(&own, online);
+			}
 			let message = if removed {
 				crate::i18n::tr("Your profile photo was removed.")
 			} else {
@@ -74,16 +96,29 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		"privacy_settings" => {
 			if let Some(data) = val.get("data") {
 				let mut s = state.borrow_mut();
-				for key in ["groupadd", "last", "status", "profile", "readreceipts", "online", "calladd"] {
+				for key in [
+					"groupadd",
+					"last",
+					"status",
+					"profile",
+					"readreceipts",
+					"online",
+					"calladd",
+					"messages",
+					"defense",
+				] {
 					if let Some(v) = data.get(key).and_then(|v| v.as_str()) {
 						s.privacy_settings.insert(key.to_string(), v.to_string());
 					}
 				}
 				s.privacy_settings_loaded = true;
 				let privacy_settings = s.privacy_settings.clone();
+				let privacy_lists = s.privacy_lists.clone();
+				let privacy_list_edits = s.privacy_list_edits.clone();
 				drop(s);
 				if parts.settings_dialog.dialog.is_shown() {
 					parts.settings_dialog.show_privacy(Some(&privacy_settings));
+					parts.settings_dialog.show_privacy_lists(&privacy_settings, &privacy_lists, &privacy_list_edits);
 				}
 			}
 		}
@@ -120,6 +155,13 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					s.privacy_list_edits.remove(name);
 				}
 				s.privacy_lists.insert(name.to_string(), list);
+				if parts.settings_dialog.dialog.is_shown() {
+					let privacy_settings = s.privacy_settings.clone();
+					let privacy_lists = s.privacy_lists.clone();
+					let privacy_list_edits = s.privacy_list_edits.clone();
+					drop(s);
+					parts.settings_dialog.show_privacy_lists(&privacy_settings, &privacy_lists, &privacy_list_edits);
+				}
 			}
 		}
 		kind @ ("message_status" | "receipt") => {

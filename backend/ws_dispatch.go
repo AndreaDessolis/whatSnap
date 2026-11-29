@@ -523,10 +523,6 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 	case "set_call_options":
 		acc.handleSetCallOptions(cmd.Data)
 
-	case "update_settings":
-		fmt.Println("Received update_settings command:", string(cmd.Data))
-		acc.sendEvent(conn, "settings_updated", map[string]interface{}{"status": "success"})
-
 	case "send_attachment":
 		acc.handleSendAttachment(conn, cmd.Data)
 	case "send_contacts":

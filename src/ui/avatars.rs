@@ -12,6 +12,13 @@ const RETRY_AFTER: Duration = Duration::from_secs(60);
 /// Pictures waiting to be decoded at most; older requests are dropped.
 const MAX_QUEUED_DECODES: usize = 48;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PhotoStatus {
+	Loading,
+	Set,
+	Unset,
+}
+
 pub(crate) enum Avatar<'a> {
 	Picture(&'a Bitmap),
 	Nothing,
@@ -63,6 +70,23 @@ pub(crate) fn path_of(jid: &str) -> Option<String> {
 			None => {
 				ask(&mut c, jid);
 				None
+			}
+		}
+	})
+}
+
+pub(crate) fn photo_status(jid: &str) -> PhotoStatus {
+	if jid.is_empty() {
+		return PhotoStatus::Loading;
+	}
+	CACHE.with(|cache| {
+		let mut c = cache.borrow_mut();
+		match c.paths.get(jid) {
+			Some(Some(_)) => PhotoStatus::Set,
+			Some(None) => PhotoStatus::Unset,
+			None => {
+				ask(&mut c, jid);
+				PhotoStatus::Loading
 			}
 		}
 	})
@@ -254,6 +278,19 @@ pub(crate) fn on_updated(jid: &str) {
 		c.paths.remove(jid);
 		forget_pictures(&mut c, jid);
 		c.asked.remove(jid);
+	});
+	changed();
+}
+
+pub(crate) fn mark_unset(jid: &str) {
+	if jid.is_empty() {
+		return;
+	}
+	CACHE.with(|cache| {
+		let mut c = cache.borrow_mut();
+		c.asked.remove(jid);
+		forget_pictures(&mut c, jid);
+		c.paths.insert(jid.to_string(), None);
 	});
 	changed();
 }
