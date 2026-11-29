@@ -9,6 +9,8 @@ use windows::Win32::{
 };
 use wxdragon::prelude::*;
 
+use super::{dialog_look, theme};
+
 const EMOTICONS: &[(&str, &str, &str, &str)] = &[
 	("(y)", "\u{1F44D}", "thumbs up", "Sounds good (y)"),
 	("(Y)", "\u{1F44D}", "thumbs up", "See you at 6 (Y)"),
@@ -142,19 +144,29 @@ pub fn show_help(parent: &impl WxWidget) {
 		.with_size(520, 420)
 		.with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
 		.build();
+	theme::style_content(&dlg);
 	let panel = Panel::builder(&dlg).build();
+	theme::style_content(&panel);
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 	let label = StaticText::builder(&panel).with_label(crate::i18n::tr("Text that turns into emoji")).build();
-	sizer.add(&label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 8);
+	theme::style_muted_label(&label);
+	sizer.add(&label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 	let view = TextCtrl::builder(&panel)
 		.with_style(TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::Rich2)
 		.build();
+	view.set_font(&theme::Fonts::body());
 	view.set_value(&help_text());
-	sizer.add(&view, 1, SizerFlag::Expand | SizerFlag::All, 8);
-	let close_btn = Button::builder(&panel).with_id(wxdragon::id::ID_OK).with_label(crate::i18n::tr("Close")).build();
-	sizer.add(&close_btn, 0, SizerFlag::AlignRight | SizerFlag::All, 8);
+	sizer.add(&view, 1, SizerFlag::Expand | SizerFlag::All, 10);
+	let close_btn = Button::builder(&panel).with_id(wxdragon::id::ID_CANCEL).with_label(crate::i18n::tr("Close")).build();
+	dialog_look::pill_button(&close_btn, false, theme::Palette::CONTENT_BG());
+	dialog_look::button_row(&sizer, &[&close_btn]);
 	panel.set_sizer(sizer, true);
-	view.on_key_down(super::keys::escape_cancels(dlg));
+	let outer = BoxSizer::builder(Orientation::Vertical).build();
+	outer.add(&panel, 1, SizerFlag::Expand, 0);
+	dlg.set_sizer(outer, true);
+	dlg.center();
+	close_btn.on_click(move |_| dlg.end_modal(wxdragon::id::ID_CANCEL));
+	super::keys::escape_cancels_anywhere(dlg);
 	view.set_focus();
 	view.set_selection(0, 0);
 	dlg.show_modal();

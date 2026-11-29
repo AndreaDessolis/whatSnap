@@ -517,6 +517,7 @@ fn take_synced_values(
 	values: &serde_json::Map<String, serde_json::Value>,
 ) {
 	let mut s = state.borrow_mut();
+	let old_settings = s.settings.clone();
 	let old_theme = s.settings.theme;
 	let changed = s.settings.apply_synced_values(values);
 	if changed.is_empty() {
@@ -529,7 +530,7 @@ fn take_synced_values(
 	drop(s);
 	if parts.settings_dialog.dialog.is_shown() {
 		for name in &changed {
-			parts.settings_dialog.apply_synced_setting(name, &settings);
+			parts.settings_dialog.apply_synced_setting(name, &old_settings, &settings);
 		}
 	}
 	if theme != old_theme {

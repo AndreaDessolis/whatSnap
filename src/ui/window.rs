@@ -3817,7 +3817,8 @@ pub fn bind_input_handlers(
 				conv_parts_save.locked_chats_btn.show(show_locked_btn);
 				conv_parts_save.panel.layout();
 			}
-			if old_templates.1 != s.settings.chat_list_template || s.settings.clock_24h != old_clock_24h {
+			let mut refreshed_chats = old_templates.1 != s.settings.chat_list_template || s.settings.clock_24h != old_clock_24h;
+			if refreshed_chats {
 				let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
 			}
 			if old_templates.0 != s.settings.window_title_template {
@@ -3836,12 +3837,32 @@ pub fn bind_input_handlers(
 			}
 			let changes = s.app_prefs.as_ref().map(|loaded| settings_parts_ok.app_prefs_changes(loaded));
 			if let Some(changes) = changes.filter(|c| !c.is_empty()) {
+				let hide_phone_changed = changes.contains_key("hide_phone_numbers");
 				if let Some(prefs) = s.app_prefs.as_mut().and_then(|p| p.as_object_mut()) {
 					prefs.extend(changes.clone());
 				}
 				let payload = serde_json::json!({"action": "set_app_prefs", "data": changes});
 				let _ = s.ws_tx.send(payload.to_string());
+				if hide_phone_changed {
+					if !refreshed_chats {
+						refreshed_chats = true;
+						let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
+					}
+					if let Some(jid) = s.selected_chat.clone()
+						&& jid.ends_with("@g.us")
+						&& s.quiet_reload_jid.is_none()
+						&& !s.history_loading
+					{
+						s.quiet_reload_jid = Some(jid.clone());
+						let msg = serde_json::json!({
+							"action": "get_messages",
+							"data": { "jid": jid, "limit": crate::MESSAGE_PAGE_SIZE, "offset": 0, "no_server_fetch": true }
+						});
+						let _ = s.ws_tx.send(msg.to_string());
+					}
+				}
 			}
+			let _ = refreshed_chats;
 			crate::ui_commands::calls::send_call_options(&s);
 			if s.settings.output_device_name != old_output_device {
 				s.audio_out.stream = None;

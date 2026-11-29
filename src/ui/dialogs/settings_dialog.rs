@@ -1609,9 +1609,12 @@ impl SettingsDialogParts {
 	pub fn has_unsaved_local_changes(&self, saved: &crate::settings::Settings) -> bool {
 		let mut probe = saved.clone();
 		self.read_all_settings(&mut probe);
-		// A speed the list doesn't have shows as the nearest one it has.
+		// A speed or seek value the list doesn't have shows as the nearest one it has.
 		if (probe.audio_speed() - saved.audio_speed()).abs() < 0.01 {
 			probe.audio_speed = saved.audio_speed;
+		}
+		if !VOICE_SEEK_SECONDS.contains(&saved.voice_seek_seconds) && probe.voice_seek_seconds == VOICE_SEEK_SECONDS[1] {
+			probe.voice_seek_seconds = saved.voice_seek_seconds;
 		}
 		serde_json::to_value(&probe).ok() != serde_json::to_value(saved).ok()
 	}
@@ -1704,39 +1707,82 @@ impl SettingsDialogParts {
 		}
 	}
 
-	pub fn apply_synced_setting(&self, name: &str, settings: &crate::settings::Settings) {
+	pub fn apply_synced_setting(
+		&self,
+		name: &str,
+		previous: &crate::settings::Settings,
+		settings: &crate::settings::Settings,
+	) {
 		match name {
-			"isMessagesNotificationEnabled" => self.notifications_check.set_value(settings.notifications_enabled),
-			"defaultNotificationToneId" => {
-				self.sounds_check.set_value(settings.sounds_enabled);
-				self.message_tone_picker.set_tone(settings.message_tone, &settings.message_tone_file);
+			"isMessagesNotificationEnabled"
+				if self.notifications_check.is_checked() == previous.notifications_enabled =>
+			{
+				self.notifications_check.set_value(settings.notifications_enabled);
 			}
-			"isGroupMessageNotificationEnabled" => {
+			"defaultNotificationToneId" => {
+				if self.sounds_check.is_checked() == previous.sounds_enabled {
+					self.sounds_check.set_value(settings.sounds_enabled);
+				}
+				if self.message_tone_picker.tone() == (previous.message_tone, previous.message_tone_file.clone()) {
+					self.message_tone_picker.set_tone(settings.message_tone, &settings.message_tone_file);
+				}
+			}
+			"isGroupMessageNotificationEnabled"
+				if self.group_notifications_check.is_checked() == previous.group_notifications =>
+			{
 				self.group_notifications_check.set_value(settings.group_notifications);
 			}
 			"groupDefaultNotificationToneId" => {
-				self.group_sounds_check.set_value(settings.group_sounds);
-				self.group_tone_picker.set_tone(settings.group_tone, &settings.group_tone_file);
+				if self.group_sounds_check.is_checked() == previous.group_sounds {
+					self.group_sounds_check.set_value(settings.group_sounds);
+				}
+				if self.group_tone_picker.tone() == (previous.group_tone, previous.group_tone_file.clone()) {
+					self.group_tone_picker.set_tone(settings.group_tone, &settings.group_tone_file);
+				}
 			}
-			"isTextPreviewForNotificationEnabled" => {
+			"isTextPreviewForNotificationEnabled"
+				if self.notification_previews_check.is_checked() == previous.notification_previews =>
+			{
 				self.notification_previews_check.set_value(settings.notification_previews);
 			}
-			"isReactionsNotificationEnabled" => {
+			"isReactionsNotificationEnabled"
+				if self.reaction_notifications_check.is_checked() == previous.reaction_notifications =>
+			{
 				self.reaction_notifications_check.set_value(settings.reaction_notifications);
 			}
-			"isCallsNotificationEnabled" => self.call_notifications_check.set_value(settings.call_notifications),
-			"shouldPlaySoundForCallNotification" => self.call_ringtone_check.set_value(settings.call_ringtone),
-			"isEnterToSendEnabled" => self.enter_is_send_check.set_value(settings.enter_is_send),
-			"replaceTextWithEmoji" => self.replace_emoji_check.set_value(settings.replace_text_with_emoji),
-			"isSpellCheckEnabled" => self.spell_check_check.set_value(settings.spell_check),
-			"is24Hour" => self.show_time_format(settings.clock_24h),
+			"isCallsNotificationEnabled" if self.call_notifications_check.is_checked() == previous.call_notifications => {
+				self.call_notifications_check.set_value(settings.call_notifications);
+			}
+			"shouldPlaySoundForCallNotification"
+				if self.call_ringtone_check.is_checked() == previous.call_ringtone =>
+			{
+				self.call_ringtone_check.set_value(settings.call_ringtone);
+			}
+			"isEnterToSendEnabled" if self.enter_is_send_check.is_checked() == previous.enter_is_send => {
+				self.enter_is_send_check.set_value(settings.enter_is_send);
+			}
+			"replaceTextWithEmoji" if self.replace_emoji_check.is_checked() == previous.replace_text_with_emoji => {
+				self.replace_emoji_check.set_value(settings.replace_text_with_emoji);
+			}
+			"isSpellCheckEnabled" if self.spell_check_check.is_checked() == previous.spell_check => {
+				self.spell_check_check.set_value(settings.spell_check);
+			}
+			"is24Hour" => {
+				if self.read_time_format() == previous.clock_24h {
+					self.show_time_format(settings.clock_24h);
+				}
+			}
 			"appTheme" => {
-				let theme = serde_json::to_value(settings.theme).ok();
-				set_combo_from_value(
-					&self.theme_combo,
-					THEME_CHOICES,
-					theme.as_ref().and_then(|v| v.as_str()).unwrap_or(""),
-				);
+				let prev_theme = serde_json::to_value(previous.theme).ok();
+				let prev_str = prev_theme.as_ref().and_then(|v| v.as_str()).unwrap_or("");
+				if combo_value(&self.theme_combo, THEME_CHOICES) == shown_value(THEME_CHOICES, prev_str) {
+					let theme = serde_json::to_value(settings.theme).ok();
+					set_combo_from_value(
+						&self.theme_combo,
+						THEME_CHOICES,
+						theme.as_ref().and_then(|v| v.as_str()).unwrap_or(""),
+					);
+				}
 			}
 			_ => {}
 		}
