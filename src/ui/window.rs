@@ -8129,7 +8129,17 @@ fn choose_excluded_contacts(
 /// Account, Log Out (also the Log Out button in Settings): asks first, then
 /// logs the account on screen out. True when it went ahead.
 fn confirm_logout(parent: &impl WxWidget, state: &Rc<std::cell::RefCell<crate::AppState>>) -> bool {
-	if let Some(reason) = crate::ui_commands::accounts::busy(&state.borrow()) {
+	let busy_reason = {
+		let s = state.borrow();
+		if s.active_call_id.is_some() || s.call_placing {
+			Some(crate::i18n::tr("End the call before logging out."))
+		} else if s.is_voice_recording {
+			Some(crate::i18n::tr("Send or cancel the voice message before logging out."))
+		} else {
+			None
+		}
+	};
+	if let Some(reason) = busy_reason {
 		MessageDialog::builder(parent, reason, crate::i18n::tr("Log Out"))
 			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
 			.build()

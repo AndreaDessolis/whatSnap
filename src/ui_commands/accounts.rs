@@ -568,7 +568,7 @@ fn background_call(
 }
 
 /// Why the window can't switch accounts right now, if it can't.
-pub(crate) fn busy(s: &AppState) -> Option<&'static str> {
+fn busy(s: &AppState) -> Option<&'static str> {
 	if s.active_call_id.is_some() || s.call_placing {
 		Some(crate::i18n::tr("End the call before switching accounts."))
 	} else if s.is_voice_recording {
