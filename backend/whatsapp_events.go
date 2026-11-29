@@ -2431,6 +2431,15 @@ func (acc *Account) eventHandler(evt interface{}) {
 			"jid":    v.JID.String(),
 			"status": v.Status,
 		})
+		if acc.isOwnJID(v.JID) {
+			go acc.broadcastOwnProfile()
+		}
+	case *events.PushNameSetting:
+		if v.Action != nil && v.Action.Name != nil && acc.wa() != nil && acc.wa().Store != nil {
+			acc.wa().Store.PushName = v.Action.GetName()
+			_ = acc.wa().Store.Save(context.Background())
+			go acc.broadcastOwnProfile()
+		}
 	case *events.DisableLinkPreviews:
 		go acc.noteDisableLinkPreviews(v)
 	case *events.UnarchiveChatsSetting:

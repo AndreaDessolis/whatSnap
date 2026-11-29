@@ -568,7 +568,7 @@ fn background_call(
 }
 
 /// Why the window can't switch accounts right now, if it can't.
-fn busy(s: &AppState) -> Option<&'static str> {
+pub(crate) fn busy(s: &AppState) -> Option<&'static str> {
 	if s.active_call_id.is_some() || s.call_placing {
 		Some(crate::i18n::tr("End the call before switching accounts."))
 	} else if s.is_voice_recording {
@@ -1067,6 +1067,10 @@ pub(crate) fn remove_from(
 		.show_modal();
 		return RemoveOutcome::Cancelled;
 	}
+	let active_account = is_active(state, id);
+	if active_account && !before_switch() {
+		return RemoveOutcome::Cancelled;
+	}
 	let question = if linked {
 		crate::i18n::tr_fmt(
 			"Remove {} from whatSnap?\n\nThis logs it out of WhatsApp on this computer and deletes its messages and media saved here. Your phone keeps its chats.",
@@ -1083,10 +1087,7 @@ pub(crate) fn remove_from(
 		return RemoveOutcome::Cancelled;
 	}
 	let mut switched = false;
-	if is_active(state, id) {
-		if !before_switch() {
-			return RemoveOutcome::Cancelled;
-		}
+	if active_account {
 		let next = {
 			let a = accounts.borrow();
 			others

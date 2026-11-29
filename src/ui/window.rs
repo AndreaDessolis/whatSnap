@@ -3786,6 +3786,43 @@ pub fn bind_input_handlers(
 				field.set_focus();
 				return;
 			}
+			let trimmed_name = settings_parts_ok.name_field.get_value().trim().to_string();
+			if s.conn_online && trimmed_name != s.own_push_name {
+				let name_err = if trimmed_name.is_empty() {
+					Some(crate::i18n::tr("Display name can't be empty."))
+				} else if trimmed_name.chars().count() > 25 {
+					Some(crate::i18n::tr("Display name can be at most 25 characters."))
+				} else {
+					None
+				};
+				if let Some(msg) = name_err {
+					drop(s);
+					MessageDialog::builder(&settings_dialog_ok, msg, crate::i18n::tr("Settings"))
+						.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+						.build()
+						.show_modal();
+					settings_parts_ok.select_category(CATEGORY_ACCOUNT);
+					settings_parts_ok.name_field.set_focus();
+					return;
+				}
+			}
+			if s.own_about_loaded {
+				let trimmed_about = settings_parts_ok.about_field.get_value().trim().to_string();
+				if trimmed_about != s.own_about && trimmed_about.chars().count() > 139 {
+					drop(s);
+					MessageDialog::builder(
+						&settings_dialog_ok,
+						crate::i18n::tr("About can be at most 139 characters."),
+						crate::i18n::tr("Settings"),
+					)
+					.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+					.build()
+					.show_modal();
+					settings_parts_ok.select_category(CATEGORY_ACCOUNT);
+					settings_parts_ok.about_field.set_focus();
+					return;
+				}
+			}
 			if let Some(keymap) = pending_shortcuts.borrow_mut().take() {
 				keymap.apply(&frame_shortcuts_save);
 				forget_menu_layouts();
@@ -3873,7 +3910,7 @@ pub fn bind_input_handlers(
 				let _ = s.ws_tx.send(payload.to_string());
 			}
 
-			let new_name = settings_parts_ok.name_field.get_value();
+			let new_name = settings_parts_ok.name_field.get_value().trim().to_string();
 			if new_name != s.own_push_name {
 				s.own_push_name = new_name.clone();
 				let _ = s
@@ -3881,7 +3918,7 @@ pub fn bind_input_handlers(
 					.send(serde_json::json!({"action": "set_push_name", "data": {"name": new_name}}).to_string());
 			}
 			if s.own_about_loaded {
-				let new_about = settings_parts_ok.about_field.get_value();
+				let new_about = settings_parts_ok.about_field.get_value().trim().to_string();
 				let picked = combo_value(&settings_parts_ok.about_duration_combo, ABOUT_DURATION_CHOICES);
 				let duration = if picked == shown_value(ABOUT_DURATION_CHOICES, &s.own_about_duration.to_string()) {
 					s.own_about_duration
@@ -3969,11 +4006,13 @@ pub fn bind_input_handlers(
 
 	let state_photo = state.clone();
 	let settings_dialog_photo = parts.settings_dialog.dialog;
+	let change_photo_btn_ref = parts.settings_dialog.change_photo_btn;
+	let remove_photo_btn_ref = parts.settings_dialog.remove_photo_btn;
 	parts.settings_dialog.change_photo_btn.on_click(move |_| {
 		let file_dialog = FileDialog::builder(&settings_dialog_photo)
 			.with_message(crate::i18n::tr("Choose a profile photo"))
 			.with_wildcard(crate::i18n::tr(
-				"Pictures (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.gif",
+				"Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif",
 			))
 			.with_style(FileDialogStyle::Open | FileDialogStyle::FileMustExist)
 			.build();
@@ -3981,10 +4020,14 @@ pub fn bind_input_handlers(
 			return;
 		}
 		let Some(path) = file_dialog.get_path() else { return };
+		change_photo_btn_ref.enable(false);
+		remove_photo_btn_ref.enable(false);
 		let payload = serde_json::json!({"action": "set_own_photo", "data": {"path": path}});
 		let _ = state_photo.borrow().ws_tx.send(payload.to_string());
 	});
 	let state_photo_remove = state.clone();
+	let change_photo_btn_rm = parts.settings_dialog.change_photo_btn;
+	let remove_photo_btn_rm = parts.settings_dialog.remove_photo_btn;
 	parts.settings_dialog.remove_photo_btn.on_click(move |_| {
 		let dialog = MessageDialog::builder(
 			&settings_dialog_photo,
@@ -3995,6 +4038,8 @@ pub fn bind_input_handlers(
 		.build();
 		dialog.set_yes_no_labels(crate::i18n::tr("Remove"), crate::i18n::tr("Cancel"));
 		if dialog.show_modal() == ID_YES {
+			change_photo_btn_rm.enable(false);
+			remove_photo_btn_rm.enable(false);
 			let payload = serde_json::json!({"action": "set_own_photo", "data": {"remove": true}});
 			let _ = state_photo_remove.borrow().ws_tx.send(payload.to_string());
 		}
@@ -8084,6 +8129,13 @@ fn choose_excluded_contacts(
 /// Account, Log Out (also the Log Out button in Settings): asks first, then
 /// logs the account on screen out. True when it went ahead.
 fn confirm_logout(parent: &impl WxWidget, state: &Rc<std::cell::RefCell<crate::AppState>>) -> bool {
+	if let Some(reason) = crate::ui_commands::accounts::busy(&state.borrow()) {
+		MessageDialog::builder(parent, reason, crate::i18n::tr("Log Out"))
+			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+			.build()
+			.show_modal();
+		return false;
+	}
 	let name = {
 		let accounts = state.borrow().accounts.clone();
 		let a = accounts.borrow();

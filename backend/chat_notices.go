@@ -100,7 +100,7 @@ func (acc *Account) noteSecurityCodeChange(v *events.IdentityChange) {
 		return
 	}
 	contact := acc.preferPN(v.JID)
-	if contact.Server != types.DefaultUserServer || acc.isOwnJID(contact) {
+	if (contact.Server != types.DefaultUserServer && contact.Server != types.HiddenUserServer) || acc.isOwnJID(contact) {
 		return
 	}
 	jid := contact.String()

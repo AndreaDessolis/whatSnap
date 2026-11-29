@@ -341,6 +341,7 @@ fn except_button(panel: &Panel, sizer: &BoxSizer, name: &str) -> Button {
 fn setting_note(panel: &Panel, sizer: &BoxSizer, text: &str) {
 	let label = StaticText::builder(panel).with_label(&crate::i18n::tr_str(text)).build();
 	theme::style_muted_label(&label);
+	label.wrap(480);
 	sizer.add(&label, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 6);
 }
 
@@ -568,6 +569,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	section_header(&account_panel, &account_sizer, "Display Name");
 	let name_field =
 		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(TextCtrlStyle::Default)).build();
+	name_field.set_name(crate::i18n::tr("Display Name"));
 	dialog_look::add_field(&account_sizer, &name_field, Field::Line, 0);
 	setting_note(
 		&account_panel,
@@ -579,14 +581,22 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	section_header(&account_panel, &account_sizer, "About");
 	let about_field =
 		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(TextCtrlStyle::Default)).build();
+	about_field.set_name(crate::i18n::tr("About"));
 	dialog_look::add_field(&account_sizer, &about_field, Field::Line, 0);
 	let about_duration_combo =
 		visibility_combo(&account_panel, &account_sizer, "Clear About After", ABOUT_DURATION_CHOICES);
 
 	account_sizer.add_spacer(6);
 	section_header(&account_panel, &account_sizer, "Phone Number");
-	let phone_field =
-		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(TextCtrlStyle::ReadOnly)).build();
+	// Single-line wxTE_READONLY returns AcceptsFocusFromKeyboard() == false on MSW;
+	// MultiLine keeps the read-only field in the Tab order for screen readers.
+	let phone_field = TextCtrl::builder(&account_panel)
+		.with_style(dialog_look::field_style(
+			TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::NoVScroll | TextCtrlStyle::DontWrap,
+		))
+		.build();
+	phone_field.set_name(crate::i18n::tr("Phone Number"));
+	phone_field.set_min_size(Size::new(-1, name_field.get_best_size().height.max(24)));
 	dialog_look::add_field(&account_sizer, &phone_field, Field::Line, 0);
 	dialog_look::paint_fields(
 		&account_panel,
@@ -625,7 +635,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let accounts_notify_btn = setting_button(&account_panel, "N&otifications...");
 	let accounts_remove_btn = setting_button(&account_panel, "&Remove...");
 	for btn in [&accounts_switch_btn, &accounts_add_btn, &accounts_rename_btn, &accounts_notify_btn] {
-		accounts_btn_sizer.add(btn, 0, SizerFlag::Right, 8);
+		accounts_btn_sizer.add(btn, 0, SizerFlag::Right, 6);
 	}
 	accounts_btn_sizer.add(&accounts_remove_btn, 0, SizerFlag::empty(), 0);
 	account_sizer.add_sizer(&accounts_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 10);
@@ -1579,12 +1589,12 @@ impl SettingsDialogParts {
 	/// Edits to what belongs to the WhatsApp account (name, About, timer,
 	/// privacy, media preferences) that Save hasn't sent yet.
 	pub fn has_unsaved_account_changes(&self, s: &crate::AppState) -> bool {
-		if self.name_field.get_value() != s.own_push_name {
+		if self.name_field.get_value().trim() != s.own_push_name {
 			return true;
 		}
 		if s.own_about_loaded {
 			let duration = combo_value(&self.about_duration_combo, ABOUT_DURATION_CHOICES);
-			if self.about_field.get_value() != s.own_about
+			if self.about_field.get_value().trim() != s.own_about
 				|| duration != shown_value(ABOUT_DURATION_CHOICES, &s.own_about_duration.to_string())
 			{
 				return true;
@@ -1834,9 +1844,15 @@ impl SettingsDialogParts {
 	}
 
 	pub fn show_account_summary(&self, name: &str, phone: &str) {
-		let text = if phone.is_empty() { name.to_string() } else { format!("{name} ({phone})") };
+		let digits = phone.trim().trim_start_matches('+');
+		let formatted = if !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) {
+			crate::ui::contact_picker::format_phone_digits(digits)
+		} else {
+			phone.to_string()
+		};
+		let text = if formatted.is_empty() { name.to_string() } else { format!("{name} ({formatted})") };
 		self.account_identity_label.set_label(&text.replace('&', "&&"));
-		self.phone_field.set_value(if phone.is_empty() { crate::i18n::tr("Unavailable") } else { phone });
+		self.phone_field.set_value(if formatted.is_empty() { crate::i18n::tr("Unavailable") } else { &formatted });
 		self.page_panels[CATEGORY_ACCOUNT].layout();
 	}
 
@@ -1892,18 +1908,17 @@ impl SettingsDialogParts {
 	pub fn update_accounts_buttons(&self, selected_id: Option<&str>, active: &str) {
 		let has_sel = selected_id.is_some();
 		let can_switch = selected_id.is_some_and(|id| id != active);
+		let can_remove = has_sel && SHOWN_ACCOUNTS.with(|shown| shown.borrow().0.len() > 1);
 		if (!can_switch && self.accounts_switch_btn.has_focus())
-			|| (!has_sel
-				&& (self.accounts_rename_btn.has_focus()
-					|| self.accounts_notify_btn.has_focus()
-					|| self.accounts_remove_btn.has_focus()))
+			|| (!has_sel && (self.accounts_rename_btn.has_focus() || self.accounts_notify_btn.has_focus()))
+			|| (!can_remove && self.accounts_remove_btn.has_focus())
 		{
 			self.accounts_list.set_focus();
 		}
 		self.accounts_switch_btn.enable(can_switch);
 		self.accounts_rename_btn.enable(has_sel);
 		self.accounts_notify_btn.enable(has_sel);
-		self.accounts_remove_btn.enable(has_sel);
+		self.accounts_remove_btn.enable(can_remove);
 	}
 
 	pub fn show_name(&self, name: Option<&str>, editable: bool) {

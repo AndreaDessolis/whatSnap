@@ -309,17 +309,30 @@ func (acc *Account) handleSetAbout(raw json.RawMessage) {
 		err := acc.wa().SetStatusMessage(context.Background(), input)
 		if err != nil && duration == -1 {
 			log.Printf("Setting a permanent About failed (%v), retrying with a 24h expiry", err)
+			duration = 86400
 			input.Duration = jsontime.S(24 * time.Hour)
 			err = acc.wa().SetStatusMessage(context.Background(), input)
 		}
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
+			acc.broadcastOwnProfile()
 			return
 		}
 		if acc.wa().Store.ID != nil {
 			if st, gerr := acc.wa().GetTextStatus(context.Background(), acc.wa().Store.ID.ToNonAD()); gerr == nil && st != nil {
 				log.Printf("About updated, server reports expiry %ds (-1 = never expires)", st.EphemeralDurationSec)
+				if st.EphemeralDurationSec > 0 {
+					duration = st.EphemeralDurationSec
+				} else if st.EphemeralDurationSec == -1 {
+					duration = -1
+				}
 			}
+			acc.broadcastEvent("own_profile", map[string]interface{}{
+				"jid":           acc.wa().Store.ID.ToNonAD().String(),
+				"pushName":      acc.wa().Store.PushName,
+				"about":         data.Text,
+				"aboutDuration": duration,
+			})
 		}
 	}()
 }

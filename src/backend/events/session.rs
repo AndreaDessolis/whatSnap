@@ -210,15 +210,27 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			if let Some(msg) = val.get("data").and_then(|d| d.get("message")).and_then(|m| m.as_str()) {
 				parts.conversations_parts.play_voice_btn.set_label(crate::i18n::tr("Play voice message"));
 				let translated = crate::i18n::translate_backend_message(msg);
-				// This one arrives on its own, so whatSnap is brought forward
-				// for it, and the keyboard goes back to the window afterwards.
-				let frame = windows::Win32::Foundation::HWND(parts.frame.get_handle());
-				crate::platform::focus::show_modal_and_refocus(frame, true, || {
-					MessageDialog::builder(&parts.frame, &translated, crate::i18n::tr("Error"))
-						.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconError)
-						.build()
-						.show_modal()
-				});
+				if parts.settings_dialog.dialog.is_shown() {
+					let online = state.borrow().conn_online;
+					parts.settings_dialog.show_own_photo(&crate::ui::owner_draw::own_jid(), online);
+					let dlg_hwnd = windows::Win32::Foundation::HWND(parts.settings_dialog.dialog.get_handle());
+					crate::platform::focus::show_modal_and_refocus(dlg_hwnd, false, || {
+						MessageDialog::builder(&parts.settings_dialog.dialog, &translated, crate::i18n::tr("Error"))
+							.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconError)
+							.build()
+							.show_modal()
+					});
+				} else {
+					// This one arrives on its own, so whatSnap is brought forward
+					// for it, and the keyboard goes back to the window afterwards.
+					let frame = windows::Win32::Foundation::HWND(parts.frame.get_handle());
+					crate::platform::focus::show_modal_and_refocus(frame, true, || {
+						MessageDialog::builder(&parts.frame, &translated, crate::i18n::tr("Error"))
+							.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconError)
+							.build()
+							.show_modal()
+					});
+				}
 			}
 		}
 		"connection_state" => {

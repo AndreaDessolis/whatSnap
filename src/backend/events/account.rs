@@ -10,6 +10,9 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		"own_profile" => {
 			if let Some(data) = val.get("data") {
 				let mut s = state.borrow_mut();
+				let prev_push_name = s.own_push_name.clone();
+				let prev_about = (s.own_about.clone(), s.own_about_duration);
+				let was_about_loaded = s.own_about_loaded;
 				if let Some(push_name) = data.get("pushName").and_then(|p| p.as_str())
 					&& s.own_push_name != push_name
 				{
@@ -35,15 +38,38 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				drop(s);
 				if parts.settings_dialog.dialog.is_shown() {
 					let phone_digits = crate::platform::accounts::phone_from_jid(&profile_jid);
-					if !phone_digits.is_empty() {
+					if !phone_digits.is_empty() || push_name != prev_push_name {
 						let (name, stored_phone) = crate::ui_commands::accounts::active_summary(state);
-						let display_phone =
-							if stored_phone.is_empty() { format!("+{phone_digits}") } else { stored_phone };
+						let display_phone = if !stored_phone.is_empty() {
+							stored_phone
+						} else if !phone_digits.is_empty() {
+							format!("+{phone_digits}")
+						} else {
+							String::new()
+						};
 						parts.settings_dialog.show_account_summary(&name, &display_phone);
 					}
-					parts.settings_dialog.show_name(Some(&push_name), online);
+					if push_name != prev_push_name {
+						let (rows, active) = crate::ui_commands::accounts::account_rows_and_active(state);
+						parts.settings_dialog.show_accounts(&rows, &active, None);
+					}
+					let name_edited = parts.settings_dialog.name_field.get_value() != prev_push_name;
+					parts.settings_dialog.show_name((!name_edited).then_some(push_name.as_str()), online);
 					if about_arrived {
-						parts.settings_dialog.show_about(Some((&about.0, about.1)));
+						let picked_duration = crate::ui::dialogs::settings_dialog::combo_value(
+							&parts.settings_dialog.about_duration_combo,
+							crate::ui::dialogs::settings_dialog::ABOUT_DURATION_CHOICES,
+						);
+						let prev_duration_shown = crate::ui::dialogs::settings_dialog::shown_value(
+							crate::ui::dialogs::settings_dialog::ABOUT_DURATION_CHOICES,
+							&prev_about.1.to_string(),
+						);
+						let about_edited = was_about_loaded
+							&& (parts.settings_dialog.about_field.get_value() != prev_about.0
+								|| picked_duration != prev_duration_shown);
+						if !about_edited {
+							parts.settings_dialog.show_about(Some((&about.0, about.1)));
+						}
 					}
 				}
 			}

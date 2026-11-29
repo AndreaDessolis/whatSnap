@@ -669,8 +669,19 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			}
 		}
 		"avatar_updated" => {
-			if let Some(jid) = val.get("data").and_then(|d| d.get("jid")).and_then(|j| j.as_str()) {
-				crate::ui::avatars::on_updated(jid);
+			if let Some(data) = val.get("data")
+				&& let Some(jid) = data.get("jid").and_then(|j| j.as_str())
+			{
+				if data.get("removed").and_then(|r| r.as_bool()) == Some(true) {
+					crate::ui::avatars::mark_unset(jid);
+				} else {
+					crate::ui::avatars::on_updated(jid);
+				}
+				let own = crate::ui::owner_draw::own_jid();
+				if parts.settings_dialog.dialog.is_shown() && jid == own {
+					let online = state.borrow().conn_online;
+					parts.settings_dialog.show_own_photo(&own, online);
+				}
 			}
 		}
 		"about_updated" => {
