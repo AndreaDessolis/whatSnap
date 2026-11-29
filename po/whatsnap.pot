@@ -1019,9 +1019,6 @@ msgstr ""
 msgid "Ask your phone to send this message again"
 msgstr ""
 
-msgid "Asking {} to mute."
-msgstr ""
-
 msgid "At least one contact must be selected."
 msgstr ""
 

@@ -242,12 +242,11 @@ pub(crate) fn act_on_person(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPart
 	let action = if remove { "remove_call_participant" } else { "mute_call_participant" };
 	send(&s, action, serde_json::json!({ "call_id": call_id, "jid": person.jid }));
 	drop(s);
-	let msg = if remove {
-		crate::i18n::tr_fmt("Removing {} from the call.", &[&person.name])
-	} else {
-		crate::i18n::tr_fmt("Asking {} to mute.", &[&person.name])
-	};
-	announce_call(parts, &msg, Priority::High);
+	// WA Web says nothing when a mute request goes out; the person's row
+	// turns muted once their own mute state arrives.
+	if remove {
+		announce_call(parts, &crate::i18n::tr_fmt("Removing {} from the call.", &[&person.name]), Priority::High);
+	}
 }
 
 fn muted_by(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: &serde_json::Value) {
