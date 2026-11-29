@@ -262,6 +262,9 @@ func (acc *Account) storeBlocklistLocked(c *whatsmeow.Client, bl *types.Blocklis
 }
 
 func (acc *Account) finishBlocklistUpdateLocked(c *whatsmeow.Client, dhash string, previous []blockedRow, notify bool) error {
+	if c != acc.wa() || acc.ctx.Err() != nil {
+		return fmt.Errorf("account changed while updating blocked contacts")
+	}
 	rows, err := acc.loadBlockedRows()
 	if err != nil {
 		return err
