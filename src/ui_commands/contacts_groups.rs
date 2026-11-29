@@ -156,7 +156,30 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	let payload = serde_json::json!({ "action": "get_contacts" });
 	let _ = state.borrow().ws_tx.send(payload.to_string());
 	parts.new_conv_dialog.search_field.set_focus();
-	crate::ui::show_modal_again(&parts.new_conv_dialog.dialog);
+	let result = crate::ui::show_modal_again(&parts.new_conv_dialog.dialog);
+	if mode == ContactPickerMode::AddCallParticipant {
+		return_to_call_window(parts, result == wxdragon::id::ID_OK);
+	}
+}
+
+/// The picker belongs to the main window, so closing it hands the keyboard
+/// to that window, or to the desktop when the main window is hidden. Picking
+/// someone to add came from the call window, so go back there.
+fn return_to_call_window(parts: &Rc<WindowParts>, added: bool) {
+	use wxdragon::prelude::WxWidget;
+	if !parts.call_parts.frame.is_shown() {
+		return;
+	}
+	parts.call_parts.frame.iconize(false);
+	crate::platform::focus::bring_to_front(windows::Win32::Foundation::HWND(parts.call_parts.frame.get_handle()));
+	parts.call_parts.add_participant_btn.set_focus();
+	if added {
+		crate::calls::helpers::announce_call(
+			parts,
+			crate::i18n::tr("Adding to call..."),
+			live_region::Priority::High,
+		);
+	}
 }
 
 pub(crate) fn filter_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, query: String) {
@@ -187,11 +210,6 @@ pub(crate) fn select_contact_picker_result(state: &Rc<RefCell<AppState>>, parts:
 					"data": { "call_id": call_id, "jid": jid }
 				});
 				let _ = s.ws_tx.send(msg.to_string());
-				drop(s);
-				crate::platform::announce::announce(
-					parts.conversations_parts.messages_announcer,
-					crate::i18n::tr("Adding to call..."),
-				);
 			}
 		}
 		ContactPickerMode::BlockContact => crate::ui_commands::blocking::block_picked_contact(state, parts, jid),

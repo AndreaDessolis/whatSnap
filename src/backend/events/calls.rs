@@ -362,6 +362,20 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				s.call_video.roster_seen = true;
 				s.call_video.can_remove = data.get("can_remove").and_then(|v| v.as_bool()).unwrap_or(false);
 				s.call_participants = participants;
+				// A 1:1 call becomes a group call once a second person is in
+				// the roster (someone was added). From then on it's named after
+				// everyone in it, not the person it started with.
+				if s.call_video.peer_name.is_some() && s.call_participants.len() > 1 {
+					s.call_video.peer_name = None;
+					s.call_video.ad_hoc_group = true;
+				}
+				if s.call_video.ad_hoc_group
+					&& let Some(names) = crate::calls::helpers::ad_hoc_group_call_names(&s.call_participants)
+					&& names != s.call_peer_name
+				{
+					s.call_peer_name = names;
+					refresh_ad_hoc_call_name(&s, parts);
+				}
 				crate::ui_commands::call_extras::refresh_people(&s, parts);
 				if s.incoming_call_caller.is_none() && s.call_answer_deadline.is_none() {
 					parts.call_parts.status_label.set_label(&group_call_status_text(&s.call_participants));
@@ -1076,4 +1090,26 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		_ => return false,
 	}
 	true
+}
+
+/// Rewrites the call window's title and call info box after a group call
+/// with no group got a new name (someone joined or was added).
+fn refresh_ad_hoc_call_name(s: &crate::AppState, parts: &WindowParts) {
+	let is_video = s.call_video.video_call || s.call_video.is_video || s.call_video.local_camera_on;
+	parts.call_parts.frame.set_title(&crate::calls::helpers::ad_hoc_group_call_title(is_video, &s.call_peer_name));
+	if s.active_call_audio.is_none() {
+		return;
+	}
+	let secs = (s.call_connected_duration + s.call_connected_segment_start.map(|t| t.elapsed()).unwrap_or_default())
+		.as_secs();
+	let info = crate::calls::helpers::call_running_info_text(
+		s.call_info_direction(),
+		is_video,
+		&s.call_peer_name,
+		secs,
+		s.call_is_reconnecting,
+	);
+	let caret = parts.call_parts.caller_info.get_insertion_point();
+	parts.call_parts.caller_info.set_value(&info);
+	parts.call_parts.caller_info.set_insertion_point(caret);
 }

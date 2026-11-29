@@ -677,6 +677,9 @@ msgstr ""
 msgid "1 emoji: {}"
 msgstr ""
 
+msgid "1 excluded"
+msgstr ""
+
 msgid "1 follower"
 msgstr ""
 
@@ -755,9 +758,6 @@ msgstr ""
 msgid "Accepting..."
 msgstr ""
 
-msgid "Accessibility & Announcements"
-msgstr ""
-
 msgid "Account"
 msgstr ""
 
@@ -767,10 +767,10 @@ msgstr ""
 msgid "Accounts"
 msgstr ""
 
-msgid "Accounts..."
+msgid "Actions for this message's sender"
 msgstr ""
 
-msgid "Actions for this message's sender"
+msgid "Active account"
 msgstr ""
 
 msgid "Add"
@@ -909,12 +909,6 @@ msgid "Allow guests"
 msgstr ""
 
 msgid "Allow multiple answers"
-msgstr ""
-
-msgid "Allows unlocking hidden and locked chats using your Windows Hello biometric or PIN credentials."
-msgstr ""
-
-msgid "Also read your own sent messages aloud"
 msgstr ""
 
 msgid "Also save to my phone's WhatsApp contacts"
@@ -1079,9 +1073,6 @@ msgstr ""
 msgid "Backup Settings..."
 msgstr ""
 
-msgid "Backup and Restore"
-msgstr ""
-
 msgid "Bali Hai"
 msgstr ""
 
@@ -1170,6 +1161,18 @@ msgid "C&lear call log..."
 msgstr ""
 
 msgid "C&ommunities"
+msgstr ""
+
+msgid "Cached media: Checking..."
+msgstr ""
+
+msgid "Cached media: Empty (0 files)"
+msgstr ""
+
+msgid "Cached media: {} (1 file)"
+msgstr ""
+
+msgid "Cached media: {} ({} files)"
 msgstr ""
 
 msgid "Call"
@@ -1358,7 +1361,10 @@ msgstr ""
 msgid "Change &picture..."
 msgstr ""
 
-msgid "Change Profile Photo..."
+msgid "Change Profile Photo (Checking...)..."
+msgstr ""
+
+msgid "Change Profile Photo (Photo set)..."
 msgstr ""
 
 msgid "Change owner"
@@ -1421,6 +1427,9 @@ msgstr ""
 msgid "Chat &Info"
 msgstr ""
 
+msgid "Chat Activity Announcements"
+msgstr ""
+
 msgid "Chat Lock"
 msgstr ""
 
@@ -1437,6 +1446,9 @@ msgid "Chat history"
 msgstr ""
 
 msgid "Chat list template"
+msgstr ""
+
+msgid "Chat list template error: {}"
 msgstr ""
 
 msgid "Chat text exported to {}. {} messages."
@@ -1502,7 +1514,52 @@ msgstr ""
 msgid "Checking {} on WhatsApp..."
 msgstr ""
 
+msgid "Choose Call Ringtone File..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From About ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From About..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Groups ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Groups..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Last Seen ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Last Seen..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Profile Photo ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Profile Photo..."
+msgstr ""
+
+msgid "Choose Group Call Ringtone File..."
+msgstr ""
+
+msgid "Choose Group Tone File..."
+msgstr ""
+
 msgid "Choose Language"
+msgstr ""
+
+msgid "Choose Message Tone File..."
+msgstr ""
+
+msgid "Choose Notification Tone File..."
+msgstr ""
+
+msgid "Choose Ringtone File..."
+msgstr ""
+
+msgid "Choose Sound File..."
 msgstr ""
 
 msgid "Choose Theme"
@@ -1598,10 +1655,37 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
+msgid "Clear 1 cached media file ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
+msgstr ""
+
 msgid "Clear About After"
 msgstr ""
 
+msgid "Clear Media Cache"
+msgstr ""
+
+msgid "Clear Media Cache (Empty)..."
+msgstr ""
+
+msgid "Clear Media Cache ({})..."
+msgstr ""
+
+msgid "Clear Media Cache..."
+msgstr ""
+
 msgid "Clear call log?"
+msgstr ""
+
+msgid "Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
+msgstr ""
+
+msgid "Cleared {} cached media files ({} currently in use could not be removed)."
+msgstr ""
+
+msgid "Cleared {} cached media files."
+msgstr ""
+
+msgid "Clock Format"
 msgstr ""
 
 msgid "Close"
@@ -2138,6 +2222,9 @@ msgstr ""
 msgid "Cu&t"
 msgstr ""
 
+msgid "Current version: {} ({})"
+msgstr ""
+
 msgid "Custom sound file"
 msgstr ""
 
@@ -2178,6 +2265,9 @@ msgid "Default"
 msgstr ""
 
 msgid "Default Message Timer for New Chats"
+msgstr ""
+
+msgid "Default playback speed"
 msgstr ""
 
 msgid "Delete"
@@ -2337,6 +2427,9 @@ msgid "Dismiss"
 msgstr ""
 
 msgid "Dismiss admin"
+msgstr ""
+
+msgid "Display Name"
 msgstr ""
 
 msgid "Do&wnload Contact..."
@@ -2570,9 +2663,6 @@ msgstr ""
 msgid "Export this chat's transcript and media"
 msgstr ""
 
-msgid "Export your whatSnap preferences (shortcuts, notifications, audio settings, theme, and chat options) to a JSON file. Your chats, contacts, media, and account sessions are not included."
-msgstr ""
-
 msgid "Exporting chat text..."
 msgstr ""
 
@@ -2732,9 +2822,6 @@ msgstr ""
 msgid "Fullscreen"
 msgstr ""
 
-msgid "General"
-msgstr ""
-
 msgid "Getting a fresh copy from the poster's phone. It will show when it arrives."
 msgstr ""
 
@@ -2825,10 +2912,16 @@ msgstr ""
 msgid "Group video call in"
 msgstr ""
 
+msgid "Group video call with"
+msgstr ""
+
 msgid "Group voice call"
 msgstr ""
 
 msgid "Group voice call in"
+msgstr ""
+
+msgid "Group voice call with"
 msgstr ""
 
 msgid "Group:"
@@ -2955,9 +3048,6 @@ msgid "Information about whatSnap application"
 msgstr ""
 
 msgid "Inline code"
-msgstr ""
-
-msgid "Input & Output"
 msgstr ""
 
 msgid "Insert &Emoji..."
@@ -3155,6 +3245,9 @@ msgstr ""
 msgid "Lists {} is in"
 msgstr ""
 
+msgid "Live Message Announcements"
+msgstr ""
+
 msgid "Live location"
 msgstr ""
 
@@ -3192,6 +3285,9 @@ msgid "Loading {}..."
 msgstr ""
 
 msgid "Loading..."
+msgstr ""
+
+msgid "Local Media Cache"
 msgstr ""
 
 msgid "Location"
@@ -3233,7 +3329,7 @@ msgstr ""
 msgid "Log Out"
 msgstr ""
 
-msgid "Log Out..."
+msgid "Log Out Active Account..."
 msgstr ""
 
 msgid "Log out of WhatsApp on this computer? You'll need to scan a QR code or re-enter your phone number to use whatSnap again."
@@ -3308,6 +3404,15 @@ msgstr ""
 msgid "Manage &Lists..."
 msgstr ""
 
+msgid "Manage Blocked Contacts (1 blocked)..."
+msgstr ""
+
+msgid "Manage Blocked Contacts (None blocked)..."
+msgstr ""
+
+msgid "Manage Blocked Contacts ({} blocked)..."
+msgstr ""
+
 msgid "Manage Blocked Contacts..."
 msgstr ""
 
@@ -3315,6 +3420,15 @@ msgid "Manage Lists"
 msgstr ""
 
 msgid "Manage channel..."
+msgstr ""
+
+msgid "Managed on your phone: Checking..."
+msgstr ""
+
+msgid "Managed on your phone: Connect to check Strict account settings and Unknown message blocking."
+msgstr ""
+
+msgid "Managed on your phone: Strict account settings: {} | Block unknown account messages: {}"
 msgstr ""
 
 msgid "March"
@@ -3479,9 +3593,6 @@ msgstr ""
 msgid "Microphone"
 msgstr ""
 
-msgid "Microphone (calls and voice notes)"
-msgstr ""
-
 msgid "Microphone changed."
 msgstr ""
 
@@ -3605,6 +3716,9 @@ msgstr ""
 msgid "Name: {}\nPhone: {}\n{}WhatsApp Name: Loading...\nAbout/Status: Loading..."
 msgstr ""
 
+msgid "Navigation & Layout"
+msgstr ""
+
 msgid "Ne&xt Spelling Error"
 msgstr ""
 
@@ -3642,12 +3756,6 @@ msgid "New account"
 msgstr ""
 
 msgid "New message"
-msgstr ""
-
-msgid "New messages in this chat will be read aloud."
-msgstr ""
-
-msgid "New messages in this chat won't be read aloud."
 msgstr ""
 
 msgid "New participants will wait until you let them in."
@@ -3881,6 +3989,12 @@ msgstr ""
 msgid "October"
 msgstr ""
 
+msgid "Off"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
 msgid "Only admins can add members"
 msgstr ""
 
@@ -3918,6 +4032,9 @@ msgid "Open Chat"
 msgstr ""
 
 msgid "Open Link"
+msgstr ""
+
+msgid "Open Media Cache Folder..."
 msgstr ""
 
 msgid "Open a chat with the person in this contact card"
@@ -4082,9 +4199,6 @@ msgstr ""
 msgid "Permanently delete your whole call history"
 msgstr ""
 
-msgid "Personalization"
-msgstr ""
-
 msgid "Phone Number"
 msgstr ""
 
@@ -4190,6 +4304,9 @@ msgstr ""
 msgid "Play the message sound but show no notification"
 msgstr ""
 
+msgid "Play the next voice message automatically"
+msgstr ""
+
 msgid "Play voice message"
 msgstr ""
 
@@ -4286,6 +4403,9 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
+msgid "Preview — Title: {} | Row: {}"
+msgstr ""
+
 msgid "Price"
 msgstr ""
 
@@ -4310,6 +4430,18 @@ msgstr ""
 msgid "Profile Photo"
 msgstr ""
 
+msgid "Profile photo: Checking..."
+msgstr ""
+
+msgid "Profile photo: No photo set"
+msgstr ""
+
+msgid "Profile photo: Set"
+msgstr ""
+
+msgid "Profile photo: Unavailable while offline"
+msgstr ""
+
 msgid "Protect IP address in calls: calls always go through WhatsApp's servers, on all your devices"
 msgstr ""
 
@@ -4328,7 +4460,7 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
-msgid "Quiet Hours & Screen Reader"
+msgid "Quiet Hours"
 msgstr ""
 
 msgid "Quit whatSnap"
@@ -4427,13 +4559,13 @@ msgstr ""
 msgid "Read by"
 msgstr ""
 
+msgid "Read messages aloud in the open chat (Alt+L changes it for one chat)"
+msgstr ""
+
+msgid "Read messages aloud while this chat is open (Alt+L)"
+msgstr ""
+
 msgid "Read more"
-msgstr ""
-
-msgid "Read new messages aloud in the open chat (Alt+L turns it on or off for one chat)"
-msgstr ""
-
-msgid "Read new messages aloud while this chat is open (Alt+L)"
 msgstr ""
 
 msgid "Read receipts: if turned off, you won't send or receive read receipts. They're always sent in groups."
@@ -4694,7 +4826,16 @@ msgstr ""
 msgid "Res&ume"
 msgstr ""
 
+msgid "Reset All Settings to Defaults..."
+msgstr ""
+
+msgid "Reset Settings"
+msgstr ""
+
 msgid "Reset Templates to Default"
+msgstr ""
+
+msgid "Reset all local whatSnap preferences (notifications, chats, accessibility, audio/video devices, templates, and shortcuts) to their defaults?\n\nYour linked accounts, chats, and WhatsApp privacy settings will not be changed."
 msgstr ""
 
 msgid "Reset link"
@@ -4716,9 +4857,6 @@ msgid "Restore Settings"
 msgstr ""
 
 msgid "Restore Settings..."
-msgstr ""
-
-msgid "Restore your whatSnap preferences from a previously saved JSON backup file. This will update your current settings."
 msgstr ""
 
 msgid "Restoring settings will overwrite your current settings. Do you want to continue?"
@@ -5036,6 +5174,9 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
+msgid "Select contacts"
+msgstr ""
+
 msgid "Select folder to save all media into"
 msgstr ""
 
@@ -5237,6 +5378,12 @@ msgstr ""
 msgid "September"
 msgstr ""
 
+msgid "Session"
+msgstr ""
+
+msgid "Set Profile Photo (No photo set)..."
+msgstr ""
+
 msgid "Set tag"
 msgstr ""
 
@@ -5247,6 +5394,9 @@ msgid "Setting your tag..."
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings Backup & Reset"
 msgstr ""
 
 msgid "Settings backup must be a JSON object"
@@ -5268,6 +5418,9 @@ msgid "Share screen only"
 msgstr ""
 
 msgid "Sharing"
+msgstr ""
+
+msgid "Shortcuts & Windows Integration"
 msgstr ""
 
 msgid "Show Locked Chats Button"
@@ -5331,12 +5484,6 @@ msgid "Speaker"
 msgstr ""
 
 msgid "Speaker changed."
-msgstr ""
-
-msgid "Speaker for alerts and voice messages"
-msgstr ""
-
-msgid "Speaker for calls"
 msgstr ""
 
 msgid "Speakers"
@@ -5528,9 +5675,6 @@ msgstr ""
 msgid "Stopped sharing your screen."
 msgstr ""
 
-msgid "Storage & Media"
-msgstr ""
-
 msgid "Strikethrough"
 msgstr ""
 
@@ -5564,7 +5708,7 @@ msgstr ""
 msgid "Take this sticker off your favorites"
 msgstr ""
 
-msgid "Takes effect right away, also during a call, so you can hear the difference; OK keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
+msgid "Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
 msgstr ""
 
 msgid "Tawny Port"
@@ -5744,7 +5888,7 @@ msgstr ""
 msgid "This is the first status update."
 msgstr ""
 
-msgid "This is the only account in whatSnap. To unlink it, use Account, Log Out."
+msgid "This is the only account in whatSnap. To unlink it, use Log Out."
 msgstr ""
 
 msgid "This is the start of the chat."
@@ -5805,6 +5949,9 @@ msgid "This video's format can't be played here."
 msgstr ""
 
 msgid "Thursday"
+msgstr ""
+
+msgid "Time Format"
 msgstr ""
 
 msgid "Timeout waiting for phone to re-upload media"
@@ -5903,6 +6050,9 @@ msgstr ""
 msgid "Un&pin chat"
 msgstr ""
 
+msgid "Unavailable"
+msgstr ""
+
 msgid "Unblock"
 msgstr ""
 
@@ -5981,6 +6131,9 @@ msgstr ""
 msgid "Unpin this message for everyone in the chat"
 msgstr ""
 
+msgid "Unsaved Changes"
+msgstr ""
+
 msgid "Unstar &all..."
 msgstr ""
 
@@ -6021,12 +6174,6 @@ msgid "Uploading"
 msgstr ""
 
 msgid "Use this spelling"
-msgstr ""
-
-msgid "Used for notification sounds, message tones and voice message playback."
-msgstr ""
-
-msgid "Used for voice/video calls and recording voice messages."
 msgstr ""
 
 msgid "Verbose backend logging, for troubleshooting connection issues (takes effect next time whatSnap starts)"
@@ -6308,12 +6455,6 @@ msgstr ""
 msgid "When a message comes in"
 msgstr ""
 
-msgid "When enabled, calls begin with your microphone muted. You can unmute at any time during the call."
-msgstr ""
-
-msgid "When enabled, frequently called contacts are displayed at the top of the Calls tab."
-msgstr ""
-
 msgid "When someone calls"
 msgstr ""
 
@@ -6351,6 +6492,9 @@ msgid "Window"
 msgstr ""
 
 msgid "Window title template"
+msgstr ""
+
+msgid "Window title template error: {}"
 msgstr ""
 
 msgid "Windows default"
@@ -6471,6 +6615,9 @@ msgid "You have no locked chats"
 msgstr ""
 
 msgid "You have reached the maximum number of messages you can schedule."
+msgstr ""
+
+msgid "You have unsaved changes in Settings. Leave without saving?"
 msgstr ""
 
 msgid "You invited {} to be an admin of {}. Cancel this invite?"
@@ -7067,9 +7214,6 @@ msgstr ""
 msgid "whatSnap is already running, but this copy can't reach it. It may have been started as administrator. Close whatSnap in Task Manager, then start it again."
 msgstr ""
 
-msgid "whatSnap is linked to WhatsApp on your phone as one of its linked devices. Accounts switches between, adds and removes accounts, and sets how each one alerts you. Log Out unlinks the account on screen from this computer. Both close Settings."
-msgstr ""
-
 msgid "whatSnap is now in the Windows Share menu."
 msgstr ""
 
@@ -7215,6 +7359,9 @@ msgid "{} each"
 msgstr ""
 
 msgid "{} emoji."
+msgstr ""
+
+msgid "{} excluded"
 msgstr ""
 
 msgid "{} followers"

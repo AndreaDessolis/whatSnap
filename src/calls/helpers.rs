@@ -499,6 +499,20 @@ pub(crate) fn clean_call_title_peer_name(raw_name: &str, is_saved: bool) -> Stri
 
 /// Formats the title bar for call windows according to WhatsApp standards.
 /// NEVER includes raw phone digits or duration (caller_info already shows duration).
+/// The call window title for a call with no group behind it (a 1:1 call
+/// someone was added to): WhatsApp names it after the people in it.
+pub(crate) fn ad_hoc_group_call_title(is_video: bool, names: &str) -> String {
+	let kind = crate::i18n::tr(if is_video { "Group video call with" } else { "Group voice call with" });
+	format!("{kind} {names}")
+}
+
+/// Everyone else in the call by name, for naming a group call that has no
+/// group, or None while nobody is listed.
+pub(crate) fn ad_hoc_group_call_names(participants: &[CallParticipant]) -> Option<String> {
+	let names: Vec<&str> = participants.iter().map(|p| p.name.as_str()).collect();
+	if names.is_empty() { None } else { Some(join_names(&names)) }
+}
+
 pub(crate) fn format_call_window_title(
 	is_incoming: bool,
 	is_group: bool,

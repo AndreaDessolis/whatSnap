@@ -625,6 +625,9 @@ pub(crate) struct StatusGroup {
 pub(crate) struct CallVideo {
 	pub(crate) is_video: bool,
 	pub(crate) peer_name: Option<String>,
+	/// A 1:1 call that turned into a group call when someone was added. It
+	/// has no group name, so it's named after the people in it.
+	pub(crate) ad_hoc_group: bool,
 	/// The other person's phone number (digits) on a 1:1 call we placed,
 	/// shown under their name while it rings.
 	pub(crate) peer_phone: Option<String>,

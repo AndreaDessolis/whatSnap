@@ -2299,6 +2299,7 @@ pub fn bind_input_handlers(
 			let direction = s.call_info_direction();
 			let is_video = s.call_video.video_call || s.call_video.is_video || s.call_video.local_camera_on;
 			let is_group = s.call_participants.len() > 1 || s.call_video.peer_name.is_none();
+			let ad_hoc_group = s.call_video.ad_hoc_group;
 			drop(s);
 
 			// The heading never carries the clock: the duration lives in the
@@ -2323,14 +2324,18 @@ pub fn bind_input_handlers(
 				call_caller_info.set_insertion_point(caret);
 			}
 
-			let win_title = crate::calls::helpers::format_call_window_title(
-				is_incoming,
-				is_group,
-				is_video,
-				&peer_name,
-				is_saved,
-				Some(&clock),
-			);
+			let win_title = if ad_hoc_group {
+				crate::calls::helpers::ad_hoc_group_call_title(is_video, &peer_name)
+			} else {
+				crate::calls::helpers::format_call_window_title(
+					is_incoming,
+					is_group,
+					is_video,
+					&peer_name,
+					is_saved,
+					Some(&clock),
+				)
+			};
 			call_frame_timer.set_title(&win_title);
 		}
 	});

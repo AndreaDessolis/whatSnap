@@ -8326,3 +8326,195 @@ msgstr "Trovati {} contatti."
 msgid "{} is not on WhatsApp"
 msgstr "{} non è su WhatsApp"
 
+msgid "1 excluded"
+msgstr ""
+
+msgid "Active account"
+msgstr ""
+
+msgid "Cached media: Checking..."
+msgstr ""
+
+msgid "Cached media: Empty (0 files)"
+msgstr ""
+
+msgid "Cached media: {} (1 file)"
+msgstr ""
+
+msgid "Cached media: {} ({} files)"
+msgstr ""
+
+msgid "Change Profile Photo (Checking...)..."
+msgstr ""
+
+msgid "Change Profile Photo (Photo set)..."
+msgstr ""
+
+msgid "Chat Activity Announcements"
+msgstr ""
+
+msgid "Chat list template error: {}"
+msgstr ""
+
+msgid "Choose Contacts Excluded From About ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Groups ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Last Seen ({})..."
+msgstr ""
+
+msgid "Choose Contacts Excluded From Profile Photo ({})..."
+msgstr ""
+
+msgid "Clear 1 cached media file ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
+msgstr ""
+
+msgid "Clear Media Cache"
+msgstr ""
+
+msgid "Clear Media Cache (Empty)..."
+msgstr ""
+
+msgid "Clear Media Cache ({})..."
+msgstr ""
+
+msgid "Clear Media Cache..."
+msgstr ""
+
+msgid "Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
+msgstr ""
+
+msgid "Cleared {} cached media files ({} currently in use could not be removed)."
+msgstr ""
+
+msgid "Cleared {} cached media files."
+msgstr ""
+
+msgid "Clock Format"
+msgstr ""
+
+msgid "Current version: {} ({})"
+msgstr ""
+
+msgid "Default playback speed"
+msgstr ""
+
+msgid "Display Name"
+msgstr ""
+
+msgid "Group video call with"
+msgstr ""
+
+msgid "Group voice call with"
+msgstr ""
+
+msgid "Live Message Announcements"
+msgstr ""
+
+msgid "Local Media Cache"
+msgstr ""
+
+msgid "Log Out Active Account..."
+msgstr ""
+
+msgid "Manage Blocked Contacts (1 blocked)..."
+msgstr ""
+
+msgid "Manage Blocked Contacts (None blocked)..."
+msgstr ""
+
+msgid "Manage Blocked Contacts ({} blocked)..."
+msgstr ""
+
+msgid "Managed on your phone: Checking..."
+msgstr ""
+
+msgid "Managed on your phone: Connect to check Strict account settings and Unknown message blocking."
+msgstr ""
+
+msgid "Managed on your phone: Strict account settings: {} | Block unknown account messages: {}"
+msgstr ""
+
+msgid "Navigation & Layout"
+msgstr ""
+
+msgid "Open Media Cache Folder..."
+msgstr ""
+
+msgid "Play the next voice message automatically"
+msgstr ""
+
+msgid "Preview — Title: {} | Row: {}"
+msgstr ""
+
+msgid "Profile photo: Checking..."
+msgstr ""
+
+msgid "Profile photo: No photo set"
+msgstr ""
+
+msgid "Profile photo: Set"
+msgstr ""
+
+msgid "Profile photo: Unavailable while offline"
+msgstr ""
+
+msgid "Quiet Hours"
+msgstr ""
+
+msgid "Read messages aloud in the open chat (Alt+L changes it for one chat)"
+msgstr ""
+
+msgid "Read messages aloud while this chat is open (Alt+L)"
+msgstr ""
+
+msgid "Reset All Settings to Defaults..."
+msgstr ""
+
+msgid "Reset Settings"
+msgstr ""
+
+msgid "Reset all local whatSnap preferences (notifications, chats, accessibility, audio/video devices, templates, and shortcuts) to their defaults?\n\nYour linked accounts, chats, and WhatsApp privacy settings will not be changed."
+msgstr ""
+
+msgid "Select contacts"
+msgstr ""
+
+msgid "Session"
+msgstr ""
+
+msgid "Set Profile Photo (No photo set)..."
+msgstr ""
+
+msgid "Settings Backup & Reset"
+msgstr ""
+
+msgid "Shortcuts & Windows Integration"
+msgstr ""
+
+msgid "Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
+msgstr ""
+
+msgid "This is the only account in whatSnap. To unlink it, use Log Out."
+msgstr ""
+
+msgid "Time Format"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Unsaved Changes"
+msgstr ""
+
+msgid "Window title template error: {}"
+msgstr ""
+
+msgid "You have unsaved changes in Settings. Leave without saving?"
+msgstr ""
+
+msgid "{} excluded"
+msgstr ""
+
