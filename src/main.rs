@@ -281,6 +281,8 @@ struct AppState {
 	/// their history automatically. Never cleared: once per run is enough.
 	empty_chat_history_asked: std::collections::HashSet<String>,
 	quiet_reload_jid: Option<String>,
+	/// When the open chat was opened, for ui.log's timing of its first page.
+	chat_opened_at: Option<std::time::Instant>,
 	prev_msg_count: usize,
 	active_tab: usize,
 	starred_entries: Vec<StarredEntry>,
@@ -1156,6 +1158,7 @@ pub(crate) fn new_app_state(
 		history_start_chats: std::collections::HashSet::new(),
 		empty_chat_history_asked: std::collections::HashSet::new(),
 		quiet_reload_jid: None,
+		chat_opened_at: None,
 		prev_msg_count: 0,
 		active_tab: 0,
 		starred_entries: Vec::new(),

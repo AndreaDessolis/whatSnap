@@ -279,8 +279,9 @@ pub(super) fn apply_conversation_messages(page: MessagesPage, state: &Rc<RefCell
 		parts.conversations_parts.messages_list.set_keyed_items(&key_refs, &row_refs);
 	}
 	parts.conversations_parts.messages_list.thaw();
+	let since_open = if load_more { None } else { s.chat_opened_at.take() };
 	ui_timing_log(&format!(
-		"Showed {} rows for {} ({}): preparing {} ms, filling the list {} ms",
+		"Showed {} rows for {} ({}{}): preparing {} ms, filling the list {} ms",
 		new_len,
 		chat_jid,
 		if prepend.is_some() {
@@ -290,6 +291,9 @@ pub(super) fn apply_conversation_messages(page: MessagesPage, state: &Rc<RefCell
 		} else {
 			"full load"
 		},
+		since_open
+			.map(|t| format!(", answered {} ms after opening", (t.elapsed() - started.elapsed()).as_millis()))
+			.unwrap_or_default(),
 		prepared.as_millis(),
 		(started.elapsed() - prepared).as_millis()
 	));

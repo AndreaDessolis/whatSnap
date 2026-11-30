@@ -497,6 +497,7 @@ pub(crate) fn open_chat_for_jid(jid: &str, state: &Rc<RefCell<AppState>>, parts:
 	s.phone_history_deadline = None;
 	s.history_start_chats.remove(jid);
 	s.quiet_reload_jid = None;
+	s.chat_opened_at = Some(std::time::Instant::now());
 	s.newer_loading = false;
 	s.older_unloaded = 0;
 	s.newer_unloaded = 0;
