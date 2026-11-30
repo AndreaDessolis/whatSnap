@@ -205,7 +205,7 @@ The newest message is at the bottom. When you go up, whatSnap loads older messag
 | `Page Up` and `Page Down` | Move one page. |
 | `Home` | Go to the oldest message of the chat. |
 | `End` | Go to the newest message. |
-| `Enter` | Play a voice message. On a call, call back or join the call. On a contact card, open it. |
+| `Enter` | Play a voice message. On a call, call back or join the call. On a contact card, open it. On a location, open it in Google Maps. |
 | `Space` | Play or pause a voice message. |
 | `Shift+Space` | Stop the voice message that plays or is paused. |
 | `Shift+Enter` | Show the full text of the message in a dialog. |
@@ -231,7 +231,10 @@ While a voice message plays, `Left Arrow` and `J` go back 5 seconds, and `Right 
 
 To stop a voice message, press `Shift+Space`. The next time you play it, it starts from the beginning. When you close the chat or open another chat, the voice message stops too.
 
-The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Forward...`, `Edit`, `Delete`, `React...`, `Reactions...`, `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. `Reactions...` lists who reacted and with what, with the count of each emoji first. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
+The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Forward...`, `Edit`, `Delete`, `React...`, `Reactions...`, `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, `Open in maps`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. `Reactions...` lists who reacted and with what, with the count of each emoji first. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
+
+### Locations
+A location shows its place name and address when it has them. Press `Enter` on it, or use `Open in maps` in its actions menu, to open it in Google Maps, like WhatsApp Web. Like WhatsApp Web, a live location can only be followed on your phone; whatSnap opens the place where the sharing started.
 
 ### Contact Cards
 When someone sends you a contact, the message reads `Contact:` and the name. Press `Enter` on it to open the `View contact` dialog. A message with several contacts opens a list of all of them, with each contact's name followed by its place in the list, for example `(2 of 3)`.
@@ -328,7 +331,7 @@ Like in WhatsApp Web, you can write a message now and have WhatsApp send it late
 - whatSnap schedules text messages only. If WhatsApp hasn't turned scheduling on for your account, whatSnap says so, and hides the menu items when WhatsApp says the feature is off.
 
 ### Overview Tab
-Contact Info (`Alt+I` in a one-to-one chat) and Group Info both open on an `Overview` tab, the first tab, like the info page of WhatsApp Web. In a group it starts with the `Group name` and `Group description` fields and a `Save name and description` button. If only admins can edit the group info and you are not an admin, the two fields are read only and the button is hidden. Then comes a short summary of the chat and only the items that fit this chat:
+Contact Info (`Alt+I` in a one-to-one chat) and Group Info both open on an `Overview` tab, the first tab, like the info page of WhatsApp Web. In a group it starts with the `Group name` and `Group description` fields, a `Save name and description` button, and the `Change group photo...` and `Remove group photo...` buttons. If only admins can edit the group info and you are not an admin, the two fields are read only and the buttons are hidden. Then comes a short summary of the chat and only the items that fit this chat:
 
 - `Contact details...` (one person only): opens a window with their name, phone number, about text and the `Voice call`, `Video call`, `Edit contact` and `Delete contact` buttons.
 - `Lock this chat`: a switch for locking the chat.
@@ -431,26 +434,43 @@ whatSnap tells you when it loses the connection to WhatsApp, and when it connect
 ## Settings
 To open the settings, press `Ctrl+,` (`Account -> Settings...`). Some settings sync with WhatsApp on your phone and your other linked devices. You can't change these settings until whatSnap gets them from WhatsApp.
 
-Settings has ten tabs: General, Account, Chats, Notifications, Personalization, Profile, Privacy, Storage & Media, Input & Output, and Chat Lock. Each tab groups its settings under short headings.
+Settings has nine tabs: General, Account & Profile, Privacy, Chats, Notifications, Personalization, Accessibility, Input & Output, and Storage & Media. Each tab groups its settings under short headings.
 
 ### General Tab
 - `Start whatSnap when Windows starts`: whatSnap then starts in the background without opening its window. It connects, syncs and notifies as usual; open it from the notification area icon or by starting whatSnap again.
-- `Show an icon in the notification area; closing the window minimizes to it`
+- `Show an icon in the notification area; closing minimizes to it`
 - `Start maximized`
-- `Announce when someone is typing`
-- `Announce when someone is recording a voice message`
-- `Show a button to message Meta AI in New Chat`
 - `Check for updates when whatSnap starts`
 - `Verbose backend logging, for troubleshooting connection issues`: the change takes effect the next time whatSnap starts.
 - `Keyboard Shortcuts...`
 - `Add whatSnap to the Windows Share Menu...`
+- `Backup Settings...`, `Restore Settings...` and `Reset All Settings to Defaults...`
 
-### Account Tab
+### Account & Profile Tab
+- `Change Profile Photo...` and `Remove Profile Photo...`
+- `Display Name`
+- `About`, with `Clear About After`.
+- `Phone Number`
 - `Show security notifications`: say in a chat when the security code of a contact changes.
-- `Accounts...`: opens the Accounts dialog, the same as `Account -> Accounts...`. See [Several Accounts](#several-accounts).
-- `Log Out...`: logs the account on screen out of WhatsApp on this computer, the same as `Account -> Log Out`. It asks first.
+- `Linked accounts`: your accounts, with `Switch`, `Add Account...`, `Rename...`, `Notifications...` and `Remove...`. See [Several Accounts](#several-accounts).
+- `Log Out Active Account...`: logs the account on screen out of WhatsApp on this computer, the same as `Account -> Log Out`. It asks first.
 
-Both buttons close the settings without saving them.
+### Privacy Tab
+- `Default Message Timer for New Chats`
+- `Who Can See My Last Seen`
+- `Who Can See When I'm Online`
+- `Who Can See My Profile Photo`
+- `Who Can See My About`
+- `Read receipts`: when this is off, you don't send or get read receipts. In groups, read receipts are always sent.
+- `Choose Who Can See My Status Updates...`
+- `Who Can Add Me to Groups`
+- `Silence Unknown Callers`
+- `Protect IP address in calls`: calls always go through WhatsApp's servers so the other person can't see your IP address. It's the same switch as on your phone and WhatsApp Web.
+- Chat Lock: `Lock Chats Again When Idle For`, `Lock chats again when whatSnap is minimized or hidden`, `Notify about messages in locked chats while they are locked`, and `Always show the Locked Chats button, even when locked chats are hidden on the phone`.
+- `Turn off link previews`: links that you send go without a preview, on all your devices.
+- `Manage Blocked Contacts...`: the same list as `Blocked Contacts...` in the menu. It opens over the settings.
+
+The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Except..., and Nobody. When you select My Contacts Except..., use the button below it to select the contacts.
 
 ### Chats Tab
 - `Enter is send`
@@ -459,11 +479,14 @@ Both buttons close the settings without saving them.
 - `Keep my place in the message list instead of jumping to the newest message`: when you send or delete a message, the list stays where you were.
 - `Open chats in the message box instead of the message list`: off by default.
 - `Up Arrow in an empty message box edits your last message`: on by default.
-- `Go back and forward in voice messages by`: from 2 seconds to 1 minute. 5 seconds by default.
 - `Replace text with emoji as you type`, and `Replace Text With Emoji: See Help...` for the full list.
+- `Play the next voice message automatically`
+- `Default playback speed`
+- `Go back and forward in voice messages by`: from 2 seconds to 1 minute. 5 seconds by default.
 - `Check spelling in the message box`
 - `Say when a word you type is misspelled`
-- `Spelling Language`
+- `Play next status update automatically`
+- New Chat & Contacts: `Hide phone numbers for saved contacts`, `Show contact's About (status) in New Chat`, `Automatically check unsaved phone numbers on WhatsApp while typing`, and `List recent chats first in New Chat`.
 
 ### Notifications Tab
 - `Message notifications`
@@ -479,14 +502,15 @@ Both buttons close the settings without saving them.
 - `Incoming call sounds`: play the ringtone for incoming calls.
 - `Call ringtone` and `Group call ringtone`: `WhatsApp`, the ringtones Windows comes with (`Windows Ring 1` to `10` and `Windows Alarm 1` to `10`), or `Custom sound file`, with a `Choose ... File` button after each. The ringtone repeats until you answer or the call stops. A short part plays when you pick one.
 - `No message sound while Windows Do Not Disturb, a full-screen game or a presentation is on`
-- `Read new messages aloud in the open chat`: each chat can change this in its notification settings, or with `Alt+L`.
-- `Also read your own sent messages aloud`: off by default. It follows the setting above, so a chat that doesn't read new messages doesn't read yours either.
 
 How accounts that aren't on screen alert you is set for each account in the Accounts dialog.
 
 ### Personalization Tab
-- `Choose Theme`: System Default, Light, or Dark. System Default follows the light or dark mode of Windows.
+- `Choose Theme`: System Default, Light, or Dark. System Default follows the light or dark mode of Windows. When Windows High Contrast is on, whatSnap uses its colours instead. If you turn High Contrast on or off while whatSnap is open, it offers to restart so its colours follow.
 - `Choose Language`
+- `Time Format`
+- `Show frequent contacts in the Calls tab`
+- `Show a button to message Meta AI in New Chat`
 - `Window title template` and `Chat list template`. See Templates below.
 - `Reset Templates to Default`
 
@@ -548,25 +572,22 @@ A window title without the open chat:
 {% if account %}{{ account }} - {% endif %}{{ app }}{% if unread_elsewhere %} - {{ unread_elsewhere }}{% endif %}
 ```
 
-### Profile Tab
-- `Change Profile Photo...` and `Remove Profile Photo...`
-- `Name`
-- `About`, with `Clear About After`.
+### Accessibility Tab
+- `Read messages aloud in the open chat`: each chat can change this in its notification settings, or with `Alt+L`.
+- `Announce when someone is typing`
+- `Announce when someone is recording a voice message`
 
-### Privacy Tab
-- `Default Message Timer for New Chats`
-- `Who Can See My Last Seen`
-- `Who Can See When I'm Online`
-- `Who Can See My Profile Photo`
-- `Who Can See My About`
-- `Read receipts`: when this is off, you don't send or get read receipts. In groups, read receipts are always sent.
-- `Who Can Add Me to Groups`
-- `Silence Unknown Callers`
-- `Protect IP address in calls`: calls always go through WhatsApp's servers so the other person can't see your IP address. It's the same switch as on your phone and WhatsApp Web.
-- `Turn off link previews`: links that you send go without a preview, on all your devices.
-- `Manage Blocked Contacts...`: the same list as `Blocked Contacts...` in the menu. It opens over the settings.
-
-The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Except..., and Nobody. When you select My Contacts Except..., use the button below it to select the contacts.
+### Input & Output Tab
+- `Microphone (calls and voice notes)`
+- `Clean up voice messages`: remove background noise and make the volume even, as WhatsApp Web does.
+- `Send voice messages in stereo`: keep a stereo microphone's recording stereo. Off by default, because iPhones might not play stereo voice messages.
+- `Camera (video calls)`
+- `Speaker for alerts and voice messages`: used for notification sounds, message tones, and voice messages.
+- `Speaker for calls`, with `Test Call Speaker`.
+- `Mute microphone by default when placing or joining calls`
+- `Turn off all sound processing in calls`
+- `Send stereo in calls (experimental)`
+- `Experimental: keep the camera on while sharing the screen`: the change takes effect in the next call.
 
 ### Storage & Media Tab
 - `Download photos automatically`
@@ -576,14 +597,7 @@ The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Ex
 - Voice messages always download. Other media downloads automatically only from contacts, and from chats that you wrote in.
 - `Download Quality for Photos and Videos Sent in HD`: Standard Quality or HD Quality. People can send a photo or video in HD; with HD Quality, whatSnap downloads the HD copy instead of the standard one.
 - `Media Upload Quality`: Standard Quality or HD Quality.
-
-### Input & Output Tab
-- `Microphone (calls and voice notes)`
-- `Clean up voice messages`: remove background noise and make the volume even, as WhatsApp Web does.
-- `Send voice messages in stereo`: keep a stereo microphone's recording stereo. Off by default, because iPhones might not play stereo voice messages.
-- `Speaker for alerts and voice messages`: used for notification sounds, message tones, and voice messages.
-- `Speaker for calls`
-- `Experimental: keep the camera on while sharing the screen`: the change takes effect in the next call.
+- `Open Media Cache Folder...` and `Clear Media Cache...`
 
 ## Keyboard Shortcuts
 You can change the shortcuts in the tables below with `Keyboard Shortcuts...` on the General tab of the settings. The dialog has a tab for each menu, and a Messages tab for the keys of the Messages list. You can set a new shortcut, remove a shortcut, or set the default again.
