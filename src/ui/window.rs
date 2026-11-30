@@ -7540,18 +7540,19 @@ pub fn bind_input_handlers(
 							if urls.len() == 1 {
 								open_url(&urls[0]);
 							} else if urls.len() > 1 {
-								let url_strs: Vec<&str> = urls.iter().map(|s| s.as_str()).collect();
+								let labels: Vec<String> = urls.iter().map(|url| msg.link_label(url)).collect();
+								let label_strs: Vec<&str> = labels.iter().map(|s| s.as_str()).collect();
 								let dialog = wxdragon::prelude::SingleChoiceDialog::builder(
 									&msgs_list_enter,
 									crate::i18n::tr("Select a link to open:"),
 									crate::i18n::tr("Open Link"),
-									&url_strs,
+									&label_strs,
 								)
 								.build();
 								if dialog.show_modal() == wxdragon::id::ID_OK
-									&& let Some(selection) = dialog.get_string_selection()
+									&& let Some(url) = usize::try_from(dialog.get_selection()).ok().and_then(|i| urls.get(i))
 								{
-									open_url(&selection);
+									open_url(url);
 								}
 							} else if let Some((_, digits)) = msg.first_phone_number() {
 								let copy_num_id = 9001;
@@ -7908,15 +7909,14 @@ pub fn bind_input_handlers(
 	});
 
 	// A link opens like Enter on its message: WhatsApp links in the app,
-	// others in the browser. Consuming the event stops wx's own launch.
-	for link in parts.conversations_parts.link_ctrls {
+	// others in the browser.
+	for (index, link) in parts.conversations_parts.link_ctrls.into_iter().enumerate() {
 		let tx_link = ui_tx.clone();
-		link.bind_internal(EventType::COMMAND_HYPERLINK, move |event| {
-			event.skip(false);
-			let url = link.get_url();
+		link.on_click(move |_| {
+			let Some(url) = crate::ui::message_display::shown_link(index) else { return };
 			if whatsnap::parse_whatsapp_link(&url).is_some() {
 				let _ = tx_link.send(UiCommand::OpenWhatsAppLink(url));
-			} else if !url.is_empty() {
+			} else {
 				crate::platform::shell_open::open_url(&url);
 			}
 		});

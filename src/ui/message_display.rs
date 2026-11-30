@@ -988,10 +988,6 @@ fn update_link_controls(
 		Some(whatsnap::DisplayItem::Single(m)) if !m.is_deleted && !m.is_system() && !m.is_call() => Some(m),
 		_ => None,
 	};
-	thread_local! {
-		static SHOWN_LINKS: std::cell::RefCell<[(String, String); crate::ui::conversations::MAX_LINK_CTRLS]> =
-			Default::default();
-	}
 	let links = msg.map(|m| m.links()).unwrap_or_default();
 	let mut need_layout = false;
 	for (i, ctrl) in parts.link_ctrls.iter().enumerate() {
@@ -1001,7 +997,6 @@ fn update_link_controls(
 				if shown[i].0 == *url && shown[i].1 == label {
 					return false;
 				}
-				ctrl.set_url(url);
 				ctrl.set_label(&label);
 				shown[i] = (url.clone(), label);
 				true
@@ -1014,10 +1009,20 @@ fn update_link_controls(
 	need_layout
 }
 
-/// A link control's text: the link markup it is wrapped in can't hold angle
-/// brackets.
+thread_local! {
+	/// The link and label each link button shows.
+	static SHOWN_LINKS: std::cell::RefCell<[(String, String); crate::ui::conversations::MAX_LINK_CTRLS]> =
+		Default::default();
+}
+
+/// The link the link button at `index` opens.
+pub(crate) fn shown_link(index: usize) -> Option<String> {
+	SHOWN_LINKS.with_borrow(|shown| shown.get(index).map(|(url, _)| url.clone())).filter(|url| !url.is_empty())
+}
+
+/// A link button's label: an ampersand would otherwise mark a mnemonic.
 fn link_ctrl_text(label: &str) -> String {
-	label.replace(['<', '>'], " ")
+	label.replace('&', "&&")
 }
 
 fn update_voice_controls(

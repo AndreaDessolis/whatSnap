@@ -106,7 +106,23 @@ pub struct ConversationsPanelParts {
 	pub action_save_as_btn: Button,
 	pub action_download_btn: Button,
 	/// The selected message's links, each its own tab stop.
-	pub link_ctrls: [HyperlinkCtrl; MAX_LINK_CTRLS],
+	pub link_ctrls: [Button; MAX_LINK_CTRLS],
+}
+
+/// A link button reads as a link. A native link control would add "1 of 1"
+/// (screen readers count the links inside it), so this is a plain button
+/// that only changes its role; everything else is the button's own.
+#[cfg(target_os = "windows")]
+struct LinkAccessible;
+
+#[cfg(target_os = "windows")]
+impl wxdragon::accessible::AccessibleImpl for LinkAccessible {
+	fn get_role(&self, child_id: i32) -> (wxdragon::accessible::AccStatus, wxdragon::accessible::AccRole) {
+		if child_id != 0 {
+			return (wxdragon::accessible::AccStatus::NotImplemented, wxdragon::accessible::AccRole::None);
+		}
+		(wxdragon::accessible::AccStatus::Ok, wxdragon::accessible::AccRole::Link)
+	}
 }
 
 /// How many of a message's links get their own tab stop; Enter on the
@@ -812,9 +828,11 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	action_sizer.add(&action_download_btn, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
 	action_download_btn.show(false);
 
-	let link_ctrls: [HyperlinkCtrl; MAX_LINK_CTRLS] = std::array::from_fn(|_| {
-		let link = HyperlinkCtrl::builder(&action_panel).with_label(" ").with_url("https://").build();
-		action_sizer.add(&link, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Bottom, 5);
+	let link_ctrls: [Button; MAX_LINK_CTRLS] = std::array::from_fn(|_| {
+		let link = Button::builder(&action_panel).with_label(" ").build();
+		action_sizer.add(&link, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
+		#[cfg(target_os = "windows")]
+		link.set_accessible(wxdragon::Accessible::new(&link, LinkAccessible));
 		link.show(false);
 		link
 	});

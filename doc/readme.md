@@ -186,7 +186,7 @@ The open chat has these controls, in this order:
 - The buttons at the top: `Conversation data`, `Search in conversation`, `Call`, and `Video call`. When a group call is in progress, a `Join call` button also shows.
 - The Messages list.
 - The buttons for the selected message, such as `Play voice message`, `Open`, `Save as`, and `Download`.
-- The links in the selected message, up to five, one after another. A link that came with a preview reads the preview's title and description first, then the link, for example `Video title. Video description. https://youtu.be/... link`. Links in the message being replied to are left out. Enter opens a link, WhatsApp links in whatSnap and others in your browser. If one of these controls has focus when it goes away, for example when a voice message ends or the message is deleted, focus returns to the Messages list.
+- The links in the selected message, up to five, one after another. A link that came with a preview reads the preview's title and description first, then the link, for example `Video title. Video description. https://youtu.be/... link`. Links in the message being replied to are left out. Enter opens a link, WhatsApp links in whatSnap and others in your browser. Enter on a message with several links still lets you choose one, and the choices read the same way. If one of these controls has focus when it goes away, for example when a voice message ends or the message is deleted, focus returns to the Messages list.
 - The `Emoji and stickers` button.
 - The message box, named `Type a message to` and the name of the chat (`Type a message to group` and its name for a group), so you know who you're writing to.
 - The `Add attachment`, `Send message`, and `Record voice message` buttons.
