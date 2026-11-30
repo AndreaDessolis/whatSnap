@@ -11,6 +11,8 @@ pub struct GroupFields {
 	pub desc_label: StaticText,
 	pub desc: TextCtrl,
 	pub save_btn: Button,
+	pub photo_btn: Button,
+	pub remove_photo_btn: Button,
 }
 
 #[derive(Clone, Copy)]
@@ -65,7 +67,13 @@ pub fn build(notebook: &Notebook, is_group: bool) -> ChatOverviewParts {
 		sizer.add(&desc, 1, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 8);
 		let save_btn = Button::builder(&panel).with_label(crate::i18n::tr("Save name and description")).build();
 		sizer.add(&save_btn, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 8);
-		GroupFields { name_label, name, desc_label, desc, save_btn }
+		let photo_sizer = BoxSizer::builder(Orientation::Horizontal).build();
+		let photo_btn = Button::builder(&panel).with_label(crate::i18n::tr("Change group photo...")).build();
+		photo_sizer.add(&photo_btn, 0, SizerFlag::Right, 6);
+		let remove_photo_btn = Button::builder(&panel).with_label(crate::i18n::tr("Remove group photo...")).build();
+		photo_sizer.add(&remove_photo_btn, 0, SizerFlag::Right, 6);
+		sizer.add_sizer(&photo_sizer, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 8);
+		GroupFields { name_label, name, desc_label, desc, save_btn, photo_btn, remove_photo_btn }
 	});
 
 	let label = StaticText::builder(&panel)
@@ -263,6 +271,42 @@ pub(crate) fn wire(parts: &WindowParts, state: &Rc<RefCell<AppState>>, ui_tx: &c
 					announce: announce_chk.is_checked(),
 					locked: locked_chk.is_checked(),
 				});
+			});
+		}
+		if let Some(g) = o.group {
+			let st = state.clone();
+			g.photo_btn.on_click(move |_| {
+				let Some(jid) = target(&st) else { return };
+				let file_dialog = FileDialog::builder(&dialog)
+					.with_message(crate::i18n::tr("Choose a group photo"))
+					.with_wildcard(crate::i18n::tr(
+						"Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif",
+					))
+					.with_style(FileDialogStyle::Open | FileDialogStyle::FileMustExist)
+					.build();
+				if file_dialog.show_modal() != wxdragon::id::ID_OK {
+					return;
+				}
+				let Some(path) = file_dialog.get_path() else { return };
+				let payload = serde_json::json!({"action": "set_group_photo", "data": {"jid": jid, "path": path}});
+				let _ = st.borrow().ws_tx.send(payload.to_string());
+			});
+			let st = state.clone();
+			g.remove_photo_btn.on_click(move |_| {
+				let Some(jid) = target(&st) else { return };
+				let confirm = MessageDialog::builder(
+					&dialog,
+					crate::i18n::tr("Remove the group photo?"),
+					crate::i18n::tr("Group Photo"),
+				)
+				.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+				.build();
+				confirm.set_yes_no_labels(crate::i18n::tr("Remove"), crate::i18n::tr("Cancel"));
+				if confirm.show_modal() != wxdragon::id::ID_YES {
+					return;
+				}
+				let payload = serde_json::json!({"action": "set_group_photo", "data": {"jid": jid, "remove": true}});
+				let _ = st.borrow().ws_tx.send(payload.to_string());
 			});
 		}
 		if let Some(details) = o.details_btn {

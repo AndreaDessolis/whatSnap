@@ -194,9 +194,9 @@ type SetGroupTopicData struct {
 }
 
 type SetGroupPhotoData struct {
-	JID  string `json:"jid"`
-	Path string `json:"path"`
-	Data string `json:"data"`
+	JID    string `json:"jid"`
+	Path   string `json:"path"`
+	Remove bool   `json:"remove"`
 }
 
 type GetGroupInviteLinkData struct {

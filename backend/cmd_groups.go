@@ -501,18 +501,24 @@ func (acc *Account) handleSetGroupPhoto(raw json.RawMessage) {
 		return
 	}
 	go func() {
-		photoBytes, err := readLocalFileOrDecode(data.Path, data.Data)
+		var photo []byte
+		if !data.Remove {
+			var err error
+			if photo, err = profilePhotoJPEG(data.Path); err != nil {
+				acc.broadcastEvent("error", map[string]string{"message": "Couldn't use that photo: " + err.Error()})
+				return
+			}
+		}
+		pictureID, err := acc.wa().SetGroupPhoto(context.Background(), jid, photo)
 		if err != nil {
-			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
+			acc.broadcastEvent("error", map[string]string{"message": "Couldn't change the group photo: " + err.Error()})
 			return
 		}
-		pictureID, err := acc.wa().SetGroupPhoto(context.Background(), jid, photoBytes)
-		if err != nil {
-			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
-			return
+		if data.Remove {
+			pictureID = ""
 		}
 		acc.updateContactAvatarCache(data.JID, "", pictureID)
-		acc.broadcastEvent("avatar_updated", map[string]interface{}{"jid": data.JID, "removed": false})
+		acc.broadcastEvent("avatar_updated", map[string]interface{}{"jid": data.JID, "removed": data.Remove, "byMe": true})
 	}()
 }
 

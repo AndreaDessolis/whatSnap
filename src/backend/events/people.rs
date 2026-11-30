@@ -188,6 +188,8 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					g.name.set_editable(can_edit_info);
 					g.desc.set_editable(can_edit_info);
 					g.save_btn.show(can_edit_info);
+					g.photo_btn.show(can_edit_info);
+					g.remove_photo_btn.show(can_edit_info);
 					parts.group_data_dialog.overview.panel.layout();
 				}
 				if let Some(is_announce) = info.get("IsAnnounce").and_then(|t| t.as_bool()) {
@@ -676,6 +678,14 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					crate::ui::avatars::mark_unset(jid);
 				} else {
 					crate::ui::avatars::on_updated(jid);
+				}
+				if data.get("byMe").and_then(|b| b.as_bool()) == Some(true) && jid.ends_with("@g.us") {
+					let text = if data.get("removed").and_then(|r| r.as_bool()) == Some(true) {
+						crate::i18n::tr("Group photo removed.")
+					} else {
+						crate::i18n::tr("Group photo changed.")
+					};
+					crate::platform::announce::announce(parts.conversations_parts.messages_announcer, text);
 				}
 				let own = crate::ui::owner_draw::own_jid();
 				if parts.settings_dialog.dialog.is_shown() && jid == own {
