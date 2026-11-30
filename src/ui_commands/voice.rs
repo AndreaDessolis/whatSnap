@@ -552,9 +552,7 @@ pub(crate) fn stop_voice_message(s: &mut AppState, parts: &WindowParts) -> bool 
 	let cp = &parts.conversations_parts;
 	cp.play_voice_btn.set_label(crate::i18n::tr("Play voice message"));
 	cp.audio_slider.set_value(0);
-	cp.audio_slider.show(false);
-	cp.audio_speed_btn.show(false);
-	cp.audio_progress_label.show(false);
+	crate::ui::message_display::update_action_buttons(s, cp);
 	cp.conversation_panel.layout();
 	true
 }

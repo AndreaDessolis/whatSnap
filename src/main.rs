@@ -742,10 +742,10 @@ fn main() {
 				s.audio_elapsed_secs = 0.0;
 				parts_timer.conversations_parts.play_voice_btn.set_label(crate::i18n::tr("Play voice message"));
 				parts_timer.conversations_parts.audio_slider.set_value(0);
-				parts_timer.conversations_parts.audio_slider.show(false);
-				parts_timer.conversations_parts.audio_speed_btn.show(false);
 				parts_timer.conversations_parts.audio_progress_label.set_label("0:00 / 0:00");
-				parts_timer.conversations_parts.audio_progress_label.show(false);
+				if update_action_buttons(&s, &parts_timer.conversations_parts) {
+					parts_timer.conversations_parts.action_panel.layout();
+				}
 				return;
 			}
 			if !s.is_audio_paused

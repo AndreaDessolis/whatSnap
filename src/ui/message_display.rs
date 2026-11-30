@@ -814,6 +814,10 @@ fn list_selected_index(parts: &crate::ui::window::WindowParts) -> Option<usize> 
 	parts.conversations_parts.conversations_list.get_selection().map(|i| i as usize)
 }
 
+/// Shows exactly the buttons the selected message needs (and the player
+/// while it is the one playing), without laying the panel out. Returns
+/// whether anything was shown or hidden. Every show and hide of these
+/// controls goes through here.
 pub(crate) fn update_action_buttons(s: &AppState, parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
 	parts.action_panel.freeze();
 	let result = update_action_buttons_inner(s, parts);
@@ -822,192 +826,231 @@ pub(crate) fn update_action_buttons(s: &AppState, parts: &crate::ui::conversatio
 }
 
 fn update_action_buttons_inner(s: &AppState, parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
-	let sel = parts.messages_list.get_selection();
+	let item = parts.messages_list.get_selection().and_then(|idx| s.display_items.get(idx as usize));
+	let mut need_layout = update_media_buttons(s, parts, item);
+	need_layout |= update_voice_controls(s, parts, item);
+
+	let any_action_visible = parts.play_voice_btn.is_shown()
+		|| parts.action_retry_btn.is_shown()
+		|| parts.action_cancel_upload_btn.is_shown()
+		|| parts.action_open_btn.is_shown()
+		|| parts.action_save_as_btn.is_shown()
+		|| parts.action_download_btn.is_shown()
+		|| parts.audio_slider.is_shown()
+		|| parts.audio_speed_btn.is_shown();
+	need_layout |= set_shown(parts, &parts.action_panel, any_action_visible);
+	need_layout
+}
+
+fn update_media_buttons(
+	s: &AppState,
+	parts: &crate::ui::conversations::ConversationsPanelParts,
+	item: Option<&whatsnap::DisplayItem>,
+) -> bool {
 	let mut need_layout = false;
+	match item {
+		Some(whatsnap::DisplayItem::Single(msg)) => {
+			let is_deleted = msg.is_deleted;
+			let is_voice = msg.is_audio || msg.text.starts_with("[Voice Message]") || msg.text.starts_with("[Audio]");
+			let is_media = !is_deleted
+				&& !is_voice
+				&& !msg.is_system()
+				&& !msg.is_call()
+				&& (!msg.media_type.is_empty()
+					|| msg.is_document()
+					|| msg.text.starts_with("[Photo]")
+					|| msg.text.starts_with("[Image]")
+					|| msg.text.starts_with("[Video]")
+					|| msg.text.starts_with("[Document]")
+					|| msg.text.starts_with("[Media]"));
 
-	if let Some(idx) = sel
-		&& let Some(item) = s.display_items.get(idx as usize)
-	{
-		match item {
-			whatsnap::DisplayItem::Single(msg) => {
-				let is_deleted = msg.is_deleted;
-				let is_voice =
-					msg.is_audio || msg.text.starts_with("[Voice Message]") || msg.text.starts_with("[Audio]");
-				let is_media = !is_deleted
-					&& !is_voice
-					&& !msg.is_system()
-					&& !msg.is_call()
-					&& (!msg.media_type.is_empty()
-						|| msg.is_document()
-						|| msg.text.starts_with("[Photo]")
-						|| msg.text.starts_with("[Image]")
-						|| msg.text.starts_with("[Video]")
-						|| msg.text.starts_with("[Document]")
-						|| msg.text.starts_with("[Media]"));
-
-				let is_failed = msg.from_me && !msg.is_date_divider && msg.status == "failed";
-				let is_uploading = msg.from_me && msg.status == "uploading";
-				if is_failed || is_uploading {
-					let cancel_label = (is_uploading && !is_voice).then(|| upload_cancel_label(s, &msg.id));
-					return need_layout | show_send_state_buttons(parts, is_failed, cancel_label);
-				}
-				need_layout |= set_shown(&parts.action_retry_btn, false);
-				need_layout |= set_shown(&parts.action_cancel_upload_btn, false);
-
-				if is_media {
-					if msg.is_media_downloaded() {
-						if parts.action_download_btn.is_shown() {
-							parts.action_download_btn.show(false);
-							need_layout = true;
-						}
-						if !parts.action_open_btn.is_shown() {
-							parts.action_open_btn.show(true);
-							need_layout = true;
-						}
-						parts.action_open_btn.set_label(crate::i18n::tr("Open"));
-						if !parts.action_save_as_btn.is_shown() {
-							parts.action_save_as_btn.show(true);
-							need_layout = true;
-						}
-						parts.action_save_as_btn.set_label(crate::i18n::tr("Save as"));
-					} else {
-						if parts.action_open_btn.is_shown() {
-							parts.action_open_btn.show(false);
-							need_layout = true;
-						}
-						if parts.action_save_as_btn.is_shown() {
-							parts.action_save_as_btn.show(false);
-							need_layout = true;
-						}
-						if !parts.action_download_btn.is_shown() {
-							parts.action_download_btn.show(true);
-							need_layout = true;
-						}
-						let label = if let Some(pct) = s.downloads_in_progress.get(&msg.id) {
-							crate::i18n::tr_fmt("Cancel download ({}%)", &[&pct])
-						} else if let Some(size) = whatsnap::format_file_size(msg.media_size) {
-							format!("{} ({size})", crate::i18n::tr("Download"))
-						} else {
-							crate::i18n::tr("Download").to_string()
-						};
-						parts.action_download_btn.set_label(&label);
-					}
-					return need_layout;
-				}
+			let is_failed = msg.from_me && !msg.is_date_divider && msg.status == "failed";
+			let is_uploading = msg.from_me && msg.status == "uploading";
+			if is_failed || is_uploading {
+				let cancel_label = (is_uploading && !is_voice).then(|| upload_cancel_label(s, &msg.id));
+				return show_send_state_buttons(parts, is_failed, cancel_label);
 			}
-			whatsnap::DisplayItem::Album { messages, .. } => {
-				let valid_messages: Vec<_> = messages.iter().filter(|m| !m.is_deleted).collect();
-				if !valid_messages.is_empty() {
-					let is_failed = valid_messages.iter().any(|m| m.from_me && m.status == "failed");
-					let is_uploading = valid_messages.iter().any(|m| m.from_me && m.status == "uploading");
-					if is_failed || is_uploading {
-						let cancel_label = valid_messages
-							.iter()
-							.find(|m| m.from_me && m.status == "uploading")
-							.map(|m| upload_cancel_label(s, &m.id));
-						return need_layout | show_send_state_buttons(parts, is_failed, cancel_label);
-					}
-					need_layout |= set_shown(&parts.action_retry_btn, false);
-					need_layout |= set_shown(&parts.action_cancel_upload_btn, false);
+			need_layout |= set_shown(parts, &parts.action_retry_btn, false);
+			need_layout |= set_shown(parts, &parts.action_cancel_upload_btn, false);
 
-					let all_dl = valid_messages.iter().all(|m| m.is_media_downloaded());
-					if all_dl {
-						if parts.action_download_btn.is_shown() {
-							parts.action_download_btn.show(false);
-							need_layout = true;
-						}
-						if !parts.action_open_btn.is_shown() {
-							parts.action_open_btn.show(true);
-							need_layout = true;
-						}
-						parts.action_open_btn.set_label(crate::i18n::tr("Open album"));
-
-						let photo_count = valid_messages
-							.iter()
-							.filter(|m| {
-								m.media_type == "image"
-									|| m.text.starts_with("[Photo]")
-									|| m.text.starts_with("[Image]")
-							})
-							.count();
-						let video_count = valid_messages
-							.iter()
-							.filter(|m| m.media_type == "video" || m.text.starts_with("[Video]"))
-							.count();
-						let save_label = if photo_count > 0 && video_count == 0 {
-							crate::i18n::tr("Save all photos")
-						} else if video_count > 0 && photo_count == 0 {
-							crate::i18n::tr("Save all videos")
-						} else {
-							crate::i18n::tr("Save all media")
-						};
-						if !parts.action_save_as_btn.is_shown() {
-							parts.action_save_as_btn.show(true);
-							need_layout = true;
-						}
-						parts.action_save_as_btn.set_label(save_label);
+			if is_media {
+				if msg.is_media_downloaded() {
+					parts.action_open_btn.set_label(crate::i18n::tr("Open"));
+					parts.action_save_as_btn.set_label(crate::i18n::tr("Save as"));
+					need_layout |= show_downloaded_buttons(parts);
+				} else {
+					let label = if let Some(pct) = s.downloads_in_progress.get(&msg.id) {
+						crate::i18n::tr_fmt("Cancel download ({}%)", &[&pct])
+					} else if let Some(size) = whatsnap::format_file_size(msg.media_size) {
+						format!("{} ({size})", crate::i18n::tr("Download"))
 					} else {
-						if parts.action_open_btn.is_shown() {
-							parts.action_open_btn.show(false);
-							need_layout = true;
-						}
-						if parts.action_save_as_btn.is_shown() {
-							parts.action_save_as_btn.show(false);
-							need_layout = true;
-						}
-						if !parts.action_download_btn.is_shown() {
-							parts.action_download_btn.show(true);
-							need_layout = true;
-						}
-
-						let uncollected: Vec<_> = valid_messages.iter().filter(|m| !m.is_media_downloaded()).collect();
-						let is_dl_in_progress =
-							valid_messages.iter().any(|m| s.downloads_in_progress.contains_key(&m.id));
-						let dl_label = if is_dl_in_progress {
-							crate::i18n::tr_fmt("Downloading album ({} items remaining)", &[&uncollected.len()])
-						} else {
-							let total_size: i64 = uncollected.iter().map(|m| m.media_size).sum();
-							match whatsnap::format_file_size(total_size) {
-								Some(size) => crate::i18n::tr_fmt(
-									"Download album ({} items remaining, {})",
-									&[&uncollected.len(), &size],
-								),
-								None => {
-									crate::i18n::tr_fmt("Download album ({} items remaining)", &[&uncollected.len()])
-								}
-							}
-						};
-						parts.action_download_btn.set_label(&dl_label);
-					}
+						crate::i18n::tr("Download").to_string()
+					};
+					parts.action_download_btn.set_label(&label);
+					need_layout |= set_shown(parts, &parts.action_download_btn, true);
+					need_layout |= set_shown(parts, &parts.action_open_btn, false);
+					need_layout |= set_shown(parts, &parts.action_save_as_btn, false);
 				}
 				return need_layout;
 			}
 		}
+		Some(whatsnap::DisplayItem::Album { messages, .. }) => {
+			let valid_messages: Vec<_> = messages.iter().filter(|m| !m.is_deleted).collect();
+			if !valid_messages.is_empty() {
+				let is_failed = valid_messages.iter().any(|m| m.from_me && m.status == "failed");
+				let is_uploading = valid_messages.iter().any(|m| m.from_me && m.status == "uploading");
+				if is_failed || is_uploading {
+					let cancel_label = valid_messages
+						.iter()
+						.find(|m| m.from_me && m.status == "uploading")
+						.map(|m| upload_cancel_label(s, &m.id));
+					return show_send_state_buttons(parts, is_failed, cancel_label);
+				}
+				need_layout |= set_shown(parts, &parts.action_retry_btn, false);
+				need_layout |= set_shown(parts, &parts.action_cancel_upload_btn, false);
+
+				let all_dl = valid_messages.iter().all(|m| m.is_media_downloaded());
+				if all_dl {
+					let photo_count = valid_messages
+						.iter()
+						.filter(|m| {
+							m.media_type == "image" || m.text.starts_with("[Photo]") || m.text.starts_with("[Image]")
+						})
+						.count();
+					let video_count = valid_messages
+						.iter()
+						.filter(|m| m.media_type == "video" || m.text.starts_with("[Video]"))
+						.count();
+					let save_label = if photo_count > 0 && video_count == 0 {
+						crate::i18n::tr("Save all photos")
+					} else if video_count > 0 && photo_count == 0 {
+						crate::i18n::tr("Save all videos")
+					} else {
+						crate::i18n::tr("Save all media")
+					};
+					parts.action_open_btn.set_label(crate::i18n::tr("Open album"));
+					parts.action_save_as_btn.set_label(save_label);
+					need_layout |= show_downloaded_buttons(parts);
+				} else {
+					let uncollected: Vec<_> = valid_messages.iter().filter(|m| !m.is_media_downloaded()).collect();
+					let is_dl_in_progress = valid_messages.iter().any(|m| s.downloads_in_progress.contains_key(&m.id));
+					let dl_label = if is_dl_in_progress {
+						crate::i18n::tr_fmt("Downloading album ({} items remaining)", &[&uncollected.len()])
+					} else {
+						let total_size: i64 = uncollected.iter().map(|m| m.media_size).sum();
+						match whatsnap::format_file_size(total_size) {
+							Some(size) => crate::i18n::tr_fmt(
+								"Download album ({} items remaining, {})",
+								&[&uncollected.len(), &size],
+							),
+							None => crate::i18n::tr_fmt("Download album ({} items remaining)", &[&uncollected.len()]),
+						}
+					};
+					parts.action_download_btn.set_label(&dl_label);
+					need_layout |= set_shown(parts, &parts.action_download_btn, true);
+					need_layout |= set_shown(parts, &parts.action_open_btn, false);
+					need_layout |= set_shown(parts, &parts.action_save_as_btn, false);
+				}
+			}
+			return need_layout;
+		}
+		None => {}
 	}
 
-	need_layout |= set_shown(&parts.action_retry_btn, false);
-	need_layout |= set_shown(&parts.action_cancel_upload_btn, false);
-	if parts.action_download_btn.is_shown() {
-		parts.action_download_btn.show(false);
-		need_layout = true;
-	}
-	if parts.action_open_btn.is_shown() {
-		parts.action_open_btn.show(false);
-		need_layout = true;
-	}
-	if parts.action_save_as_btn.is_shown() {
-		parts.action_save_as_btn.show(false);
-		need_layout = true;
-	}
+	need_layout |= set_shown(parts, &parts.action_retry_btn, false);
+	need_layout |= set_shown(parts, &parts.action_cancel_upload_btn, false);
+	need_layout |= set_shown(parts, &parts.action_download_btn, false);
+	need_layout |= set_shown(parts, &parts.action_open_btn, false);
+	need_layout |= set_shown(parts, &parts.action_save_as_btn, false);
 	need_layout
 }
 
-fn set_shown(btn: &Button, show: bool) -> bool {
-	if btn.is_shown() == show {
+/// Open and Save as in place of Download. When a download finishes while
+/// Download has focus, focus moves on to Open rather than back to the list.
+fn show_downloaded_buttons(parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
+	let mut need_layout = set_shown(parts, &parts.action_open_btn, true);
+	need_layout |= set_shown(parts, &parts.action_save_as_btn, true);
+	if parts.action_download_btn.is_shown() && parts.action_download_btn.has_focus() {
+		parts.action_open_btn.set_focus();
+	}
+	need_layout | set_shown(parts, &parts.action_download_btn, false)
+}
+
+fn update_voice_controls(
+	s: &AppState,
+	parts: &crate::ui::conversations::ConversationsPanelParts,
+	item: Option<&whatsnap::DisplayItem>,
+) -> bool {
+	let msg = item.and_then(|item| match item {
+		whatsnap::DisplayItem::Single(m) => Some(m),
+		whatsnap::DisplayItem::Album { messages, .. } => messages.first(),
+	});
+	let voice_msg = msg.filter(|msg| {
+		let is_deleted =
+			msg.is_deleted || msg.text == "[This message was deleted]" || msg.text == "[You deleted this message]";
+		!is_deleted && (msg.is_audio || msg.text.starts_with("[Voice Message]") || msg.text.starts_with("[Audio]"))
+	});
+	let is_playing = voice_msg.is_some_and(|msg| s.playing_msg_id.as_deref() == Some(msg.id.as_str()));
+
+	if voice_msg.is_some() {
+		// No sink while a message is marked playing means playback never
+		// actually started, so present it as paused rather than "Pause".
+		let is_paused = s.audio_sink.as_ref().is_none_or(|sink| sink.is_paused() || sink.empty());
+		parts.play_voice_btn.set_label(crate::i18n::tr(if is_playing && !is_paused {
+			"Pause voice message"
+		} else {
+			"Play voice message"
+		}));
+	}
+	if is_playing && !parts.audio_slider.is_shown() {
+		parts.audio_speed_btn.set_label(&format!("{:.1}x", s.audio_speed));
+	}
+
+	let mut need_layout = set_shown(parts, &parts.play_voice_btn, voice_msg.is_some());
+	need_layout |= set_shown(parts, &parts.audio_speed_btn, is_playing);
+	need_layout |= set_shown(parts, &parts.audio_progress_label, is_playing);
+	need_layout |= set_shown(parts, &parts.audio_slider, is_playing);
+	need_layout
+}
+
+/// Shows or hides one control of the action panel. A control that has focus
+/// hands it to the message list before it goes, so the screen reader reads
+/// the message instead of landing on the bare panel.
+fn set_shown(parts: &crate::ui::conversations::ConversationsPanelParts, w: &impl WxWidget, show: bool) -> bool {
+	if w.is_shown() == show {
 		return false;
 	}
-	btn.show(show);
+	if !show && (w.has_focus() || (w.handle_ptr() == parts.action_panel.handle_ptr() && focus_in_action_panel(parts))) {
+		focus_message_list(parts);
+	}
+	w.show(show);
 	true
+}
+
+fn focus_in_action_panel(parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
+	[
+		&parts.play_voice_btn,
+		&parts.read_more_btn,
+		&parts.action_retry_btn,
+		&parts.action_cancel_upload_btn,
+		&parts.action_open_btn,
+		&parts.action_save_as_btn,
+		&parts.action_download_btn,
+		&parts.audio_speed_btn,
+		&parts.audio_progress_label,
+	]
+	.iter()
+	.any(|b| b.has_focus())
+		|| parts.audio_slider.has_focus()
+		|| parts.action_panel.has_focus()
+}
+
+fn focus_message_list(parts: &crate::ui::conversations::ConversationsPanelParts) {
+	if parts.messages_select_list.is_shown() {
+		parts.messages_select_list.set_focus();
+	} else {
+		parts.messages_list.set_focus();
+	}
 }
 
 fn upload_cancel_label(s: &AppState, msg_id: &str) -> String {
@@ -1020,91 +1063,23 @@ fn show_send_state_buttons(
 	failed: bool,
 	cancel_label: Option<String>,
 ) -> bool {
-	let mut need_layout = set_shown(&parts.action_retry_btn, failed);
 	if let Some(label) = &cancel_label
 		&& parts.action_cancel_upload_btn.get_label() != *label
 	{
 		parts.action_cancel_upload_btn.set_label(label);
 	}
-	need_layout |= set_shown(&parts.action_cancel_upload_btn, cancel_label.is_some());
-	need_layout |= set_shown(&parts.action_open_btn, false);
-	need_layout |= set_shown(&parts.action_save_as_btn, false);
-	need_layout |= set_shown(&parts.action_download_btn, false);
+	let mut need_layout = set_shown(parts, &parts.action_retry_btn, failed);
+	need_layout |= set_shown(parts, &parts.action_cancel_upload_btn, cancel_label.is_some());
+	need_layout |= set_shown(parts, &parts.action_open_btn, false);
+	need_layout |= set_shown(parts, &parts.action_save_as_btn, false);
+	need_layout |= set_shown(parts, &parts.action_download_btn, false);
 	need_layout
 }
 
+/// Brings every button under the message list in line with the selected
+/// message and the voice message playing, then lays the panel out.
 pub(crate) fn refresh_voice_action_button(s: &AppState, parts: &crate::ui::conversations::ConversationsPanelParts) {
-	parts.action_panel.freeze();
-	let mut need_layout = update_action_buttons_inner(s, parts);
-
-	let msg_opt = parts.messages_list.get_selection().and_then(|idx| s.display_items.get(idx as usize)).and_then(
-		|item| match item {
-			whatsnap::DisplayItem::Single(m) => Some(m.clone()),
-			whatsnap::DisplayItem::Album { messages, .. } => messages.first().cloned(),
-		},
-	);
-
-	let is_voice = msg_opt.as_ref().is_some_and(|msg| {
-		let is_deleted =
-			msg.is_deleted || msg.text == "[This message was deleted]" || msg.text == "[You deleted this message]";
-		!is_deleted && (msg.is_audio || msg.text.starts_with("[Voice Message]") || msg.text.starts_with("[Audio]"))
-	});
-
-	if parts.play_voice_btn.is_shown() != is_voice {
-		parts.play_voice_btn.show(is_voice);
-		need_layout = true;
-	}
-
-	if is_voice {
-		let msg = msg_opt.expect("is_voice implies msg_opt is Some");
-		let is_playing = s.playing_msg_id.as_deref() == Some(msg.id.as_str());
-		if is_playing {
-			// No sink while a message is marked playing means playback never
-			// actually started, so present it as paused rather than "Pause".
-			let is_paused = s.audio_sink.as_ref().is_none_or(|sink| sink.is_paused() || sink.empty());
-			parts.play_voice_btn.set_label(crate::i18n::tr(if is_paused {
-				"Play voice message"
-			} else {
-				"Pause voice message"
-			}));
-			if !parts.audio_slider.is_shown() {
-				parts.audio_slider.show(true);
-				parts.audio_speed_btn.show(true);
-				parts.audio_speed_btn.set_label(&format!("{:.1}x", s.audio_speed));
-				parts.audio_progress_label.show(true);
-				need_layout = true;
-			}
-		} else {
-			parts.play_voice_btn.set_label(crate::i18n::tr("Play voice message"));
-			if parts.audio_slider.is_shown() {
-				parts.audio_slider.show(false);
-				parts.audio_speed_btn.show(false);
-				parts.audio_progress_label.show(false);
-				need_layout = true;
-			}
-		}
-	} else if parts.audio_slider.is_shown() {
-		parts.audio_slider.show(false);
-		parts.audio_speed_btn.show(false);
-		parts.audio_progress_label.show(false);
-		need_layout = true;
-	}
-
-	let any_action_visible = parts.play_voice_btn.is_shown()
-		|| parts.action_retry_btn.is_shown()
-		|| parts.action_cancel_upload_btn.is_shown()
-		|| parts.action_open_btn.is_shown()
-		|| parts.action_save_as_btn.is_shown()
-		|| parts.action_download_btn.is_shown()
-		|| parts.audio_slider.is_shown()
-		|| parts.audio_speed_btn.is_shown();
-	if parts.action_panel.is_shown() != any_action_visible {
-		parts.action_panel.show(any_action_visible);
-		need_layout = true;
-	}
-
-	parts.action_panel.thaw();
-	if need_layout {
+	if update_action_buttons(s, parts) {
 		parts.action_panel.layout();
 	}
 }

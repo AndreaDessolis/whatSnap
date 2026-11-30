@@ -7657,10 +7657,6 @@ pub fn bind_input_handlers(
 	});
 
 	let state_sel = state.clone();
-	let play_voice_btn_sel = parts.conversations_parts.play_voice_btn;
-	let audio_slider_sel = parts.conversations_parts.audio_slider;
-	let audio_speed_btn_sel = parts.conversations_parts.audio_speed_btn;
-	let audio_progress_label_sel = parts.conversations_parts.audio_progress_label;
 	let conv_parts_sel = parts.conversations_parts;
 	let last_layout_time = std::cell::Cell::new(std::time::Instant::now());
 	let tx_sel = ui_tx.clone();
@@ -7703,130 +7699,17 @@ pub fn bind_input_handlers(
 			} else if newer_stored && idx + PREFETCH_ROWS >= count {
 				let _ = tx_sel.send(UiCommand::LoadNewerMessages);
 			}
-			let s = state_sel.borrow();
-			conv_parts_sel.action_panel.freeze();
-			let mut need_layout = crate::ui::message_display::update_action_buttons(&s, &conv_parts_sel);
+		}
+		let s = state_sel.borrow();
+		let need_layout = crate::ui::message_display::update_action_buttons(&s, &conv_parts_sel);
 
-			let msg_opt = s.display_items.get(idx as usize).and_then(|item| match item {
-				whatsnap::DisplayItem::Single(m) => Some(m.clone()),
-				whatsnap::DisplayItem::Album { messages, .. } => messages.first().cloned(),
-			});
-			if let Some(msg) = msg_opt {
-				let is_voice = match s.display_items.get(idx as usize) {
-					Some(whatsnap::DisplayItem::Single(m)) => {
-						let is_deleted = m.is_deleted
-							|| m.text == "[This message was deleted]"
-							|| m.text == "[You deleted this message]";
-						!is_deleted
-							&& (m.is_audio || m.text.starts_with("[Voice Message]") || m.text.starts_with("[Audio]"))
-					}
-					_ => false,
-				};
-				if play_voice_btn_sel.is_shown() != is_voice {
-					play_voice_btn_sel.show(is_voice);
-					need_layout = true;
-				}
-				if is_voice {
-					let is_playing = s.playing_msg_id.as_deref() == Some(&msg.id);
-					if is_playing {
-						if let Some(ref sink) = s.audio_sink {
-							if !sink.is_paused() && !sink.empty() {
-								play_voice_btn_sel.set_label(crate::i18n::tr("Pause voice message"));
-							} else {
-								play_voice_btn_sel.set_label(crate::i18n::tr("Play voice message"));
-							}
-						} else {
-							play_voice_btn_sel.set_label(crate::i18n::tr("Play voice message"));
-						}
-						if !audio_slider_sel.is_shown() {
-							audio_slider_sel.show(true);
-							audio_speed_btn_sel.show(true);
-							audio_speed_btn_sel.set_label(&format!("{:.1}x", s.audio_speed));
-							audio_progress_label_sel.show(true);
-							need_layout = true;
-						}
-					} else {
-						play_voice_btn_sel.set_label(crate::i18n::tr("Play voice message"));
-						if audio_slider_sel.is_shown() {
-							audio_slider_sel.show(false);
-							audio_speed_btn_sel.show(false);
-							audio_progress_label_sel.show(false);
-							need_layout = true;
-						}
-					}
-				} else if audio_slider_sel.is_shown() {
-					audio_slider_sel.show(false);
-					audio_speed_btn_sel.show(false);
-					audio_progress_label_sel.show(false);
-					need_layout = true;
-				}
+		if need_layout {
+			let now = std::time::Instant::now();
+			if now.duration_since(last_layout_time.get()) > std::time::Duration::from_millis(100) {
+				conv_parts_sel.action_panel.layout();
+				last_layout_time.set(now);
 			} else {
-				if play_voice_btn_sel.is_shown() {
-					play_voice_btn_sel.show(false);
-					need_layout = true;
-				}
-				if audio_slider_sel.is_shown() {
-					audio_slider_sel.show(false);
-					audio_speed_btn_sel.show(false);
-					audio_progress_label_sel.show(false);
-					need_layout = true;
-				}
-			}
-
-			let any_action_visible = play_voice_btn_sel.is_shown()
-				|| conv_parts_sel.action_retry_btn.is_shown()
-				|| conv_parts_sel.action_cancel_upload_btn.is_shown()
-				|| conv_parts_sel.action_open_btn.is_shown()
-				|| conv_parts_sel.action_save_as_btn.is_shown()
-				|| conv_parts_sel.action_download_btn.is_shown()
-				|| audio_slider_sel.is_shown()
-				|| audio_speed_btn_sel.is_shown();
-			if conv_parts_sel.action_panel.is_shown() != any_action_visible {
-				conv_parts_sel.action_panel.show(any_action_visible);
-				need_layout = true;
-			}
-
-			conv_parts_sel.action_panel.thaw();
-
-			if need_layout {
-				let now = std::time::Instant::now();
-				if now.duration_since(last_layout_time.get()) > std::time::Duration::from_millis(100) {
-					conv_parts_sel.action_panel.layout();
-					last_layout_time.set(now);
-				} else {
-					action_layout_timer.start(120, true);
-				}
-			}
-		} else {
-			let s = state_sel.borrow();
-			conv_parts_sel.action_panel.freeze();
-			let mut need_layout = crate::ui::message_display::update_action_buttons(&s, &conv_parts_sel);
-			if play_voice_btn_sel.is_shown() {
-				play_voice_btn_sel.show(false);
-				need_layout = true;
-			}
-			if audio_slider_sel.is_shown() {
-				audio_slider_sel.show(false);
-				audio_speed_btn_sel.show(false);
-				audio_progress_label_sel.show(false);
-				need_layout = true;
-			}
-
-			if conv_parts_sel.action_panel.is_shown() {
-				conv_parts_sel.action_panel.show(false);
-				need_layout = true;
-			}
-
-			conv_parts_sel.action_panel.thaw();
-
-			if need_layout {
-				let now = std::time::Instant::now();
-				if now.duration_since(last_layout_time.get()) > std::time::Duration::from_millis(100) {
-					conv_parts_sel.action_panel.layout();
-					last_layout_time.set(now);
-				} else {
-					action_layout_timer.start(120, true);
-				}
+				action_layout_timer.start(120, true);
 			}
 		}
 	});

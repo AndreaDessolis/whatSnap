@@ -664,18 +664,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							if let Some(sel_idx) = parts.conversations_parts.messages_list.get_selection()
 								&& sel_idx == di as u32
 							{
-								let mut need_layout = crate::update_action_buttons(&s, &parts.conversations_parts);
-								if parts.conversations_parts.play_voice_btn.is_shown() {
-									parts.conversations_parts.play_voice_btn.show(false);
-									need_layout = true;
-								}
-								if parts.conversations_parts.audio_slider.is_shown() {
-									parts.conversations_parts.audio_slider.show(false);
-									parts.conversations_parts.audio_progress_label.show(false);
-									parts.conversations_parts.audio_speed_btn.show(false);
-									need_layout = true;
-								}
-								if need_layout {
+								if crate::update_action_buttons(&s, &parts.conversations_parts) {
 									parts.conversations_parts.action_panel.layout();
 									parts.conversations_parts.conversation_panel.layout();
 								}
@@ -1839,20 +1828,11 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					}
 				});
 
-				let download_had_focus = parts.conversations_parts.action_download_btn.has_focus();
 				parts.conversations_parts.conversation_panel.freeze();
 				if update_action_buttons(&s, &parts.conversations_parts) {
 					parts.conversations_parts.action_panel.layout();
 				}
 				parts.conversations_parts.conversation_panel.thaw();
-
-				if download_had_focus && !parts.conversations_parts.action_download_btn.is_shown() {
-					if parts.conversations_parts.action_open_btn.is_shown() {
-						parts.conversations_parts.action_open_btn.set_focus();
-					} else if parts.conversations_parts.action_save_as_btn.is_shown() {
-						parts.conversations_parts.action_save_as_btn.set_focus();
-					}
-				}
 
 				let is_copy_pending = s.pending_copy_announcements.contains(&msg_id);
 				let media_type = data.get("mediaType").and_then(|m| m.as_str()).unwrap_or("");
@@ -2007,11 +1987,8 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					s.audio_start_instant = None;
 					s.audio_elapsed_secs = 0.0;
 					s.is_audio_paused = false;
+					crate::update_action_buttons(&s, &parts.conversations_parts);
 					drop(s);
-					parts.conversations_parts.play_voice_btn.set_label(crate::i18n::tr("Play voice message"));
-					parts.conversations_parts.audio_slider.show(false);
-					parts.conversations_parts.audio_speed_btn.show(false);
-					parts.conversations_parts.audio_progress_label.show(false);
 					parts.conversations_parts.conversation_panel.layout();
 					crate::platform::announce::announce(
 						parts.conversations_parts.messages_announcer,
