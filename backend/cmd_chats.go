@@ -132,6 +132,29 @@ func (acc *Account) setChatLockedRows(jid string, locked bool) {
 	acc.db.Exec("INSERT OR IGNORE INTO chats (jid, is_locked, timestamp) VALUES (?, 1, 0)", row)
 }
 
+// pageQuery is one page of a chat's messages over all its addresses (phone
+// number and LID). One "jid IN (...)" query can't walk the (jid, timestamp)
+// index in order for two addresses, so SQLite read and sorted every message
+// of the chat - seconds for a big one. Each address gets its own ordered,
+// limited query instead, and only those few rows are merged.
+func pageQuery(base string, jidArgs []any, cond string, condArgs []any, order string, limit, offset int) (string, []any) {
+	if len(jidArgs) == 1 {
+		args := append(append([]any{jidArgs[0]}, condArgs...), limit, offset)
+		return base + cond + ` ORDER BY ` + order + ` LIMIT ? OFFSET ?`, args
+	}
+	inner := -1
+	if limit >= 0 {
+		inner = limit + offset
+	}
+	parts := make([]string, 0, len(jidArgs))
+	var args []any
+	for _, j := range jidArgs {
+		parts = append(parts, `SELECT * FROM (`+base+cond+` ORDER BY `+order+` LIMIT ?)`)
+		args = append(append(append(args, j), condArgs...), inner)
+	}
+	return strings.Join(parts, ` UNION ALL `) + ` ORDER BY ` + order + ` LIMIT ? OFFSET ?`, append(args, limit, offset)
+}
+
 func (acc *Account) fetchMessagesPageBefore(jid string, limit, offset int, before *pageCursor) []MessageJSON {
 	return acc.fetchMessagesPageAt(jid, limit, offset, before, nil)
 }
@@ -145,7 +168,7 @@ func (acc *Account) fetchMessagesPageAt(jid string, limit, offset int, before, a
 func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, before, after *pageCursor) []MessageJSON {
 	now := time.Now().Unix()
 	var favorites map[string]bool
-	inClause, jidArgs := acc.chatJIDInClause(jid)
+	_, jidArgs := acc.chatJIDInClause(jid)
 	cols := `SELECT id, COALESCE(text, ''), timestamp, from_me, COALESCE(sender_jid, ''),
 			COALESCE(status, ''), COALESCE(media_type, ''), COALESCE(media_mimetype, ''), COALESCE(media_filename, ''), COALESCE(media_path, ''), COALESCE(media_size, 0),
 			COALESCE(quoted_id, ''), COALESCE(quoted_text, ''), COALESCE(quoted_sender, ''), COALESCE(is_edited, 0), COALESCE(is_deleted, 0),
@@ -155,19 +178,20 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 				WHEN text LIKE '[Location]%' OR text LIKE '[Live Location]%' THEN raw ELSE NULL END,
 			COALESCE(channel_views, 0), COALESCE(channel_reactions, ''), COALESCE(channel_pinned, 0),
 			COALESCE(pinned_until, 0), COALESCE(kept, 0), COALESCE(expires_at, 0)
-		FROM messages WHERE jid IN (` + inClause + `)` + filter
-	var rows *sql.Rows
-	var queryErr error
-	if after != nil {
-		args := append(append([]any{}, jidArgs...), after.Timestamp, after.Timestamp, after.ID, limit)
-		rows, queryErr = acc.db.Query(cols+` AND (timestamp > ? OR (timestamp = ? AND id > ?)) ORDER BY timestamp ASC, id ASC LIMIT ?`, args...)
-	} else if before != nil {
-		args := append(append([]any{}, jidArgs...), before.Timestamp, before.Timestamp, before.ID, limit)
-		rows, queryErr = acc.db.Query(cols+` AND (timestamp < ? OR (timestamp = ? AND id < ?)) ORDER BY timestamp DESC, id DESC LIMIT ?`, args...)
-	} else {
-		args := append(append([]any{}, jidArgs...), limit, offset)
-		rows, queryErr = acc.db.Query(cols+` ORDER BY timestamp DESC, id DESC LIMIT ? OFFSET ?`, args...)
+		FROM messages WHERE jid = ?` + filter
+	var query string
+	var args []any
+	switch {
+	case after != nil:
+		query, args = pageQuery(cols, jidArgs, ` AND (timestamp > ? OR (timestamp = ? AND id > ?))`,
+			[]any{after.Timestamp, after.Timestamp, after.ID}, `timestamp ASC, id ASC`, limit, 0)
+	case before != nil:
+		query, args = pageQuery(cols, jidArgs, ` AND (timestamp < ? OR (timestamp = ? AND id < ?))`,
+			[]any{before.Timestamp, before.Timestamp, before.ID}, `timestamp DESC, id DESC`, limit, 0)
+	default:
+		query, args = pageQuery(cols, jidArgs, "", nil, `timestamp DESC, id DESC`, limit, offset)
 	}
+	rows, queryErr := acc.db.Query(query, args...)
 
 	msgs := make([]MessageJSON, 0, min(max(limit, 0), 5000))
 	ids := make([]string, 0, cap(msgs))
@@ -442,7 +466,9 @@ func (acc *Account) handleGetMessages(conn net.Conn, raw json.RawMessage) {
 		if !loadMore && !data.NoServerFetch && isChannelJID(data.JID) {
 			go acc.refreshChannel(data.JID)
 		}
+		countStart := time.Now()
 		older, newer := acc.countAround(data.JID, msgs)
+		log.Printf("Counted %d older and %d newer rows for %s in %s", older, newer, data.JID, time.Since(countStart).Round(time.Millisecond))
 		resp := map[string]interface{}{
 			"jid":      data.JID,
 			"messages": msgs,
