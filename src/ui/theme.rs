@@ -285,6 +285,46 @@ fn high_contrast_active() -> bool {
 	false
 }
 
+/// Calls `on_change` when Windows High Contrast is turned on or off while the
+/// app runs. The colours were chosen for the state at start (controls take
+/// them when they're made), so the app has to restart to follow it.
+#[cfg(windows)]
+pub fn watch_high_contrast(frame: &Frame, on_change: impl Fn() + 'static) {
+	use windows::Win32::{
+		Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+		UI::{
+			Shell::{DefSubclassProc, SetWindowSubclass},
+			WindowsAndMessaging::{SPI_SETHIGHCONTRAST, WM_SETTINGCHANGE},
+		},
+	};
+	const SUBCLASS_ID: usize = 0x6863_7761;
+
+	unsafe extern "system" fn subclass_proc(
+		hwnd: HWND,
+		msg: u32,
+		wparam: WPARAM,
+		lparam: LPARAM,
+		_id: usize,
+		data: usize,
+	) -> LRESULT {
+		if msg == WM_SETTINGCHANGE && wparam.0 == SPI_SETHIGHCONTRAST.0 as usize {
+			// Equal means the system now differs from the colours in use.
+			if high_contrast_active() == use_custom_colours() {
+				let on_change = unsafe { &*(data as *const Box<dyn Fn()>) };
+				on_change();
+			}
+		}
+		unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+	}
+
+	let on_change: Box<Box<dyn Fn()>> = Box::new(Box::new(on_change));
+	let hwnd = HWND(frame.get_handle());
+	unsafe {
+		// The frame lives as long as the process, so the hook is never freed.
+		let _ = SetWindowSubclass(hwnd, Some(subclass_proc), SUBCLASS_ID, Box::into_raw(on_change) as usize);
+	}
+}
+
 pub struct Fonts;
 
 impl Fonts {

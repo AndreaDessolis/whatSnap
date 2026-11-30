@@ -63,6 +63,30 @@ pub(crate) fn restart_app(_state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 	crate::platform::tray::quit_app(&parts.tray_icon, &[parts.frame, parts.call_parts.frame]);
 }
 
+/// Asks once per change, so a dialog already open isn't stacked again when
+/// Windows sends the setting more than once.
+pub(crate) fn high_contrast_changed(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	use std::sync::atomic::{AtomicBool, Ordering};
+	use wxdragon::prelude::*;
+	static ASKING: AtomicBool = AtomicBool::new(false);
+	if ASKING.swap(true, Ordering::SeqCst) {
+		return;
+	}
+	let restart = MessageDialog::builder(
+		&parts.frame,
+		crate::i18n::tr("High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"),
+		crate::i18n::tr("Restart Required"),
+	)
+	.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+	.build()
+	.show_modal()
+		== wxdragon::id::ID_YES;
+	ASKING.store(false, Ordering::SeqCst);
+	if restart {
+		restart_app(state, parts);
+	}
+}
+
 pub(crate) fn force_sync(state: &Rc<RefCell<AppState>>, _parts: &Rc<WindowParts>) {
 	let _ = state.borrow().ws_tx.send(serde_json::json!({ "action": "force_sync" }).to_string());
 }

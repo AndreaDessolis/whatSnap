@@ -75,6 +75,8 @@ pub enum UiCommand {
 	FinishAccountRemoval(String),
 	ExitApp,
 	RestartApp,
+	/// Windows High Contrast was turned on or off: offer a restart.
+	HighContrastChanged,
 	NewContact {
 		name: String,
 		first_name: String,

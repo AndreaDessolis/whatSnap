@@ -583,6 +583,14 @@ fn main() {
 
 		audio::device_watch::start(ui_tx.clone());
 
+		#[cfg(target_os = "windows")]
+		{
+			let ui_tx_contrast = ui_tx.clone();
+			crate::ui::theme::watch_high_contrast(&frame, move || {
+				let _ = ui_tx_contrast.send(UiCommand::HighContrastChanged);
+			});
+		}
+
 		let ui_tx_activate = ui_tx.clone();
 		platform::single_instance::on_activation(move |request| {
 			if !platform::single_instance::works_in_background(&request) {
@@ -1277,6 +1285,7 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		UiCommand::FinishAccountRemoval(id) => ui_commands::accounts::finish_removal(state, &id),
 		UiCommand::ExitApp => ui_commands::misc::exit_app(state, parts),
 		UiCommand::RestartApp => ui_commands::misc::restart_app(state, parts),
+		UiCommand::HighContrastChanged => ui_commands::misc::high_contrast_changed(state, parts),
 		UiCommand::NavSelected(idx) => ui_commands::chat_list::nav_selected(state, parts, idx),
 		UiCommand::FilterConversations(query) => ui_commands::chat_list::filter_conversations(state, parts, query),
 		UiCommand::SearchAllMessages => ui_commands::chat_list::search_all_messages(state),
