@@ -293,3 +293,28 @@ func clip(s string, n int) string {
 	}
 	return s
 }
+
+// messageLinkPreview is the preview a text message carries for its link, as
+// WA Web's card shows it: the title, the description and the link it is for.
+// Empty when the message has none.
+func messageLinkPreview(msg *waE2E.Message) (title, description, link string) {
+	ext := unwrapMessage(msg).GetExtendedTextMessage()
+	title = strings.Join(strings.Fields(ext.GetTitle()), " ")
+	description = strings.Join(strings.Fields(ext.GetDescription()), " ")
+	if title == "" && description == "" {
+		return "", "", ""
+	}
+	return title, description, strings.TrimSpace(ext.GetMatchedText())
+}
+
+// storedLinkPreview is messageLinkPreview for a stored row's raw message.
+func storedLinkPreview(text string, raw []byte) (title, description, link string) {
+	if len(raw) == 0 || !strings.Contains(text, "http") {
+		return "", "", ""
+	}
+	var msg waE2E.Message
+	if proto.Unmarshal(raw, &msg) != nil {
+		return "", "", ""
+	}
+	return messageLinkPreview(&msg)
+}

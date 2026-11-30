@@ -828,6 +828,7 @@ pub(crate) fn update_action_buttons(s: &AppState, parts: &crate::ui::conversatio
 fn update_action_buttons_inner(s: &AppState, parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
 	let item = parts.messages_list.get_selection().and_then(|idx| s.display_items.get(idx as usize));
 	let mut need_layout = update_media_buttons(s, parts, item);
+	need_layout |= update_link_controls(parts, item);
 	need_layout |= update_voice_controls(s, parts, item);
 
 	let any_action_visible = parts.play_voice_btn.is_shown()
@@ -837,7 +838,8 @@ fn update_action_buttons_inner(s: &AppState, parts: &crate::ui::conversations::C
 		|| parts.action_save_as_btn.is_shown()
 		|| parts.action_download_btn.is_shown()
 		|| parts.audio_slider.is_shown()
-		|| parts.audio_speed_btn.is_shown();
+		|| parts.audio_speed_btn.is_shown()
+		|| parts.link_ctrls[0].is_shown();
 	need_layout |= set_shown(parts, &parts.action_panel, any_action_visible);
 	need_layout
 }
@@ -976,6 +978,48 @@ fn show_downloaded_buttons(parts: &crate::ui::conversations::ConversationsPanelP
 	need_layout | set_shown(parts, &parts.action_download_btn, false)
 }
 
+/// One link control per link in the message's own text (not the message it
+/// quotes), reading the link preview before the link it belongs to.
+fn update_link_controls(
+	parts: &crate::ui::conversations::ConversationsPanelParts,
+	item: Option<&whatsnap::DisplayItem>,
+) -> bool {
+	let msg = match item {
+		Some(whatsnap::DisplayItem::Single(m)) if !m.is_deleted && !m.is_system() && !m.is_call() => Some(m),
+		_ => None,
+	};
+	thread_local! {
+		static SHOWN_LINKS: std::cell::RefCell<[(String, String); crate::ui::conversations::MAX_LINK_CTRLS]> =
+			Default::default();
+	}
+	let links = msg.map(|m| m.links()).unwrap_or_default();
+	let mut need_layout = false;
+	for (i, ctrl) in parts.link_ctrls.iter().enumerate() {
+		if let (Some(msg), Some(url)) = (msg, links.get(i)) {
+			let label = link_ctrl_text(&msg.link_label(url));
+			need_layout |= SHOWN_LINKS.with_borrow_mut(|shown| {
+				if shown[i].0 == *url && shown[i].1 == label {
+					return false;
+				}
+				ctrl.set_url(url);
+				ctrl.set_label(&label);
+				shown[i] = (url.clone(), label);
+				true
+			});
+			need_layout |= set_shown(parts, ctrl, true);
+		} else {
+			need_layout |= set_shown(parts, ctrl, false);
+		}
+	}
+	need_layout
+}
+
+/// A link control's text: the link markup it is wrapped in can't hold angle
+/// brackets.
+fn link_ctrl_text(label: &str) -> String {
+	label.replace(['<', '>'], " ")
+}
+
 fn update_voice_controls(
 	s: &AppState,
 	parts: &crate::ui::conversations::ConversationsPanelParts,
@@ -1028,19 +1072,20 @@ fn set_shown(parts: &crate::ui::conversations::ConversationsPanelParts, w: &impl
 }
 
 fn focus_in_action_panel(parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
-	[
-		&parts.play_voice_btn,
-		&parts.read_more_btn,
-		&parts.action_retry_btn,
-		&parts.action_cancel_upload_btn,
-		&parts.action_open_btn,
-		&parts.action_save_as_btn,
-		&parts.action_download_btn,
-		&parts.audio_speed_btn,
-		&parts.audio_progress_label,
-	]
-	.iter()
-	.any(|b| b.has_focus())
+	parts.link_ctrls.iter().any(|l| l.has_focus())
+		|| [
+			&parts.play_voice_btn,
+			&parts.read_more_btn,
+			&parts.action_retry_btn,
+			&parts.action_cancel_upload_btn,
+			&parts.action_open_btn,
+			&parts.action_save_as_btn,
+			&parts.action_download_btn,
+			&parts.audio_speed_btn,
+			&parts.audio_progress_label,
+		]
+		.iter()
+		.any(|b| b.has_focus())
 		|| parts.audio_slider.has_focus()
 		|| parts.action_panel.has_focus()
 }

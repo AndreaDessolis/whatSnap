@@ -108,6 +108,14 @@ pub struct ChatMessage {
 	/// WA Web), empty for other messages.
 	#[serde(rename = "mapsUrl", alias = "maps_url", default)]
 	pub maps_url: String,
+	/// The preview a text message carries for its link (title, description
+	/// and the link text it is for), as WA Web's link card shows it.
+	#[serde(rename = "linkTitle", default)]
+	pub link_title: String,
+	#[serde(rename = "linkDescription", default)]
+	pub link_description: String,
+	#[serde(rename = "linkUrl", default)]
+	pub link_url: String,
 	#[serde(rename = "channelStats", alias = "channel_stats", default)]
 	pub channel_stats: String,
 	#[serde(rename = "channelPinned", default)]
@@ -410,6 +418,31 @@ impl ChatMessage {
 			start = at + len;
 		}
 		urls
+	}
+
+	/// What a link of this message reads as when it has focus: the link
+	/// preview's title and description first, then the link itself.
+	pub fn link_label(&self, url: &str) -> String {
+		let has_preview = !(self.link_title.is_empty() && self.link_description.is_empty());
+		if !has_preview || !(same_link(url, &self.link_url) || (self.link_url.is_empty() && self.links().len() == 1)) {
+			return url.to_string();
+		}
+		let mut parts: Vec<String> = Vec::with_capacity(2);
+		for part in [self.link_title.as_str(), self.link_description.as_str()] {
+			let part = clip_chars(part.trim(), 300);
+			if !part.is_empty() && !parts.contains(&part) {
+				parts.push(part);
+			}
+		}
+		let mut label = String::new();
+		for part in parts {
+			label.push_str(&part);
+			if !part.ends_with(['.', '!', '?', '…']) {
+				label.push('.');
+			}
+			label.push(' ');
+		}
+		label + url
 	}
 
 	pub fn first_phone_number(&self) -> Option<(String, String)> {
@@ -1301,6 +1334,25 @@ pub fn is_media_for_album(msg: &ChatMessage) -> bool {
 			|| msg.text.starts_with("[Photo]")
 			|| msg.text.starts_with("[Image]")
 			|| msg.text.starts_with("[Video]"))
+}
+
+/// Whether two spellings name the same link: the preview's matched text may
+/// leave out the scheme, "www." or a trailing slash.
+fn same_link(a: &str, b: &str) -> bool {
+	fn bare(s: &str) -> &str {
+		let s = s.trim();
+		let s = s.strip_prefix("https://").or_else(|| s.strip_prefix("http://")).unwrap_or(s);
+		let s = s.strip_prefix("www.").unwrap_or(s);
+		s.trim_end_matches('/')
+	}
+	!b.trim().is_empty() && bare(a).eq_ignore_ascii_case(bare(b))
+}
+
+fn clip_chars(s: &str, max: usize) -> String {
+	match s.char_indices().nth(max) {
+		Some((at, _)) => format!("{}…", s[..at].trim_end()),
+		None => s.to_string(),
+	}
 }
 
 /// The display item `msg` belongs to when it links to an album already shown,
@@ -2941,6 +2993,28 @@ mod whatsapp_link_tests {
 		);
 		assert_eq!(parse_whatsapp_link("https://www.whatsapp.com/channel/0029VaAbC/123"), channel("0029VaAbC"));
 		assert_eq!(parse_whatsapp_link("https://whatsapp.com/download"), None);
+	}
+
+	#[test]
+	fn link_labels_read_the_preview_first() {
+		let msg = ChatMessage {
+			text: "look https://youtu.be/abc and https://example.com".into(),
+			link_title: "A  video".into(),
+			link_description: "Watch it".into(),
+			link_url: "youtu.be/abc/".into(),
+			..Default::default()
+		};
+		assert_eq!(msg.link_label("https://youtu.be/abc"), "A  video. Watch it. https://youtu.be/abc");
+		assert_eq!(msg.link_label("https://example.com"), "https://example.com");
+		let single = ChatMessage {
+			text: "https://example.com/x".into(),
+			link_title: "Example?".into(),
+			link_description: "Example?".into(),
+			..Default::default()
+		};
+		assert_eq!(single.link_label("https://example.com/x"), "Example? https://example.com/x");
+		let plain = ChatMessage { text: "https://example.com".into(), ..Default::default() };
+		assert_eq!(plain.link_label("https://example.com"), "https://example.com");
 	}
 
 	#[test]

@@ -7907,6 +7907,21 @@ pub fn bind_input_handlers(
 		let _ = tx_open_media.send(UiCommand::OpenMedia);
 	});
 
+	// A link opens like Enter on its message: WhatsApp links in the app,
+	// others in the browser. Consuming the event stops wx's own launch.
+	for link in parts.conversations_parts.link_ctrls {
+		let tx_link = ui_tx.clone();
+		link.bind_internal(EventType::COMMAND_HYPERLINK, move |event| {
+			event.skip(false);
+			let url = link.get_url();
+			if whatsnap::parse_whatsapp_link(&url).is_some() {
+				let _ = tx_link.send(UiCommand::OpenWhatsAppLink(url));
+			} else if !url.is_empty() {
+				crate::platform::shell_open::open_url(&url);
+			}
+		});
+	}
+
 	let tx_save_as = ui_tx.clone();
 	parts.conversations_parts.action_save_as_btn.on_click(move |_| {
 		let _ = tx_save_as.send(UiCommand::SaveMediaAs);

@@ -296,9 +296,10 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 					stickerFavorite = favorites[stickerHash(unwrapMessage(&pbMsg).GetStickerMessage())]
 				}
 			}
-			mapsLink := ""
+			mapsLink, linkTitle, linkDesc, linkURL := "", "", "", ""
 			if isDeleted != 1 {
 				text, mapsLink = storedLocation(text, rawBytes)
+				linkTitle, linkDesc, linkURL = storedLinkPreview(text, rawBytes)
 			}
 			pollResults := ""
 			if strings.HasPrefix(text, "[Poll]") || strings.HasPrefix(text, "[Quiz]") || strings.HasPrefix(text, "[Event]") {
@@ -338,6 +339,9 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 				Expiring:      expiresAt > 0,
 				StickerFav:    stickerFavorite,
 				MapsURL:       mapsLink,
+				LinkTitle:     linkTitle,
+				LinkDesc:      linkDesc,
+				LinkURL:       linkURL,
 				Reactions:     emptyReactions,
 			})
 		}

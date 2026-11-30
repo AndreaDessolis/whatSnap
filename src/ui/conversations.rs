@@ -105,7 +105,13 @@ pub struct ConversationsPanelParts {
 	pub action_open_btn: Button,
 	pub action_save_as_btn: Button,
 	pub action_download_btn: Button,
+	/// The selected message's links, each its own tab stop.
+	pub link_ctrls: [HyperlinkCtrl; MAX_LINK_CTRLS],
 }
+
+/// How many of a message's links get their own tab stop; Enter on the
+/// message still offers all of them.
+pub const MAX_LINK_CTRLS: usize = 5;
 
 /// Gives a list a fixed minimum size, so laying out its panel never asks the
 /// list for its best size. wxListBox works that out by measuring the text of
@@ -806,6 +812,13 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	action_sizer.add(&action_download_btn, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
 	action_download_btn.show(false);
 
+	let link_ctrls: [HyperlinkCtrl; MAX_LINK_CTRLS] = std::array::from_fn(|_| {
+		let link = HyperlinkCtrl::builder(&action_panel).with_label(" ").with_url("https://").build();
+		action_sizer.add(&link, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Bottom, 5);
+		link.show(false);
+		link
+	});
+
 	let audio_speed_btn = Button::builder(&action_panel).with_label("1.0x").build();
 	action_sizer.add(&audio_speed_btn, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
 	audio_speed_btn.show(false);
@@ -1101,5 +1114,6 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 		action_open_btn,
 		action_save_as_btn,
 		action_download_btn,
+		link_ctrls,
 	}
 }

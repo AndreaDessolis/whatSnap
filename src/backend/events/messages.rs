@@ -277,6 +277,13 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							album_id: data.get("albumId").and_then(|m| m.as_str()).unwrap_or("").to_string(),
 							poll_results: data.get("pollResults").and_then(|m| m.as_str()).unwrap_or("").to_string(),
 							maps_url: data.get("mapsUrl").and_then(|m| m.as_str()).unwrap_or("").to_string(),
+							link_title: data.get("linkTitle").and_then(|m| m.as_str()).unwrap_or("").to_string(),
+							link_description: data
+								.get("linkDescription")
+								.and_then(|m| m.as_str())
+								.unwrap_or("")
+								.to_string(),
+							link_url: data.get("linkUrl").and_then(|m| m.as_str()).unwrap_or("").to_string(),
 							..Default::default()
 						});
 						s.messages.push(chat_msg.clone());
