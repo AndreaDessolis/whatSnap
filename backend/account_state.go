@@ -108,6 +108,7 @@ type Account struct {
 	mediaRetryFailures     sync.Map
 	outgoingChatStates     outgoingChatStates
 	pendingAutoOpens       sync.Map
+	rowShapes              rowShapeCache
 	desiredPresenceMu      sync.Mutex
 	desiredPresence        types.Presence
 	sentPresence           types.Presence

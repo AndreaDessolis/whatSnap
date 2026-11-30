@@ -256,6 +256,8 @@ func (acc *Account) migrateDB() error {
 	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_messages_expires_at ON messages(expires_at) WHERE expires_at > 0`)
 	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_message_edits_target ON message_edits(target_id)`)
 	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_messages_starred ON messages(timestamp DESC) WHERE starred = 1`)
+	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_messages_quoted_id ON messages(quoted_id)`)
+	acc.migrateRowVersions()
 
 	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS poll_votes (
 		poll_id TEXT NOT NULL,
