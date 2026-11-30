@@ -151,7 +151,8 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 			COALESCE(quoted_id, ''), COALESCE(quoted_text, ''), COALESCE(quoted_sender, ''), COALESCE(is_edited, 0), COALESCE(is_deleted, 0),
 			COALESCE(sent_at, 0), COALESCE(delivered_at, 0), COALESCE(read_at, 0), COALESCE(played_at, 0), COALESCE(edited_at, 0), COALESCE(starred, 0), COALESCE(album_id, ''),
 			CASE WHEN media_type IN ('voice', 'audio') AND COALESCE(text, '') NOT LIKE '%(%' THEN raw
-				WHEN media_type = 'sticker' THEN raw ELSE NULL END,
+				WHEN media_type = 'sticker' THEN raw
+				WHEN text LIKE '[Location]%' OR text LIKE '[Live Location]%' THEN raw ELSE NULL END,
 			COALESCE(channel_views, 0), COALESCE(channel_reactions, ''), COALESCE(channel_pinned, 0),
 			COALESCE(pinned_until, 0), COALESCE(kept, 0), COALESCE(expires_at, 0)
 		FROM messages WHERE jid IN (` + inClause + `)` + filter
@@ -271,6 +272,10 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 					stickerFavorite = favorites[stickerHash(unwrapMessage(&pbMsg).GetStickerMessage())]
 				}
 			}
+			mapsLink := ""
+			if isDeleted != 1 {
+				text, mapsLink = storedLocation(text, rawBytes)
+			}
 			pollResults := ""
 			if strings.HasPrefix(text, "[Poll]") || strings.HasPrefix(text, "[Quiz]") || strings.HasPrefix(text, "[Event]") {
 				pollResults = acc.pollResultsForMessage(id)
@@ -308,6 +313,7 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 				Kept:          kept,
 				Expiring:      expiresAt > 0,
 				StickerFav:    stickerFavorite,
+				MapsURL:       mapsLink,
 				Reactions:     emptyReactions,
 			})
 		}

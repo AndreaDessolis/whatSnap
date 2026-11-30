@@ -104,6 +104,10 @@ pub struct ChatMessage {
 	pub album_id: String,
 	#[serde(rename = "pollResults", alias = "poll_results", default)]
 	pub poll_results: String,
+	/// Where a received location or live location opens (Google Maps, as in
+	/// WA Web), empty for other messages.
+	#[serde(rename = "mapsUrl", alias = "maps_url", default)]
+	pub maps_url: String,
 	#[serde(rename = "channelStats", alias = "channel_stats", default)]
 	pub channel_stats: String,
 	#[serde(rename = "channelPinned", default)]
@@ -217,6 +221,11 @@ pub fn friendly_preview_text(text: &str) -> String {
 		let loc = i18n::tr("Live location");
 		return if rest.is_empty() { loc.to_string() } else { format!("{loc}: {rest}") };
 	}
+	if let Some(rest) = text.strip_prefix("[Location]") {
+		let rest = rest.trim();
+		let loc = i18n::tr("Location");
+		return if rest.is_empty() { loc.to_string() } else { format!("{loc}: {rest}") };
+	}
 	if let Some(rest) = text.strip_prefix("[Contact]") {
 		let rest = rest.trim();
 		let contact = i18n::tr("Contact");
@@ -240,7 +249,6 @@ pub fn friendly_preview_text(text: &str) -> String {
 		return if translated.is_empty() { quiz.to_string() } else { format!("{quiz}: {translated}") };
 	}
 	match text {
-		"[Location]" => i18n::tr("Location").to_string(),
 		"[Message deleted]" | "[You deleted this message]" | "[This message was deleted]" => {
 			i18n::tr("This message was deleted").to_string()
 		}
@@ -2981,5 +2989,17 @@ mod paste_choices_tests {
 		assert!(AttachKind::paste_choices(&files(&["a.mp3", "b.zip"])).is_empty());
 		assert!(AttachKind::paste_choices(&files(&["a.mp3", "b.png"])).is_empty());
 		assert!(AttachKind::paste_choices(&[]).is_empty());
+	}
+}
+
+#[cfg(test)]
+mod location_preview_tests {
+	use super::friendly_preview_text;
+
+	#[test]
+	fn locations_read_with_their_place() {
+		assert_eq!(friendly_preview_text("[Location]"), "Location");
+		assert_eq!(friendly_preview_text("[Location] India Gate, New Delhi"), "Location: India Gate, New Delhi");
+		assert_eq!(friendly_preview_text("[Live Location] On my way"), "Live location: On my way");
 	}
 }

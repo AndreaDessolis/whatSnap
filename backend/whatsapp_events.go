@@ -338,7 +338,7 @@ func (acc *Account) extractTextRaw(msg *waE2E.Message) string {
 		return "[Audio]" + durationStr
 	}
 	if msg.GetLocationMessage() != nil {
-		return "[Location]"
+		return locationText(msg.GetLocationMessage())
 	}
 	if msg.GetLiveLocationMessage() != nil {
 		if caption := strings.TrimSpace(msg.GetLiveLocationMessage().GetCaption()); caption != "" {
@@ -1953,6 +1953,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 				"quotedText":    quotedText,
 				"quotedSender":  quotedSender,
 				"pollResults":   newPollResults(unwrappedMsg),
+				"mapsUrl":       mapsURL(v.Message),
 				"addressesMe":   chatJID.Server == types.GroupServer && acc.addressesMe(v.Message),
 				"groupSize":     acc.groupSize(chatJID),
 				// The first part of a bot reply (Meta AI, Muse) still being

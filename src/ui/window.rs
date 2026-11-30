@@ -5817,6 +5817,7 @@ pub fn bind_input_handlers(
 			let save_media_id = 3020;
 			let copy_link_id = 3021;
 			let reactions_id = 3022;
+			let open_maps_id = 3023;
 
 			let s = state_ctx.borrow();
 			let chat_jid = s.selected_chat.clone().unwrap_or_default();
@@ -5925,6 +5926,12 @@ pub fn bind_input_handlers(
 			let phone_match = display_item.as_ref().and_then(|item| match item {
 				whatsnap::DisplayItem::Single(m) => m.first_phone_number(),
 				whatsnap::DisplayItem::Album { .. } => None,
+			});
+			let maps_link = display_item.as_ref().and_then(|item| match item {
+				whatsnap::DisplayItem::Single(m) if !m.maps_url.is_empty() && !m.is_deleted => {
+					Some((m.maps_url.clone(), m.text.starts_with("[Live Location]")))
+				}
+				_ => None,
 			});
 
 			let sender_jid = if is_group_chat {
@@ -6107,6 +6114,17 @@ pub fn bind_input_handlers(
 						crate::i18n::tr("Message Num&ber"),
 						crate::i18n::tr("Start a chat with this phone number"),
 					);
+			}
+			if let Some((_, live)) = &maps_link {
+				let (label, help) = if *live {
+					(
+						crate::i18n::tr("Open starting position in &maps"),
+						crate::i18n::tr("Open where this live location started in Google Maps"),
+					)
+				} else {
+					(crate::i18n::tr("Open in &maps"), crate::i18n::tr("Open this location in Google Maps"))
+				};
+				menu_builder = menu_builder.append_item(open_maps_id, label, help);
 			}
 			if reportable_id.is_some() && !is_deleted {
 				menu_builder = menu_builder.append_item(
@@ -6563,6 +6581,10 @@ pub fn bind_input_handlers(
 							msgs_announcer_clone,
 							crate::i18n::tr("Copied phone number to clipboard."),
 						);
+					}
+				} else if id == open_maps_id {
+					if let Some((url, _)) = maps_link.as_ref() {
+						crate::platform::shell_open::open_url(url);
 					}
 				} else if id == message_number_id {
 					if let Some((_, digits)) = phone_match_clone.as_ref() {
@@ -7473,6 +7495,11 @@ pub fn bind_input_handlers(
 									message_id: msg.id.clone(),
 									intent: "view".to_string(),
 								});
+								event.skip(false);
+								return;
+							}
+							if !msg.maps_url.is_empty() && !msg.is_deleted {
+								crate::platform::shell_open::open_url(&msg.maps_url);
 								event.skip(false);
 								return;
 							}

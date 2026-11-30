@@ -252,6 +252,7 @@ type MessageJSON struct {
 	Kept          bool   `json:"kept,omitempty"`
 	Expiring      bool   `json:"expiring,omitempty"`
 	StickerFav    bool   `json:"sticker_favorite,omitempty"`
+	MapsURL       string `json:"mapsUrl,omitempty"`
 	// Always a list, never null: the Rust side's `#[serde(default)]` covers a
 	// missing field but not an explicit null, which would fail to deserialize.
 	Reactions []ReactionInfo `json:"reactions"`
