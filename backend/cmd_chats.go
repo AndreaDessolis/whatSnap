@@ -175,7 +175,8 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 			COALESCE(sent_at, 0), COALESCE(delivered_at, 0), COALESCE(read_at, 0), COALESCE(played_at, 0), COALESCE(edited_at, 0), COALESCE(starred, 0), COALESCE(album_id, ''),
 			CASE WHEN media_type IN ('voice', 'audio') AND COALESCE(text, '') NOT LIKE '%(%' THEN raw
 				WHEN media_type = 'sticker' THEN raw
-				WHEN text LIKE '[Location]%' OR text LIKE '[Live Location]%' THEN raw ELSE NULL END,
+				WHEN text LIKE '[Location]%' OR text LIKE '[Live Location]%' THEN raw
+				WHEN text LIKE '%http%' AND COALESCE(media_type, '') = '' THEN raw ELSE NULL END,
 			COALESCE(channel_views, 0), COALESCE(channel_reactions, ''), COALESCE(channel_pinned, 0),
 			COALESCE(pinned_until, 0), COALESCE(kept, 0), COALESCE(expires_at, 0)
 		FROM messages WHERE jid = ?` + filter

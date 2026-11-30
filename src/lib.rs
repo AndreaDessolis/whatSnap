@@ -424,7 +424,7 @@ impl ChatMessage {
 	/// preview's title and description first, then the link itself.
 	pub fn link_label(&self, url: &str) -> String {
 		let has_preview = !(self.link_title.is_empty() && self.link_description.is_empty());
-		if !has_preview || !(same_link(url, &self.link_url) || (self.link_url.is_empty() && self.links().len() == 1)) {
+		if !has_preview || !(same_link(url, &self.link_url) || self.links().len() == 1) {
 			return url.to_string();
 		}
 		let mut parts: Vec<String> = Vec::with_capacity(2);
