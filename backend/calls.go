@@ -1079,6 +1079,12 @@ func (acc *Account) handleRingParticipant(data []byte) {
 	if call == nil {
 		return
 	}
+	if !ringAllowed(req.CallID, req.JID) {
+		// Holding Enter on Ring repeats the key: one ring is enough, a burst
+		// of offers to one person helps nobody.
+		log.Println("Ignored a repeated ring of a call participant")
+		return
+	}
 	go func() {
 		if err := call.RingParticipant(context.Background(), req.JID); err != nil {
 			log.Println("Failed to ring participant:", err)
@@ -1089,4 +1095,28 @@ func (acc *Account) handleRingParticipant(data []byte) {
 			})
 		}
 	}()
+}
+
+var (
+	lastRingMu sync.Mutex
+	lastRing   = map[string]time.Time{}
+)
+
+// ringAllowed lets one ring through per participant every few seconds.
+func ringAllowed(callID, jid string) bool {
+	const gap = 5 * time.Second
+	lastRingMu.Lock()
+	defer lastRingMu.Unlock()
+	now := time.Now()
+	for key, at := range lastRing {
+		if now.Sub(at) > gap {
+			delete(lastRing, key)
+		}
+	}
+	key := callID + "|" + jid
+	if _, recent := lastRing[key]; recent {
+		return false
+	}
+	lastRing[key] = now
+	return true
 }
