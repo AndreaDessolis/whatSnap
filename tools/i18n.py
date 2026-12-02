@@ -160,6 +160,14 @@ def collect_code_strings():
         for m in re.finditer(LIT, tabs.group(1)):
             found.add(unescape_rust(m.group(0)))
 
+    # Country names, which translate_country_name() looks up in the po file:
+    # the login picker's "Name (+code)" entries and the channel directory's list.
+    for m in re.finditer(r"\(\s*\"(.+?) \(\+\d+\)\"\s*,", open("src/countries.rs", encoding="utf-8").read()):
+        found.add(unescape_rust('"' + m.group(1) + '"'))
+    channels = open("src/ui/dialogs/channel_countries.rs", encoding="utf-8").read()
+    for m in re.finditer(r"\(\s*\"[A-Z]{2}\"\s*,\s*(" + LIT + r")\s*\)", channels):
+        found.add(unescape_rust(m.group(1)))
+
     found.update([
         "Mobile", "iPhone", "Main", "Home fax", "Work fax", "Home", "Work",
         "Pager", "Email", "Description", "Business name",
