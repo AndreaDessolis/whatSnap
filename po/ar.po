@@ -9543,3 +9543,187 @@ msgstr "{}  {}. تم الإبلاغ عنها بواسطة {}"
 #. Country or territory name.
 msgid "Åland Islands"
 msgstr "جزر آلاند"
+
+msgid "&Test Speaker"
+msgstr ""
+
+msgid "1 contact selected."
+msgstr ""
+
+msgid "1 minute"
+msgstr ""
+
+msgid "1.0x (Normal)"
+msgstr ""
+
+msgid "1.5x (Faster)"
+msgstr ""
+
+msgid "10 seconds"
+msgstr ""
+
+msgid "12-hour (2:30 PM)"
+msgstr ""
+
+msgid "15 seconds"
+msgstr ""
+
+msgid "2 seconds"
+msgstr ""
+
+msgid "2.0x (Fastest)"
+msgstr ""
+
+msgid "24-hour (14:30)"
+msgstr ""
+
+msgid "30 seconds"
+msgstr ""
+
+msgid "5 seconds"
+msgstr ""
+
+msgid "About can be at most 139 characters."
+msgstr ""
+
+msgid "Accessibility"
+msgstr ""
+
+msgid "Account & Profile"
+msgstr ""
+
+msgid "Add Participant"
+msgstr ""
+
+msgid "Already blocked"
+msgstr ""
+
+msgid "Block a Contact"
+msgstr ""
+
+msgid "Block {}"
+msgstr ""
+
+msgid "Blocked contacts ({} of {})"
+msgstr ""
+
+msgid "Camera (video calls)"
+msgstr ""
+
+msgid "Change group photo..."
+msgstr ""
+
+msgid "Choose a group photo"
+msgstr ""
+
+msgid "Couldn't add {}: WhatsApp didn't let this call reach them."
+msgstr ""
+
+msgid "Couldn't change that privacy setting on WhatsApp."
+msgstr ""
+
+msgid "Couldn't change the group photo: {}"
+msgstr ""
+
+msgid "Display name can be at most 25 characters."
+msgstr ""
+
+msgid "Display name can't be empty."
+msgstr ""
+
+msgid "End the call before logging out."
+msgstr ""
+
+msgid "Follow phone / language"
+msgstr ""
+
+msgid "Group Photo"
+msgstr ""
+
+msgid "Group photo changed."
+msgstr ""
+
+msgid "Group photo removed."
+msgstr ""
+
+msgid "High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"
+msgstr ""
+
+msgid "Messages you receive in this chat will be read aloud."
+msgstr ""
+
+msgid "Messages you send and receive in this chat will be read aloud."
+msgstr ""
+
+msgid "No contacts selected."
+msgstr ""
+
+msgid "Open in &maps"
+msgstr ""
+
+msgid "Open starting position in &maps"
+msgstr ""
+
+msgid "Open this location in Google Maps"
+msgstr ""
+
+msgid "Open where this live location started in Google Maps"
+msgstr ""
+
+msgid "Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
+msgstr ""
+
+msgid "Received messages only"
+msgstr ""
+
+msgid "Remove group photo..."
+msgstr ""
+
+msgid "Remove the group photo?"
+msgstr ""
+
+msgid "Search blocked contacts"
+msgstr ""
+
+msgid "Search name or number to block"
+msgstr ""
+
+msgid "See you soon!"
+msgstr ""
+
+msgid "Send or cancel the voice message before logging out."
+msgstr ""
+
+msgid "Sent and received messages"
+msgstr ""
+
+msgid "Silenced unknown call from {}"
+msgstr ""
+
+msgid "Silenced unknown call from {}."
+msgstr ""
+
+msgid "Sound files (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|All files (*.*)|*.*"
+msgstr ""
+
+msgid "Status: {}"
+msgstr ""
+
+msgid "Test Call Spea&ker"
+msgstr ""
+
+msgid "WhatsApp doesn't allow Nobody for Groups privacy."
+msgstr ""
+
+msgid "included"
+msgstr ""
+
+msgid "not included"
+msgstr ""
+
+msgid "{} contacts selected."
+msgstr ""
+
+msgid "{} of {} blocked contacts shown."
+msgstr ""
+

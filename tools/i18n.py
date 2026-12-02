@@ -77,6 +77,10 @@ def collect_code_strings():
                 for g in m.groups():
                     if g:
                         found.add(unescape_rust(g))
+        # Also collect arms of `tr(match ... { ... })`.
+        for m in re.finditer(r"i18n::tr(?:_str|_fmt)?\(\s*match\b[^{]+\{(.*?)\}\s*\)", content, re.DOTALL):
+            for arm in re.finditer(r"=>\s*(" + LIT + r")", m.group(1)):
+                found.add(unescape_rust(arm.group(1)))
         # Menu labels and formatting names that tr() gets through a parameter.
         for m in re.finditer(r"label_with_key\(\s*(" + LIT + ")", content):
             found.add(unescape_rust(m.group(1)))
@@ -106,6 +110,12 @@ def collect_code_strings():
     if palette:
         for m in re.finditer(r"\(\s*(" + LIT + r")\s*,", palette.group(1)):
             found.add(unescape_rust(m.group(1)))
+
+    for s in re.findall(
+        r"const\s+BROWSE_WILDCARD\s*:\s*&str\s*=\s*(" + LIT + r");",
+        open("src/audio/sound_file.rs", encoding="utf-8").read(),
+    ):
+        found.add(unescape_rust(s))
 
     for s in re.findall(
         r"const\s+[A-Z0-9_]*SUFFIX\s*:\s*&str\s*=\s*(" + LIT + r");",

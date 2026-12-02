@@ -408,16 +408,23 @@ fn update_template_preview(panel: &Panel, title_field: &TextCtrl, chat_field: &T
 	} else {
 		let title_sample = crate::template::window_title(
 			&title_tpl,
-			&crate::template::WindowTitleVars { app: "whatSnap", account: "Work", chat: "Alex", unread_elsewhere: "" },
+			&crate::template::WindowTitleVars {
+				app: "whatSnap",
+				account: crate::i18n::tr("Work"),
+				chat: "Alex",
+				unread_elsewhere: "",
+			},
 		);
+		let pinned = format!("[{}]", crate::i18n::tr("Pinned"));
+		let unread = crate::i18n::tr_fmt("{} unread messages", &[&2]);
 		let chat_sample = crate::template::chat_row(
 			&chat_tpl,
 			&crate::template::ChatVars {
 				name: "Alex",
-				tags: "[Pinned]",
-				unread: "2 unread messages",
+				tags: &pinned,
+				unread: &unread,
 				time: "10:02 AM",
-				message: "See you soon!",
+				message: crate::i18n::tr("See you soon!"),
 			},
 		);
 		crate::i18n::tr_fmt("Preview — Title: {} | Row: {}", &[&title_sample, &chat_sample])

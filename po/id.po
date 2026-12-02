@@ -134,7 +134,7 @@ msgid "Manage &Lists..."
 msgstr "Kelola &Daftar..."
 
 msgid "Toggle &Mute"
-msgstr "Beralih &Bisukan"
+msgstr "&Bisukan/Bunyikan"
 
 msgid "&End Call"
 msgstr "&Akhiri Panggilan"
@@ -1217,7 +1217,7 @@ msgid "Spelling"
 msgstr "Ejaan"
 
 msgid "Check spelling in the message box (F7 goes to the next mistake)"
-msgstr "Periksa ejaan di kotak pesan (F7 melompat ke kesalahan berikutnya)"
+msgstr "Periksa ejaan di kolom pesan (F7 melompat ke kesalahan berikutnya)"
 
 msgid "Say when a word you type is misspelled"
 msgstr "Bacakan saat kata yang diketik salah eja"
@@ -1520,7 +1520,7 @@ msgid "Experimental: keep the camera on while sharing the screen (applies to the
 msgstr "Eksperimental: biarkan kamera tetap menyala saat berbagi layar (berlaku di panggilan berikutnya)"
 
 msgid "Unlock locked chats with Windows Hello (fingerprint, face or PIN) instead of the secret code"
-msgstr "Buka kunci chat dikunci dengan Windows Hello (sidik jari, wajah, atau PIN) sebagai pengganti kode rahasia"
+msgstr "Buka chat dikunci dengan Windows Hello (sidik jari, wajah, atau PIN) sebagai pengganti kode rahasia"
 
 msgid "Allows unlocking hidden and locked chats using your Windows Hello biometric or PIN credentials."
 msgstr "Memungkinkan membuka chat tersembunyi dan terkunci memakai biometrik atau PIN Windows Hello."
@@ -2627,7 +2627,7 @@ msgid "Enter or paste an emoji:"
 msgstr "Masukkan atau tempel emoji:"
 
 msgid "Enter your WhatsApp Secret Code configured on your phone:"
-msgstr "Masukkan Kode Rahasia WhatsApp yang dikonfigurasi di ponsel Anda:"
+msgstr "Masukkan Kode Rahasia WhatsApp yang diatur di ponsel Anda:"
 
 msgid "Entire screen"
 msgstr "Seluruh layar"
@@ -3122,7 +3122,7 @@ msgid "New, muted"
 msgstr "Baru, dibisukan"
 
 msgid "No Secret Code configured.\n\nTo lock or unlock chats on linked devices, you must first create a Secret Code in WhatsApp on your primary phone:\n\n1. Open WhatsApp on your phone\n2. Go to Settings > Privacy > Chat Lock\n3. Tap 'Secret Code' and set a code.\n\nOnce set, it will sync to this device automatically."
-msgstr "Tidak ada Kode Rahasia yang dikonfigurasikan.\n\nUntuk mengunci atau membuka kunci chat di perangkat tertaut, Anda harus membuat Kode Rahasia terlebih dahulu di WhatsApp pada ponsel utama Anda:\n\n1. Buka WhatsApp di ponsel Anda\n2. Buka Pengaturan > Privasi > Kunci Chat\n3. Ketuk 'Kode Rahasia' dan atur sebuah kode.\n\nSetelah diatur, kode akan disinkronkan ke perangkat ini secara otomatis."
+msgstr "Belum ada Kode Rahasia yang diatur.\n\nUntuk mengunci atau membuka chat di perangkat tertaut, buat Kode Rahasia terlebih dahulu di WhatsApp pada ponsel utama Anda:\n\n1. Buka WhatsApp di ponsel Anda\n2. Buka Setelan > Privasi > Kunci Chat\n3. Ketuk 'Kode Rahasia' lalu atur kodenya.\n\nSetelah diatur, kode akan tersinkron ke perangkat ini otomatis."
 
 msgid "No active call."
 msgstr "Tidak ada panggilan aktif."
@@ -3470,7 +3470,7 @@ msgid "Product details"
 msgstr "Detail produk"
 
 msgid "Product link is in the message box. Add your question and send."
-msgstr "Tautan produk berada di kotak pesan. Tambahkan pertanyaan Anda lalu kirim."
+msgstr "Tautan produk sudah ada di kolom pesan. Tambahkan pertanyaan Anda lalu kirim."
 
 msgid "Put Link in &Message Box"
 msgstr "Masukkan Tautan di Kolom &Pesan"
@@ -4070,7 +4070,7 @@ msgid "This channel is suspended"
 msgstr "Saluran ini ditangguhkan"
 
 msgid "This chat has no message box."
-msgstr "Chat ini tidak memiliki kotak pesan."
+msgstr "Chat ini tidak memiliki kolom pesan."
 
 msgid "This chat has no scheduled messages."
 msgstr "Chat ini tidak memiliki pesan terjadwal."
@@ -6746,181 +6746,181 @@ msgid "Notify about messages in locked chats while they are locked"
 msgstr "Beri tahu pesan di chat terkunci selagi terkunci"
 
 msgid "All {}: {}"
-msgstr ""
+msgstr "Semua {}: {}"
 
 msgid "Answering..."
-msgstr ""
+msgstr "Menjawab..."
 
 msgid "Block"
-msgstr ""
+msgstr "Blokir"
 
 msgid "Block {}?"
-msgstr ""
+msgstr "Blokir {}?"
 
 msgid "Call waiting"
-msgstr ""
+msgstr "Panggilan tunggu"
 
 msgid "Call waiting: {}. {} ends this call and answers it, {} declines it."
-msgstr ""
+msgstr "Panggilan tunggu: {}. {} mengakhiri panggilan ini lalu menjawabnya, {} menolaknya."
 
 msgid "Copy &Link"
-msgstr ""
+msgstr "Salin &Tautan"
 
 msgid "Copy &Link..."
-msgstr ""
+msgstr "Salin &Tautan..."
 
 msgid "Copy Link"
-msgstr ""
+msgstr "Salin Tautan"
 
 msgid "Copy a link in this message to the clipboard"
-msgstr ""
+msgstr "Salin tautan di pesan ini ke papan klip"
 
 msgid "Decline waiting call"
-msgstr ""
+msgstr "Tolak panggilan tunggu"
 
 msgid "Emoji suggestions. {}"
-msgstr ""
+msgstr "Saran emoji. {}"
 
 msgid "End call and answer"
-msgstr ""
+msgstr "Akhiri panggilan dan jawab"
 
 msgid "Go back and forward in voice messages by"
-msgstr ""
+msgstr "Durasi mundur dan maju pesan suara"
 
 msgid "Missed {}."
-msgstr ""
+msgstr "{} tak terjawab."
 
 msgid "Not in your contacts"
-msgstr ""
+msgstr "Tidak ada di kontak Anda"
 
 msgid "Open chats in the message box instead of the message list"
-msgstr ""
+msgstr "Buka chat langsung di kolom pesan, bukan di daftar pesan"
 
 msgid "Reacted with {}."
-msgstr ""
+msgstr "Bereaksi dengan {}."
 
 msgid "Reactio&ns..."
-msgstr ""
+msgstr "&Reaksi..."
 
 msgid "Received"
-msgstr ""
+msgstr "Diterima"
 
 msgid "Received at {}"
-msgstr ""
+msgstr "Diterima pukul {}"
 
 msgid "Report to WhatsApp"
-msgstr ""
+msgstr "Laporkan ke WhatsApp"
 
 msgid "Reset Templates to Default"
-msgstr ""
+msgstr "Kembalikan Templat ke Default"
 
 msgid "Ring"
-msgstr ""
+msgstr "Deringkan"
 
 msgid "Ring {}"
-msgstr ""
+msgstr "Deringkan {}"
 
 msgid "See who reacted to this message, and with what"
-msgstr ""
+msgstr "Lihat siapa saja yang bereaksi pada pesan ini beserta reaksinya"
 
 msgid "Select a link to copy:"
-msgstr ""
+msgstr "Pilih tautan untuk disalin:"
 
 msgid "Select someone who isn't in the call first."
-msgstr ""
+msgstr "Pilih orang yang belum bergabung di panggilan terlebih dahulu."
 
 msgid "Templates"
-msgstr ""
+msgstr "Templat"
 
 msgid "Templates use Jinja syntax, like {{ name }} or {% if unread %}, {{ unread }}{% endif %}. The user manual lists every name you can use."
-msgstr ""
+msgstr "Templat menggunakan sintaks Jinja, misalnya {{ name }} atau {% if unread %}, {{ unread }}{% endif %}. Panduan Pengguna memuat daftar lengkap variabel yang tersedia."
 
 msgid "The {} has a mistake: {}"
-msgstr ""
+msgstr "{} mengandung kesalahan: {}"
 
 msgid "This person won't be able to message or call you. They won't know you blocked or reported them."
-msgstr ""
+msgstr "Orang ini tidak bisa mengirim pesan atau menelepon Anda. Mereka tidak akan tahu bahwa Anda memblokir atau melaporkannya."
 
 msgid "Up Arrow in an empty message box edits your last message"
-msgstr ""
+msgstr "Panah Atas di kolom pesan kosong mengedit pesan terakhir Anda"
 
 msgid "Voice Messages"
-msgstr ""
+msgstr "Pesan Suara"
 
 msgid "Waiting call declined."
-msgstr ""
+msgstr "Panggilan tunggu ditolak."
 
 msgid "WhatsApp receives the last message this business sent you."
-msgstr ""
+msgstr "WhatsApp menerima pesan terakhir yang dikirim bisnis ini kepada Anda."
 
 msgid "WhatsApp receives the last message this person sent you."
-msgstr ""
+msgstr "WhatsApp menerima pesan terakhir yang dikirim orang ini kepada Anda."
 
 msgid "{} isn't on WhatsApp"
-msgstr ""
+msgstr "{} tidak terdaftar di WhatsApp"
 
 msgid "{} off"
-msgstr ""
+msgstr "{} nonaktif"
 
 msgid "{} won't be able to message or call you."
-msgstr ""
+msgstr "{} tidak bisa mengirim pesan atau menelepon Anda."
 
 msgid "{}, sent at {}"
-msgstr ""
+msgstr "{}, dikirim pukul {}"
 
 msgid "Always show the Locked Chats button, even when locked chats are hidden on the phone"
-msgstr ""
+msgstr "Selalu tampilkan tombol Chat Dikunci, meski chat dikunci disembunyikan di ponsel"
 
 msgid "Anyone with the link can join right away."
-msgstr ""
+msgstr "Siapa saja yang memiliki tautan bisa langsung bergabung."
 
 msgid "Joined your call link"
-msgstr ""
+msgstr "Bergabung lewat tautan panggilan Anda"
 
 msgid "New participants will wait until you let them in."
-msgstr ""
+msgstr "Peserta baru akan menunggu sampai Anda mengizinkannya masuk."
 
 msgid "Protect IP address in calls: calls always go through WhatsApp's servers, on all your devices"
-msgstr ""
+msgstr "Lindungi alamat IP saat panggilan: panggilan selalu lewat server WhatsApp di semua perangkat Anda"
 
 msgid "Someone joined your call link"
-msgstr ""
+msgstr "Seseorang bergabung lewat tautan panggilan Anda"
 
 msgid "Stop ringing {}"
-msgstr ""
+msgstr "Hentikan dering {}"
 
 msgid "Stopped ringing {}."
-msgstr ""
+msgstr "Berhenti menderingkan {}."
 
 msgid "Want to join your call link"
-msgstr ""
+msgstr "Ingin bergabung lewat tautan panggilan Anda"
 
 msgid "Wants to join your call link"
-msgstr ""
+msgstr "Ingin bergabung lewat tautan panggilan Anda"
 
 msgid "Add Attachment"
-msgstr ""
+msgstr "Tambah Lampiran"
 
 msgid "Chat list template"
-msgstr ""
+msgstr "Templat daftar chat"
 
 msgid "Say only the status and time"
-msgstr ""
+msgstr "Bacakan status dan waktu saja"
 
 msgid "Video Call"
-msgstr ""
+msgstr "Panggilan Video"
 
 msgid "Voice Call"
-msgstr ""
+msgstr "Panggilan Suara"
 
 msgid "Voice message: go back"
-msgstr ""
+msgstr "Pesan suara: mundur"
 
 msgid "Voice message: go forward"
-msgstr ""
+msgstr "Pesan suara: maju"
 
 msgid "Window title template"
-msgstr ""
+msgstr "Templat judul jendela"
 
 msgid " (including "
 msgstr " (termasuk "
@@ -7910,7 +7910,7 @@ msgid "No votes yet"
 msgstr "Belum ada suara."
 
 msgid "1 chat chosen."
-msgstr ""
+msgstr "1 chat dipilih."
 
 msgid "1 contact excluded."
 msgstr "1 kontak dikecualikan."
@@ -7922,7 +7922,7 @@ msgid "Choose a time at least {} minutes from now and no more than {} days ahead
 msgstr "Pilih waktu minimal {} menit dari sekarang dan paling lambat {} hari ke depan."
 
 msgid "No chats chosen."
-msgstr ""
+msgstr "Tidak ada chat yang dipilih."
 
 msgid "No contacts excluded."
 msgstr "Tidak ada kontak dikecualikan."
@@ -7958,7 +7958,7 @@ msgid "announcements"
 msgstr "pengumuman"
 
 msgid "chosen"
-msgstr ""
+msgstr "dipilih"
 
 msgid "general chat"
 msgstr "chat umum"
@@ -7967,7 +7967,7 @@ msgid "joined"
 msgstr "bergabung"
 
 msgid "not chosen"
-msgstr ""
+msgstr "tidak dipilih"
 
 msgid "not joined"
 msgstr "belum bergabung"
@@ -7997,526 +7997,526 @@ msgid "{} {} of {} messages are scheduled in this chat."
 msgstr "{} {} dari {} pesan dijadwalkan di chat ini."
 
 msgid "{} chats chosen."
-msgstr ""
+msgstr "{} chat dipilih."
 
 msgid "{} contacts excluded."
 msgstr "{} kontak dikecualikan."
 
 msgid "&About whatSnap"
-msgstr ""
+msgstr "&Tentang whatSnap"
 
 msgid "&Accounts..."
-msgstr ""
+msgstr "&Akun..."
 
 msgid "&Bold"
-msgstr ""
+msgstr "&Tebal"
 
 msgid "&Channel info"
-msgstr ""
+msgstr "Info &Saluran"
 
 msgid "&Disappearing messages..."
-msgstr ""
+msgstr "Pesan &Sementara..."
 
 msgid "&Group info"
-msgstr ""
+msgstr "Info &Grup"
 
 msgid "&Help"
-msgstr ""
+msgstr "&Bantuan"
 
 msgid "&Inline Code"
-msgstr ""
+msgstr "&Kode Sebaris"
 
 msgid "&Italic"
-msgstr ""
+msgstr "&Miring"
 
 msgid "&Leave group..."
-msgstr ""
+msgstr "&Keluar dari grup..."
 
 msgid "&Log Out..."
-msgstr ""
+msgstr "&Keluar..."
 
 msgid "&Mute Microphone"
-msgstr ""
+msgstr "&Bisukan Mikrofon"
 
 msgid "&Pinned messages..."
-msgstr ""
+msgstr "Pesan Ter&semat..."
 
 msgid "&Select messages"
-msgstr ""
+msgstr "&Pilih pesan"
 
 msgid "&Strikethrough"
-msgstr ""
+msgstr "&Coret"
 
 msgid "&Unblock contact"
-msgstr ""
+msgstr "&Buka blokir kontak"
 
 msgid "&Video Call"
-msgstr ""
+msgstr "Panggilan &Video"
 
 msgid "&View"
-msgstr ""
+msgstr "&Tampilan"
 
 msgid "&Voice Call"
-msgstr ""
+msgstr "Panggilan &Suara"
 
 msgid "1 contact found."
-msgstr ""
+msgstr "1 kontak ditemukan."
 
 msgid "About whatSnap"
-msgstr ""
+msgstr "Tentang whatSnap"
 
 msgid "Are you sure you want to delete the chat with {}?"
-msgstr ""
+msgstr "Yakin ingin menghapus chat dengan {}?"
 
 msgid "Automatically check unsaved phone numbers on WhatsApp while typing"
-msgstr ""
+msgstr "Periksa nomor telepon yang belum disimpan di WhatsApp secara otomatis saat mengetik"
 
 msgid "Block this contact"
-msgstr ""
+msgstr "Blokir kontak ini"
 
 msgid "Bold"
-msgstr ""
+msgstr "Tebal"
 
 msgid "Browse and send stickers"
-msgstr ""
+msgstr "Telusuri dan kirim stiker"
 
 msgid "Browse the products of this business"
-msgstr ""
+msgstr "Lihat produk dari bisnis ini"
 
 msgid "Business catalo&gue..."
-msgstr ""
+msgstr "&Katalog bisnis..."
 
 msgid "Chat"
-msgstr ""
+msgstr "Chat"
 
 msgid "Chat with {}"
-msgstr ""
+msgstr "Chat dengan {}"
 
 msgid "Check for U&pdates..."
-msgstr ""
+msgstr "Periksa &Pembaruan..."
 
 msgid "Checking {} on WhatsApp..."
-msgstr ""
+msgstr "Memeriksa {} di WhatsApp..."
 
 msgid "Completely close whatSnap, remove from tray, and stop background backend"
-msgstr ""
+msgstr "Tutup whatSnap sepenuhnya, hapus dari baki sistem, dan hentikan backend di latar belakang"
 
 msgid "Confirm Delete Chat"
-msgstr ""
+msgstr "Konfirmasi Hapus Chat"
 
 msgid "Contact details"
-msgstr ""
+msgstr "Detail kontak"
 
 msgid "Could not open the user manual."
-msgstr ""
+msgstr "Tidak bisa membuka Panduan Pengguna."
 
 msgid "Created by {}"
-msgstr ""
+msgstr "Dibuat oleh {}"
 
 msgid "Created by {} on {}"
-msgstr ""
+msgstr "Dibuat oleh {} pada {}"
 
 msgid "Created on {}"
-msgstr ""
+msgstr "Dibuat pada {}"
 
 msgid "Delete all messages in this chat"
-msgstr ""
+msgstr "Hapus semua pesan di chat ini"
 
 msgid "Delete this chat and all its messages"
-msgstr ""
+msgstr "Hapus chat ini beserta semua pesannya"
 
 msgid "Discover and follow new public WhatsApp channels"
-msgstr ""
+msgstr "Cari dan ikuti saluran WhatsApp publik baru"
 
 msgid "E&xit whatSnap"
-msgstr ""
+msgstr "&Tutup whatSnap"
 
 msgid "Editing message"
-msgstr ""
+msgstr "Mengedit pesan"
 
 msgid "Enabling this will keep the Locked Chats button permanently visible in the sidebar on this PC, even when hidden on your phone.\n\nAnyone who can see this screen will know you have locked chats (though opening them will still require your Secret Code or Windows Hello).\n\nDo you want to show the button on this PC?"
-msgstr ""
+msgstr "Jika diaktifkan, tombol Chat Dikunci akan selalu tampil di bilah samping komputer ini, meski disembunyikan di ponsel.\n\nSiapa pun yang melihat layar ini akan tahu bahwa Anda memiliki chat dikunci, meski membukanya tetap memerlukan Kode Rahasia atau Windows Hello.\n\nTampilkan tombol ini di komputer ini?"
 
 msgid "Exit this group"
-msgstr ""
+msgstr "Keluar dari grup ini"
 
 msgid "Explore &Channels..."
-msgstr ""
+msgstr "Telusuri &Saluran..."
 
 msgid "Filter calls by contact name"
-msgstr ""
+msgstr "Saring panggilan berdasarkan nama kontak"
 
 msgid "Filter channels by name"
-msgstr ""
+msgstr "Saring saluran berdasarkan nama"
 
 msgid "Filter status updates by contact name"
-msgstr ""
+msgstr "Saring pembaruan status berdasarkan nama kontak"
 
 msgid "Format selected text as bold with *"
-msgstr ""
+msgstr "Format teks terpilih menjadi tebal dengan *"
 
 msgid "Format selected text as italic with _"
-msgstr ""
+msgstr "Format teks terpilih menjadi miring dengan _"
 
 msgid "Format selected text as monospace inline code with `"
-msgstr ""
+msgstr "Format teks terpilih menjadi kode sebaris dengan `"
 
 msgid "Format selected text with strikethrough with ~"
-msgstr ""
+msgstr "Format teks terpilih menjadi coret dengan ~"
 
 msgid "From WhatsApp link"
-msgstr ""
+msgstr "Dari tautan WhatsApp"
 
 msgid "Go to d&ate..."
-msgstr ""
+msgstr "Buka &tanggal..."
 
 msgid "Group &Video Call"
-msgstr ""
+msgstr "Panggilan &Video Grup"
 
 msgid "Group &Voice Call"
-msgstr ""
+msgstr "Panggilan &Suara Grup"
 
 msgid "Group overview"
-msgstr ""
+msgstr "Ringkasan grup"
 
 msgid "Help"
-msgstr ""
+msgstr "Bantuan"
 
 msgid "Hide phone numbers for saved contacts: show only name and About status"
-msgstr ""
+msgstr "Sembunyikan nomor telepon kontak tersimpan: tampilkan nama dan Info Tentang saja"
 
 msgid "Information about whatSnap application"
-msgstr ""
+msgstr "Informasi tentang aplikasi whatSnap"
 
 msgid "Inline code"
-msgstr ""
+msgstr "Kode sebaris"
 
 msgid "Italic"
-msgstr ""
+msgstr "Miring"
 
 msgid "Jump to the messages of a date in this chat"
-msgstr ""
+msgstr "Lompat ke pesan pada tanggal tertentu di chat ini"
 
 msgid "List recent chats first in New Chat"
-msgstr ""
+msgstr "Tampilkan chat terbaru lebih dulu di Chat Baru"
 
 msgid "Message from {} ({})"
-msgstr ""
+msgstr "Pesan dari {} ({})"
 
 msgid "Message yourself"
-msgstr ""
+msgstr "Kirim pesan ke diri sendiri"
 
 msgid "Meta AI"
-msgstr ""
+msgstr "Meta AI"
 
 msgid "More options"
-msgstr ""
+msgstr "Opsi lainnya"
 
 msgid "Mute or unmute the microphone during the active call"
-msgstr ""
+msgstr "Bisukan atau bunyikan mikrofon selama panggilan berlangsung"
 
 msgid "New Chat & Contacts"
-msgstr ""
+msgstr "Chat Baru & Kontak"
 
 msgid "No contacts found."
-msgstr ""
+msgstr "Kontak tidak ditemukan."
 
 msgid "Open whatSnap's GitHub repository in your browser"
-msgstr ""
+msgstr "Buka repositori GitHub whatSnap di browser"
 
 msgid "Pick an emoji to insert"
-msgstr ""
+msgstr "Pilih emoji untuk disisipkan"
 
 msgid "Please wait"
-msgstr ""
+msgstr "Harap tunggu"
 
 msgid "Read the whatSnap user manual"
-msgstr ""
+msgstr "Baca Panduan Pengguna whatSnap"
 
 msgid "Report this contact or group"
-msgstr ""
+msgstr "Laporkan kontak atau grup ini"
 
 msgid "Sc&heduled messages..."
-msgstr ""
+msgstr "Pesan Ter&jadwal..."
 
 msgid "Search &Archived Chats"
-msgstr ""
+msgstr "Cari Chat Di&arsipkan"
 
 msgid "Search &Calls"
-msgstr ""
+msgstr "Cari &Panggilan"
 
 msgid "Search &Chats"
-msgstr ""
+msgstr "Cari &Chat"
 
 msgid "Search &Chats\tCtrl+/"
-msgstr ""
+msgstr "Cari &Chat\tCtrl+/"
 
 msgid "Search &Starred Messages"
-msgstr ""
+msgstr "Cari Pesan Ber&bintang"
 
 msgid "Search &Status"
-msgstr ""
+msgstr "Cari &Status"
 
 msgid "Search C&hannels"
-msgstr ""
+msgstr "Cari &Saluran"
 
 msgid "Search Comm&unities"
-msgstr ""
+msgstr "Cari &Komunitas"
 
 msgid "Search chats and messages"
-msgstr ""
+msgstr "Cari chat dan pesan"
 
 msgid "Search members (showing {} of {})"
-msgstr ""
+msgstr "Cari anggota (menampilkan {} dari {})"
 
 msgid "Search members ({} total)"
-msgstr ""
+msgstr "Cari anggota (total {})"
 
 msgid "Select multiple messages to copy, forward, or delete"
-msgstr ""
+msgstr "Pilih beberapa pesan untuk disalin, diteruskan, atau dihapus"
 
 msgid "Set timer for messages to disappear"
-msgstr ""
+msgstr "Atur timer pesan sementara"
 
 msgid "Show Locked Chats Button"
-msgstr ""
+msgstr "Tampilkan Tombol Chat Dikunci"
 
 msgid "Show contact's About (status) in New Chat"
-msgstr ""
+msgstr "Tampilkan Info Tentang kontak di Chat Baru"
 
 msgid "Start a video call with this conversation"
-msgstr ""
+msgstr "Mulai panggilan video di percakapan ini"
 
 msgid "Start a voice call with this conversation"
-msgstr ""
+msgstr "Mulai panggilan suara di percakapan ini"
 
 msgid "Strikethrough"
-msgstr ""
+msgstr "Coret"
 
 msgid "Un&mute Microphone"
-msgstr ""
+msgstr "&Bunyikan Mikrofon"
 
 msgid "Unblock this contact"
-msgstr ""
+msgstr "Buka blokir kontak ini"
 
 msgid "View"
-msgstr ""
+msgstr "Tampilan"
 
 msgid "View &GitHub Repository..."
-msgstr ""
+msgstr "Buka Repositori &GitHub..."
 
 msgid "View information about this chat"
-msgstr ""
+msgstr "Lihat informasi chat ini"
 
 msgid "online"
-msgstr ""
+msgstr "online"
 
 msgid "whatSnap &User Manual"
-msgstr ""
+msgstr "&Panduan Pengguna whatSnap"
 
 msgid "whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual."
-msgstr ""
+msgstr "whatSnap v{} ({}-{})\n\nKlien pendamping WhatsApp untuk Windows yang cepat, ringan, dan aksesibel.\n\nRepositori:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nPelaporan Masalah:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nTekan F1 untuk membaca Panduan Pengguna."
 
 msgid "{} (You)"
-msgstr ""
+msgstr "{} (Anda)"
 
 msgid "{} contacts found."
-msgstr ""
+msgstr "{} kontak ditemukan."
 
 msgid "{} is not on WhatsApp"
-msgstr ""
+msgstr "{} tidak terdaftar di WhatsApp"
 
 msgid "1 excluded"
-msgstr ""
+msgstr "1 dikecualikan"
 
 msgid "Active account"
-msgstr ""
+msgstr "Akun aktif"
 
 msgid "Cached media: Checking..."
-msgstr ""
+msgstr "Cache media: Memeriksa..."
 
 msgid "Cached media: Empty (0 files)"
-msgstr ""
+msgstr "Cache media: Kosong (0 file)"
 
 msgid "Cached media: {} (1 file)"
-msgstr ""
+msgstr "Cache media: {} (1 file)"
 
 msgid "Cached media: {} ({} files)"
-msgstr ""
+msgstr "Cache media: {} ({} file)"
 
 msgid "Change Profile Photo (Checking...)..."
-msgstr ""
+msgstr "Ubah Foto Profil (Memeriksa...)..."
 
 msgid "Change Profile Photo (Photo set)..."
-msgstr ""
+msgstr "Ubah Foto Profil (Foto terpasang)..."
 
 msgid "Chat Activity Announcements"
-msgstr ""
+msgstr "Pengumuman Aktivitas Chat"
 
 msgid "Chat list template error: {}"
-msgstr ""
+msgstr "Kesalahan templat daftar chat: {}"
 
 msgid "Choose Contacts Excluded From About ({})..."
-msgstr ""
+msgstr "Pilih Kontak Dikecualikan dari Info Tentang ({})..."
 
 msgid "Choose Contacts Excluded From Groups ({})..."
-msgstr ""
+msgstr "Pilih Kontak Dikecualikan dari Grup ({})..."
 
 msgid "Choose Contacts Excluded From Last Seen ({})..."
-msgstr ""
+msgstr "Pilih Kontak Dikecualikan dari Terakhir Dilihat ({})..."
 
 msgid "Choose Contacts Excluded From Profile Photo ({})..."
-msgstr ""
+msgstr "Pilih Kontak Dikecualikan dari Foto Profil ({})..."
 
 msgid "Clear 1 cached media file ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
-msgstr ""
+msgstr "Hapus 1 file cache media ({}) untuk akun ini?\n\nChat Anda tetap utuh, dan media masih bisa diunduh ulang saat dibuka."
 
 msgid "Clear Media Cache"
-msgstr ""
+msgstr "Bersihkan Cache Media"
 
 msgid "Clear Media Cache (Empty)..."
-msgstr ""
+msgstr "Bersihkan Cache Media (Kosong)..."
 
 msgid "Clear Media Cache ({})..."
-msgstr ""
+msgstr "Bersihkan Cache Media ({})..."
 
 msgid "Clear Media Cache..."
-msgstr ""
+msgstr "Bersihkan Cache Media..."
 
 msgid "Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
-msgstr ""
+msgstr "Hapus {} file cache media ({}) untuk akun ini?\n\nChat Anda tetap utuh, dan media masih bisa diunduh ulang saat dibuka."
 
 msgid "Cleared {} cached media files ({} currently in use could not be removed)."
-msgstr ""
+msgstr "{} file cache media dibersihkan ({} sedang dipakai sehingga tidak bisa dihapus)."
 
 msgid "Cleared {} cached media files."
-msgstr ""
+msgstr "{} file cache media dibersihkan."
 
 msgid "Clock Format"
-msgstr ""
+msgstr "Format Jam"
 
 msgid "Current version: {} ({})"
-msgstr ""
+msgstr "Versi saat ini: {} ({})"
 
 msgid "Default playback speed"
-msgstr ""
+msgstr "Kecepatan pemutaran default"
 
 msgid "Display Name"
-msgstr ""
+msgstr "Nama Tampilan"
 
 msgid "Group video call with"
-msgstr ""
+msgstr "Panggilan video grup dengan"
 
 msgid "Group voice call with"
-msgstr ""
+msgstr "Panggilan suara grup dengan"
 
 msgid "Live Message Announcements"
-msgstr ""
+msgstr "Pengumuman Pesan Langsung"
 
 msgid "Local Media Cache"
-msgstr ""
+msgstr "Cache Media Lokal"
 
 msgid "Log Out Active Account..."
-msgstr ""
+msgstr "Keluar dari Akun Aktif..."
 
 msgid "Manage Blocked Contacts (1 blocked)..."
-msgstr ""
+msgstr "Kelola Kontak Diblokir (1 diblokir)..."
 
 msgid "Manage Blocked Contacts (None blocked)..."
-msgstr ""
+msgstr "Kelola Kontak Diblokir (Tidak ada)..."
 
 msgid "Manage Blocked Contacts ({} blocked)..."
-msgstr ""
+msgstr "Kelola Kontak Diblokir ({} diblokir)..."
 
 msgid "Managed on your phone: Checking..."
-msgstr ""
+msgstr "Dikelola di ponsel Anda: Memeriksa..."
 
 msgid "Managed on your phone: Connect to check Strict account settings and Unknown message blocking."
-msgstr ""
+msgstr "Dikelola di ponsel Anda: Hubungkan untuk memeriksa setelan akun ketat dan pemblokiran pesan dari akun tak dikenal."
 
 msgid "Managed on your phone: Strict account settings: {} | Block unknown account messages: {}"
-msgstr ""
+msgstr "Dikelola di ponsel Anda: Setelan akun ketat: {} | Blokir pesan dari akun tak dikenal: {}"
 
 msgid "Navigation & Layout"
-msgstr ""
+msgstr "Navigasi & Tata Letak"
 
 msgid "Open Media Cache Folder..."
-msgstr ""
+msgstr "Buka Folder Cache Media..."
 
 msgid "Play the next voice message automatically"
-msgstr ""
+msgstr "Putar pesan suara berikutnya secara otomatis"
 
 msgid "Preview — Title: {} | Row: {}"
-msgstr ""
+msgstr "Pratinjau: Judul: {} | Baris: {}"
 
 msgid "Profile photo: Checking..."
-msgstr ""
+msgstr "Foto profil: Memeriksa..."
 
 msgid "Profile photo: No photo set"
-msgstr ""
+msgstr "Foto profil: Belum dipasang"
 
 msgid "Profile photo: Set"
-msgstr ""
+msgstr "Foto profil: Terpasang"
 
 msgid "Profile photo: Unavailable while offline"
-msgstr ""
+msgstr "Foto profil: Tidak tersedia saat offline"
 
 msgid "Quiet Hours"
-msgstr ""
+msgstr "Jam Tenang"
 
 msgid "Read messages aloud in the open chat (Alt+L changes it for one chat)"
-msgstr ""
+msgstr "Bacakan pesan di chat yang terbuka (Alt+L mengubahnya untuk satu chat)"
 
 msgid "Read messages aloud while this chat is open (Alt+L)"
-msgstr ""
+msgstr "Bacakan pesan saat chat ini terbuka (Alt+L)"
 
 msgid "Reset All Settings to Defaults..."
-msgstr ""
+msgstr "Kembalikan Semua Setelan ke Default..."
 
 msgid "Reset Settings"
-msgstr ""
+msgstr "Atur Ulang Setelan"
 
 msgid "Reset all local whatSnap preferences (notifications, chats, accessibility, audio/video devices, templates, and shortcuts) to their defaults?\n\nYour linked accounts, chats, and WhatsApp privacy settings will not be changed."
-msgstr ""
+msgstr "Kembalikan semua preferensi lokal whatSnap (notifikasi, chat, aksesibilitas, perangkat audio/video, templat, dan pintasan) ke default?\n\nAkun tertaut, chat, dan setelan privasi WhatsApp Anda tidak akan berubah."
 
 msgid "Select contacts"
-msgstr ""
+msgstr "Pilih kontak"
 
 msgid "Session"
-msgstr ""
+msgstr "Sesi"
 
 msgid "Set Profile Photo (No photo set)..."
-msgstr ""
+msgstr "Pasang Foto Profil (Belum ada foto)..."
 
 msgid "Settings Backup & Reset"
-msgstr ""
+msgstr "Cadangan & Atur Ulang Setelan"
 
 msgid "Shortcuts & Windows Integration"
-msgstr ""
+msgstr "Pintasan & Integrasi Windows"
 
 msgid "Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
-msgstr ""
+msgstr "Langsung berlaku, termasuk saat sedang menelepon, agar Anda bisa mendengar perbedaannya; Simpan untuk menerapkan dan Batal untuk mengembalikan. Suara mikrofon dikirim apa adanya (tanpa peredam gema, penghapus bising, volume otomatis, atau pembatas level, dan level mikrofon dibiarkan apa adanya), serta suara lawan bicara diputar tanpa penjernihan suara atau perluasan bandwidth."
 
 msgid "This is the only account in whatSnap. To unlink it, use Log Out."
-msgstr ""
+msgstr "Ini satu-satunya akun di whatSnap. Untuk memutus tautannya, pilih Keluar."
 
 msgid "Time Format"
-msgstr ""
+msgstr "Format Waktu"
 
 msgid "Unavailable"
-msgstr ""
+msgstr "Tidak tersedia"
 
 msgid "Unsaved Changes"
-msgstr ""
+msgstr "Perubahan Belum Disimpan"
 
 msgid "Window title template error: {}"
-msgstr ""
+msgstr "Kesalahan templat judul jendela: {}"
 
 msgid "You have unsaved changes in Settings. Leave without saving?"
-msgstr ""
+msgstr "Ada perubahan di Setelan yang belum disimpan. Keluar tanpa menyimpan?"
 
 msgid "{} excluded"
-msgstr ""
+msgstr "{} dikecualikan"
 
   msgid "AM"
 msgstr "AM"
@@ -8524,62 +8524,185 @@ msgstr "AM"
 msgid "PM"
 msgstr "PM"
 msgid "&Test Speaker"
-msgstr ""
+msgstr "&Uji Speaker"
 
 msgid "1 minute"
-msgstr ""
+msgstr "1 menit"
 
 msgid "1.0x (Normal)"
-msgstr ""
+msgstr "1.0x (Normal)"
 
 msgid "1.5x (Faster)"
-msgstr ""
+msgstr "1.5x (Lebih cepat)"
 
 msgid "10 seconds"
-msgstr ""
+msgstr "10 detik"
 
 msgid "12-hour (2:30 PM)"
-msgstr ""
+msgstr "12 jam (2:30 PM)"
 
 msgid "15 seconds"
-msgstr ""
+msgstr "15 detik"
 
 msgid "2 seconds"
-msgstr ""
+msgstr "2 detik"
 
 msgid "2.0x (Fastest)"
-msgstr ""
+msgstr "2.0x (Tercepat)"
 
 msgid "24-hour (14:30)"
-msgstr ""
+msgstr "24 jam (14:30)"
 
 msgid "30 seconds"
-msgstr ""
+msgstr "30 detik"
 
 msgid "5 seconds"
-msgstr ""
+msgstr "5 detik"
 
 msgid "Accessibility"
-msgstr ""
+msgstr "Aksesibilitas"
 
 msgid "Account & Profile"
-msgstr ""
+msgstr "Akun & Profil"
 
 msgid "Camera (video calls)"
-msgstr ""
+msgstr "Kamera (panggilan video)"
 
 msgid "Follow phone / language"
-msgstr ""
+msgstr "Ikuti ponsel / bahasa"
 
 msgid "Received messages only"
-msgstr ""
+msgstr "Pesan masuk saja"
 
 msgid "Sent and received messages"
-msgstr ""
+msgstr "Pesan terkirim dan masuk"
 
 msgid "Test Call Spea&ker"
-msgstr ""
+msgstr "Uji Spea&ker Panggilan"
 
 msgid "Status: {}"
-msgstr ""
+msgstr "Status: {}"
+
+msgid "1 contact selected."
+msgstr "1 kontak dipilih."
+
+msgid "About can be at most 139 characters."
+msgstr "Info Tentang maksimal 139 karakter."
+
+msgid "Add Participant"
+msgstr "Tambah Peserta"
+
+msgid "Already blocked"
+msgstr "Sudah diblokir"
+
+msgid "Block a Contact"
+msgstr "Blokir Kontak"
+
+msgid "Block {}"
+msgstr "Blokir {}"
+
+msgid "Blocked contacts ({} of {})"
+msgstr "Kontak diblokir ({} dari {})"
+
+msgid "Change group photo..."
+msgstr "Ubah foto grup..."
+
+msgid "Choose a group photo"
+msgstr "Pilih foto grup"
+
+msgid "Couldn't add {}: WhatsApp didn't let this call reach them."
+msgstr "Tidak bisa menambahkan {}: WhatsApp tidak mengizinkan panggilan ini menjangkau mereka."
+
+msgid "Couldn't change that privacy setting on WhatsApp."
+msgstr "Tidak bisa mengubah setelan privasi itu di WhatsApp."
+
+msgid "Couldn't change the group photo: {}"
+msgstr "Tidak bisa mengubah foto grup: {}"
+
+msgid "Display name can be at most 25 characters."
+msgstr "Nama tampilan maksimal 25 karakter."
+
+msgid "Display name can't be empty."
+msgstr "Nama tampilan tidak boleh kosong."
+
+msgid "End the call before logging out."
+msgstr "Akhiri panggilan sebelum keluar."
+
+msgid "Group Photo"
+msgstr "Foto Grup"
+
+msgid "Group photo changed."
+msgstr "Foto grup diubah."
+
+msgid "Group photo removed."
+msgstr "Foto grup dihapus."
+
+msgid "High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"
+msgstr "Kontras Tinggi dinyalakan atau dimatikan di Windows. Mulai ulang whatSnap sekarang agar warnanya menyesuaikan?"
+
+msgid "Messages you receive in this chat will be read aloud."
+msgstr "Pesan masuk di chat ini akan dibacakan."
+
+msgid "Messages you send and receive in this chat will be read aloud."
+msgstr "Pesan terkirim dan masuk di chat ini akan dibacakan."
+
+msgid "No contacts selected."
+msgstr "Tidak ada kontak yang dipilih."
+
+msgid "Open in &maps"
+msgstr "Buka di &peta"
+
+msgid "Open starting position in &maps"
+msgstr "Buka posisi awal di &peta"
+
+msgid "Open this location in Google Maps"
+msgstr "Buka lokasi ini di Google Maps"
+
+msgid "Open where this live location started in Google Maps"
+msgstr "Buka titik awal lokasi terkini ini di Google Maps"
+
+msgid "Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
+msgstr "Gambar (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
+
+msgid "Remove group photo..."
+msgstr "Hapus foto grup..."
+
+msgid "Remove the group photo?"
+msgstr "Hapus foto grup?"
+
+msgid "Search blocked contacts"
+msgstr "Cari kontak diblokir"
+
+msgid "Search name or number to block"
+msgstr "Cari nama atau nomor untuk diblokir"
+
+msgid "See you soon!"
+msgstr "Sampai jumpa!"
+
+msgid "Send or cancel the voice message before logging out."
+msgstr "Kirim atau batalkan pesan suara sebelum keluar."
+
+msgid "Silenced unknown call from {}"
+msgstr "Panggilan tak dikenal dari {} dibisukan"
+
+msgid "Silenced unknown call from {}."
+msgstr "Panggilan tak dikenal dari {} dibisukan."
+
+msgid "Sound files (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|All files (*.*)|*.*"
+msgstr "File suara (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|Semua file (*.*)|*.*"
+
+msgid "WhatsApp doesn't allow Nobody for Groups privacy."
+msgstr "WhatsApp tidak mengizinkan pilihan Tidak Ada untuk privasi Grup."
+
+msgid "included"
+msgstr "disertakan"
+
+msgid "not included"
+msgstr "tidak disertakan"
+
+msgid "{} contacts selected."
+msgstr "{} kontak dipilih."
+
+msgid "{} of {} blocked contacts shown."
+msgstr "{} dari {} kontak diblokir ditampilkan."
 

@@ -683,6 +683,9 @@ msgstr ""
 msgid "1 contact found."
 msgstr ""
 
+msgid "1 contact selected."
+msgstr ""
+
 msgid "1 emoji: {}"
 msgstr ""
 
@@ -812,6 +815,9 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+msgid "About can be at most 139 characters."
+msgstr ""
+
 msgid "About this channel"
 msgstr ""
 
@@ -873,6 +879,9 @@ msgid "Add Contact"
 msgstr ""
 
 msgid "Add Existing Group"
+msgstr ""
+
+msgid "Add Participant"
 msgstr ""
 
 msgid "Add attachment"
@@ -987,6 +996,9 @@ msgid "Allow guests"
 msgstr ""
 
 msgid "Allow multiple answers"
+msgstr ""
+
+msgid "Already blocked"
 msgstr ""
 
 msgid "Also save to my phone's WhatsApp contacts"
@@ -1160,6 +1172,9 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
+msgid "Block a Contact"
+msgstr ""
+
 msgid "Block a contact..."
 msgstr ""
 
@@ -1167,6 +1182,9 @@ msgid "Block contact..."
 msgstr ""
 
 msgid "Block this contact"
+msgstr ""
+
+msgid "Block {}"
 msgstr ""
 
 msgid "Block {}?"
@@ -1179,6 +1197,9 @@ msgid "Blocked contact"
 msgstr ""
 
 msgid "Blocked contacts"
+msgstr ""
+
+msgid "Blocked contacts ({} of {})"
 msgstr ""
 
 msgid "Blocked contacts ({})"
@@ -1448,6 +1469,9 @@ msgstr ""
 msgid "Change Profile Photo (Photo set)..."
 msgstr ""
 
+msgid "Change group photo..."
+msgstr ""
+
 msgid "Change owner"
 msgstr ""
 
@@ -1655,6 +1679,9 @@ msgstr ""
 msgid "Choose a folder to save the files into"
 msgstr ""
 
+msgid "Choose a group photo"
+msgstr ""
+
 msgid "Choose a new picture for the channel"
 msgstr ""
 
@@ -1683,9 +1710,6 @@ msgid "Choose an emoji to insert:"
 msgstr ""
 
 msgid "Choose at least one chat to send to."
-msgstr ""
-
-msgid "Choose at least one contact to exclude."
 msgstr ""
 
 msgid "Choose at least one contact to share with."
@@ -1955,6 +1979,9 @@ msgstr ""
 msgid "Couldn't add {}"
 msgstr ""
 
+msgid "Couldn't add {}: WhatsApp didn't let this call reach them."
+msgstr ""
+
 msgid "Couldn't add {}: WhatsApp hasn't sent the call details needed to invite someone yet. Try again in a moment."
 msgstr ""
 
@@ -1994,6 +2021,9 @@ msgstr ""
 msgid "Couldn't change muted status updates: {}"
 msgstr ""
 
+msgid "Couldn't change that privacy setting on WhatsApp."
+msgstr ""
+
 msgid "Couldn't change the channel's admins: {}"
 msgstr ""
 
@@ -2001,6 +2031,9 @@ msgid "Couldn't change the channel: {}"
 msgstr ""
 
 msgid "Couldn't change the default message timer: {}"
+msgstr ""
+
+msgid "Couldn't change the group photo: {}"
 msgstr ""
 
 msgid "Couldn't change this channel's mute setting: {}"
@@ -2516,6 +2549,12 @@ msgstr ""
 msgid "Display Name"
 msgstr ""
 
+msgid "Display name can be at most 25 characters."
+msgstr ""
+
+msgid "Display name can't be empty."
+msgstr ""
+
 msgid "Do&wnload Contact..."
 msgstr ""
 
@@ -2679,6 +2718,9 @@ msgid "End call and answer"
 msgstr ""
 
 msgid "End the active call"
+msgstr ""
+
+msgid "End the call before logging out."
 msgstr ""
 
 msgid "End the call before switching accounts."
@@ -2957,6 +2999,9 @@ msgstr ""
 msgid "Group Invite"
 msgstr ""
 
+msgid "Group Photo"
+msgstr ""
+
 msgid "Group added to the community."
 msgstr ""
 
@@ -2988,6 +3033,12 @@ msgid "Group notifications: show notifications for new group messages"
 msgstr ""
 
 msgid "Group overview"
+msgstr ""
+
+msgid "Group photo changed."
+msgstr ""
+
+msgid "Group photo removed."
 msgstr ""
 
 msgid "Group removed from the community."
@@ -3060,6 +3111,9 @@ msgid "Hide phone numbers for saved contacts: show only name and About status"
 msgstr ""
 
 msgid "Hide phone numbers in groups: show Unknown member for people with no saved name or profile name"
+msgstr ""
+
+msgid "High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"
 msgstr ""
 
 msgid "Home"
@@ -3686,6 +3740,12 @@ msgstr ""
 msgid "Messages members reported to the admins"
 msgstr ""
 
+msgid "Messages you receive in this chat will be read aloud."
+msgstr ""
+
+msgid "Messages you send and receive in this chat will be read aloud."
+msgstr ""
+
 msgid "Messaging & Navigation"
 msgstr ""
 
@@ -3872,6 +3932,9 @@ msgstr ""
 msgid "New message"
 msgstr ""
 
+msgid "New messages in this chat won't be read aloud."
+msgstr ""
+
 msgid "New participants will wait until you let them in."
 msgstr ""
 
@@ -3933,6 +3996,9 @@ msgid "No contacts excluded."
 msgstr ""
 
 msgid "No contacts found."
+msgstr ""
+
+msgid "No contacts selected."
 msgstr ""
 
 msgid "No emoji found."
@@ -4199,7 +4265,13 @@ msgstr ""
 msgid "Open in &another app"
 msgstr ""
 
+msgid "Open in &maps"
+msgstr ""
+
 msgid "Open settings"
+msgstr ""
+
+msgid "Open starting position in &maps"
 msgstr ""
 
 msgid "Open the chat at this message"
@@ -4214,7 +4286,13 @@ msgstr ""
 msgid "Open this file"
 msgstr ""
 
+msgid "Open this location in Google Maps"
+msgstr ""
+
 msgid "Open whatSnap's GitHub repository in your browser"
+msgstr ""
+
+msgid "Open where this live location started in Google Maps"
 msgstr ""
 
 msgid "Open your chat with this member"
@@ -4379,7 +4457,7 @@ msgstr ""
 msgid "Picture: {} (change...)"
 msgstr ""
 
-msgid "Pictures (*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.gif"
+msgid "Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
 msgstr ""
 
 msgid "Pictures|*.jpg;*.jpeg;*.png;*.gif"
@@ -4811,6 +4889,9 @@ msgstr ""
 msgid "Remove from fa&vorites"
 msgstr ""
 
+msgid "Remove group photo..."
+msgstr ""
+
 msgid "Remove my reaction ({})"
 msgstr ""
 
@@ -4821,6 +4902,9 @@ msgid "Remove reaction"
 msgstr ""
 
 msgid "Remove the channel's picture"
+msgstr ""
+
+msgid "Remove the group photo?"
 msgstr ""
 
 msgid "Remove this member from the group"
@@ -5186,7 +5270,7 @@ msgstr ""
 msgid "Search a contact to add to the call, then press Enter"
 msgstr ""
 
-msgid "Search a contact to block, then press Enter"
+msgid "Search blocked contacts"
 msgstr ""
 
 msgid "Search channels, then press Enter"
@@ -5232,6 +5316,9 @@ msgid "Search members ({} total)"
 msgstr ""
 
 msgid "Search name or number"
+msgstr ""
+
+msgid "Search name or number to block"
 msgstr ""
 
 msgid "Search or start a new chat"
@@ -5292,6 +5379,9 @@ msgid "See who reacted to this post"
 msgstr ""
 
 msgid "See who voted for each option"
+msgstr ""
+
+msgid "See you soon!"
 msgstr ""
 
 msgid "See, send now or delete the open chat's scheduled messages"
@@ -5409,6 +5499,9 @@ msgid "Send message history to {}?\n\n{} will get {} from this group."
 msgstr ""
 
 msgid "Send now"
+msgstr ""
+
+msgid "Send or cancel the voice message before logging out."
 msgstr ""
 
 msgid "Send or cancel the voice message before switching accounts."
@@ -5597,6 +5690,12 @@ msgstr ""
 msgid "Silence Unknown Callers"
 msgstr ""
 
+msgid "Silenced unknown call from {}"
+msgstr ""
+
+msgid "Silenced unknown call from {}."
+msgstr ""
+
 msgid "Similar channels..."
 msgstr ""
 
@@ -5616,6 +5715,9 @@ msgid "Something went wrong."
 msgstr ""
 
 msgid "Sound &only"
+msgstr ""
+
+msgid "Sound files (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|All files (*.*)|*.*"
 msgstr ""
 
 msgid "Sound from the call isn't getting through."
@@ -6599,6 +6701,9 @@ msgstr ""
 msgid "WhatsApp Name"
 msgstr ""
 
+msgid "WhatsApp doesn't allow Nobody for Groups privacy."
+msgstr ""
+
 msgid "WhatsApp error 479: Failed to delete for everyone. The message key mismatch or the revoke time limit expired."
 msgstr ""
 
@@ -7181,6 +7286,9 @@ msgstr ""
 msgid "in the call"
 msgstr ""
 
+msgid "included"
+msgstr ""
+
 msgid "invalid jid"
 msgstr ""
 
@@ -7221,6 +7329,9 @@ msgid "not chosen"
 msgstr ""
 
 msgid "not excluded"
+msgstr ""
+
+msgid "not included"
 msgstr ""
 
 msgid "not joined"
@@ -7505,6 +7616,9 @@ msgstr ""
 msgid "{} contacts found."
 msgstr ""
 
+msgid "{} contacts selected."
+msgstr ""
+
 msgid "{} copied: {}"
 msgstr ""
 
@@ -7665,6 +7779,9 @@ msgid "{} new messages"
 msgstr ""
 
 msgid "{} of {}"
+msgstr ""
+
+msgid "{} of {} blocked contacts shown."
 msgstr ""
 
 msgid "{} off"

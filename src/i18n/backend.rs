@@ -111,7 +111,7 @@ static RICH_PREFIX_TEXTS: [&str; 11] = [
 ];
 
 /// Error and status messages said exactly like this.
-static BACKEND_TEXTS: [&str; 91] = [
+static BACKEND_TEXTS: [&str; 93] = [
 	"Disconnected: Logged out from primary device.",
 	"Logged out from primary device.",
 	"Disconnected: Connection lost. Attempting to reconnect...",
@@ -200,13 +200,15 @@ static BACKEND_TEXTS: [&str; 91] = [
 	"That isn't a sticker that can be added to favorites.",
 	"Couldn't load this sticker pack.",
 	"WhatsApp error 479: Failed to delete for everyone. The message key mismatch or the revoke time limit expired.",
+	"WhatsApp doesn't allow Nobody for Groups privacy.",
+	"Couldn't change that privacy setting on WhatsApp.",
 	"not logged in",
 	"invalid jid",
 	"user info not found",
 ];
 
 /// "Something failed: {}" errors, the reason kept as it is.
-static ERROR_PREFIX_TEXTS: [&str; 80] = [
+static ERROR_PREFIX_TEXTS: [&str; 81] = [
 	"Failed to answer call: {}",
 	"Failed to delete chat: {}",
 	"Failed to clear chat: {}",
@@ -276,6 +278,7 @@ static ERROR_PREFIX_TEXTS: [&str; 80] = [
 	"Couldn't save the excluded contacts: {}",
 	"Couldn't use that photo: {}",
 	"Couldn't change your profile photo: {}",
+	"Couldn't change the group photo: {}",
 	"Couldn't change the default message timer: {}",
 	"Couldn't react to the status: {}",
 	"Couldn't like the status: {}",
@@ -520,6 +523,9 @@ pub fn translate_backend_message(msg: &str) -> String {
 		}
 		if let Some(name) = rest.strip_suffix(": they have no device that can take a call.") {
 			return crate::i18n::tr_fmt("Couldn't add {}: they have no device that can take a call.", &[&name]);
+		}
+		if let Some(name) = rest.strip_suffix(": WhatsApp didn't let this call reach them.") {
+			return crate::i18n::tr_fmt("Couldn't add {}: WhatsApp didn't let this call reach them.", &[&name]);
 		}
 		if let Some(name) = rest.strip_suffix(
 			": WhatsApp hasn't sent the call details needed to invite someone yet. Try again in a moment.",
