@@ -414,6 +414,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleExportChat(conn, cmd.Data)
 	case "export_chat_text":
 		acc.handleExportChatText(conn, cmd.Data)
+	case "export_server_flags":
+		acc.handleExportServerFlags(cmd.Data)
 	case "get_statuses":
 		acc.handleGetStatuses(conn)
 	case "post_status":

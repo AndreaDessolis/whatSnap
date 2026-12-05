@@ -56,9 +56,12 @@ The release has these files:
 ## Updating
 whatSnap checks for a new version when it starts. When there is one, it shows what changed and asks if you want to update. If you say yes, whatSnap downloads the update, closes, installs it, and starts again. You don't need to link your phone again.
 
-To check yourself, use `Account -> Check for Updates...`. To turn off the check at startup, use the General tab of the settings. Since version 0.2.0, whatSnap always updates to the newest Development Build; there is no stable channel to choose.
+To check yourself, use `Help -> Check for Updates...`. To turn off the check at startup, use the General tab of the settings. Since version 0.2.0, whatSnap always updates to the newest Development Build; there is no stable channel to choose.
 
 whatSnap installs an update only when its signature is correct. A portable copy updates the files in its own folder. An installed copy runs the new installer.
+
+## Server flags
+WhatsApp turns new features on account by account, using feature flags its server sends to each linked device. To see them, use `Help -> Export Server Flags...` and choose where to save the text file. The file lists the flags that differ from WhatsApp Web's defaults first, so features your account got early stand out. Then come flags WhatsApp Web doesn't know yet, then the ones that match the defaults.
 
 ## Linking Your Phone
 The first time you start whatSnap, it asks you to link your phone. There are two ways:

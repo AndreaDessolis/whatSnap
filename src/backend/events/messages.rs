@@ -1025,6 +1025,19 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				parts.frame.set_status_text(&msg, 0);
 			}
 		}
+		"server_flags_exported" => {
+			if let Some(data) = val.get("data") {
+				let path = data.get("path").and_then(|p| p.as_str()).unwrap_or("");
+				let total = data.get("total").and_then(|t| t.as_i64()).unwrap_or(0);
+				let changed = data.get("changed").and_then(|c| c.as_i64()).unwrap_or(0);
+				let unknown = data.get("unknown").and_then(|u| u.as_i64()).unwrap_or(0);
+				let msg = crate::i18n::tr_fmt(
+					"Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web.",
+					&[&path, &total, &changed, &unknown],
+				);
+				crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &msg);
+			}
+		}
 		"chat_exported" => {
 			if let Some(data) = val.get("data") {
 				let path = data.get("path").and_then(|p| p.as_str()).unwrap_or("");

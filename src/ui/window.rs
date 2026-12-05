@@ -708,6 +708,7 @@ pub const MENU_ID_ITALIC: i32 = 6093;
 pub const MENU_ID_STRIKETHROUGH: i32 = 6094;
 pub const MENU_ID_INLINE_CODE: i32 = 6095;
 pub const MENU_ID_FIND_CHANNELS: i32 = 6097;
+pub const MENU_ID_EXPORT_SERVER_FLAGS: i32 = 6098;
 
 const CONVERSATION_MENU_IDS: [i32; 23] = [
 	MENU_ID_CHAT_INFO,
@@ -1276,6 +1277,11 @@ fn build_menu_bar(tab_order: &[usize], with_edit: bool) -> MenuBar {
 			MENU_ID_HELP_GITHUB,
 			crate::i18n::tr("View &GitHub Repository..."),
 			crate::i18n::tr("Open whatSnap's GitHub repository in your browser"),
+		)
+		.append_item(
+			MENU_ID_EXPORT_SERVER_FLAGS,
+			crate::i18n::tr("Export Server &Flags..."),
+			crate::i18n::tr("Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"),
 		)
 		.append_separator()
 		.append_item(
@@ -3131,6 +3137,19 @@ pub fn bind_input_handlers(
 			crate::platform::announce::announce(msgs_announcer_for_menu, &said);
 		} else if id == MENU_ID_HELP_USER_MANUAL {
 			crate::ui::user_manual::show(msgs_announcer_for_menu);
+		} else if id == MENU_ID_EXPORT_SERVER_FLAGS {
+			let dialog = FileDialog::builder(&frame_for_menu)
+				.with_message(crate::i18n::tr("Export server flags as"))
+				.with_default_file("whatsapp-server-flags.txt")
+				.with_wildcard(crate::i18n::tr("Text file (*.txt)|*.txt"))
+				.with_style(FileDialogStyle::Save | FileDialogStyle::OverwritePrompt)
+				.build();
+			if dialog.show_modal() == wxdragon::id::ID_OK
+				&& let Some(path) = dialog.get_path()
+			{
+				let payload = serde_json::json!({ "action": "export_server_flags", "data": { "dest_path": path } });
+				let _ = state_chat_menu.borrow().ws_tx.send(payload.to_string());
+			}
 		} else if id == MENU_ID_HELP_GITHUB {
 			crate::platform::shell_open::open_url("https://github.com/aryanchoudharypro/whatsnap");
 		} else if id == MENU_ID_HELP_ABOUT {

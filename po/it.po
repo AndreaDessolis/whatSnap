@@ -9472,3 +9472,18 @@ msgstr "Zimbabwe"
 msgid "Åland Islands"
 msgstr "Isole Åland"
 
+msgid "Export Server &Flags..."
+msgstr ""
+
+msgid "Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"
+msgstr ""
+
+msgid "Export server flags as"
+msgstr ""
+
+msgid "Text file (*.txt)|*.txt"
+msgstr ""
+
+msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
+msgstr ""
+
