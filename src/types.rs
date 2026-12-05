@@ -567,6 +567,102 @@ pub(crate) struct NumberLookup {
 	pub(crate) name: String,
 }
 
+/// This account's username and the server flags WA Web's username screens
+/// follow, as the backend's own_username event gives them.
+#[derive(Default, Clone, Debug, PartialEq)]
+pub(crate) struct OwnUsername {
+	pub(crate) username: String,
+	/// ACTIVE, RESERVED, or "" for none.
+	pub(crate) state: String,
+	pub(crate) key: String,
+	/// Whether Settings shows the Username section at all.
+	pub(crate) show: bool,
+	pub(crate) can_create: bool,
+	/// Reserved names and linked accounts are changed on the phone only.
+	pub(crate) read_only: bool,
+	/// Whether "Contact me by username" (the key choice) is offered.
+	pub(crate) key_choice: bool,
+	pub(crate) min_length: usize,
+	pub(crate) max_length: usize,
+	/// Finding people by @username (WA Web's usernameContactlessChatEnabled).
+	pub(crate) search: bool,
+	pub(crate) require_at: bool,
+	pub(crate) global_search: bool,
+}
+
+impl OwnUsername {
+	pub(crate) fn from_json(data: &serde_json::Value) -> Self {
+		let s = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+		let b = |k: &str| data.get(k).and_then(|v| v.as_bool()).unwrap_or(false);
+		let n = |k: &str, d: usize| data.get(k).and_then(|v| v.as_u64()).map(|v| v as usize).unwrap_or(d);
+		Self {
+			username: s("username"),
+			state: s("state"),
+			key: s("key"),
+			show: b("show"),
+			can_create: b("canCreate"),
+			read_only: b("readOnly"),
+			key_choice: b("keyChoice"),
+			min_length: n("minLength", 3),
+			max_length: n("maxLength", 35),
+			search: b("search"),
+			require_at: data.get("requireAt").and_then(|v| v.as_bool()).unwrap_or(true),
+			global_search: b("globalSearch"),
+		}
+	}
+
+	/// Whether `text` is worth asking WhatsApp about as a username: "@name"
+	/// or "@name:key" (a bare name too when the server allows it), as WA
+	/// Web's useDebouncedUsernameLookup decides.
+	pub(crate) fn lookup_query(&self, text: &str) -> Option<String> {
+		let text = text.trim();
+		if !self.search {
+			return None;
+		}
+		let has_at = text.starts_with('@');
+		if self.require_at && !has_at {
+			return None;
+		}
+		let name = text.trim_start_matches('@');
+		let name = if has_at { name.split(':').next().unwrap_or(name) } else { name };
+		let valid = name.len() >= self.min_length.max(1)
+			&& name.len() <= self.max_length.max(1)
+			&& name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.')
+			&& name.chars().any(|c| c.is_ascii_alphabetic());
+		valid.then(|| text.to_string())
+	}
+}
+
+/// What WhatsApp said about a username typed in a search box.
+#[derive(Default, Clone, Debug, PartialEq)]
+pub(crate) struct UsernameLookup {
+	/// The text asked about.
+	pub(crate) query: String,
+	pub(crate) pending: bool,
+	/// found, key_required, not_found, error, or none.
+	pub(crate) status: String,
+	pub(crate) jid: String,
+	pub(crate) username: String,
+	pub(crate) name: String,
+	pub(crate) error: String,
+}
+
+impl UsernameLookup {
+	pub(crate) fn asking(query: &str) -> Self {
+		Self { query: query.to_string(), pending: true, ..Default::default() }
+	}
+
+	pub(crate) fn apply(&mut self, data: &serde_json::Value) {
+		let s = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+		self.pending = false;
+		self.status = s("status");
+		self.jid = s("jid");
+		self.username = s("username");
+		self.name = s("name");
+		self.error = s("error");
+	}
+}
+
 /// The chat list search's message results: WA Web searches message text too,
 /// once the query is long enough, newest first and 30 at a time.
 #[derive(Default)]

@@ -1580,6 +1580,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 		}()
 
 	case *events.Message:
+		acc.learnUsernamesFromMessage(&v.Info)
 		unwrappedMsg := unwrapMessage(v.Message)
 		if v.Info.VerifiedName != nil && !v.Info.IsFromMe && !v.Info.IsGroup {
 			go acc.markBusinessContact(v.Info.Chat)
@@ -1990,6 +1991,9 @@ func (acc *Account) eventHandler(evt interface{}) {
 		}()
 	case *events.Contact:
 		acc.invalidateDisplayNames()
+		if name := v.Action.GetUsername(); name != "" && !v.Removed && acc.usernameDisplayEnabled() {
+			go acc.learnUsernames([]usernameUpdate{{jid: v.JID, username: name}}, "contact sync")
+		}
 		if v.FromFullSync && !v.Removed {
 			return
 		}
@@ -2635,6 +2639,16 @@ func (acc *Account) eventHandler(evt interface{}) {
 		acc.handleScheduledReveal(v)
 	case *events.ScheduledMessagePost:
 		acc.handleScheduledPost(v)
+	case *events.PrimaryFeatures:
+		go acc.storePrimaryFeatures(v)
+	case *events.UsernameChange:
+		go acc.handleUsernameChange(v)
+	case *events.OwnUsernameSync:
+		go acc.handleOwnUsernameSync(v)
+	case *events.UsernameSideSubChange:
+		// WA Web finds the person by a contact hash whatSnap doesn't keep;
+		// their next message or profile view brings the new username.
+		log.Printf("Username side-sub notification (hash %d chars) skipped", len(v.Hash))
 	}
 }
 

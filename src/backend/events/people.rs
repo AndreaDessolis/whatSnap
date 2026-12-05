@@ -273,6 +273,12 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							} else {
 								crate::i18n::tr_fmt("{}, tag: {}", &[&local_name, &tag])
 							};
+							let username = p.get("Username").and_then(|u| u.as_str()).unwrap_or("");
+							let tagged = if username.is_empty() || local_name == username {
+								tagged
+							} else {
+								format!("{tagged}, {username}")
+							};
 							let display = if phone.is_empty() || local_name == phone {
 								format!("{}{}", tagged, role)
 							} else {
@@ -740,6 +746,10 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					}
 
 					let mut text = crate::i18n::tr_fmt("Name: {}\nPhone: {}\n", &[&local_name, &phone]);
+					let username = data.get("username").and_then(|u| u.as_str()).unwrap_or("");
+					if !username.is_empty() {
+						text.push_str(&format!("{}: {}\n", crate::i18n::tr("Username"), username));
+					}
 					let blocked_line = crate::ui_commands::blocking::info_line(&s, jid);
 					text.push_str(blocked_line);
 					if !push_name.is_empty() {

@@ -256,11 +256,50 @@ pub(crate) fn apply_number_lookup(state: &Rc<RefCell<AppState>>, parts: &Rc<Wind
 	}
 }
 
+/// Asks WhatsApp about an "@username" typed in the chat list's search box,
+/// when the server lets WA Web search usernames globally.
+fn lookup_typed_username(s: &mut AppState) {
+	let query = (s.active_tab == 0 && s.own_username.global_search)
+		.then(|| s.own_username.lookup_query(&s.search_query))
+		.flatten();
+	let Some(query) = query else {
+		s.username_lookup = crate::UsernameLookup::default();
+		return;
+	};
+	if s.username_lookup.query == query {
+		return;
+	}
+	s.username_lookup = crate::UsernameLookup::asking(&query);
+	let payload = serde_json::json!({ "action": "lookup_username", "data": { "query": query } });
+	let _ = s.ws_tx.send(payload.to_string());
+}
+
+/// WhatsApp's answer about a typed username came back, for New Chat or the
+/// chat list's search.
+pub(crate) fn apply_username_lookup(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: &serde_json::Value) {
+	let query = data.get("query").and_then(|v| v.as_str()).unwrap_or("");
+	let mut s = state.borrow_mut();
+	if s.username_lookup.pending && s.username_lookup.query == query {
+		s.username_lookup.apply(data);
+		apply_chat_filter(&mut s, parts);
+	}
+	if s.contact_picker_username_lookup.pending && s.contact_picker_username_lookup.query == query {
+		s.contact_picker_username_lookup.apply(data);
+		let is_conv_open = parts.new_conv_dialog.dialog.is_shown();
+		drop(s);
+		if is_conv_open {
+			let q = parts.new_conv_dialog.search_field.get_value();
+			crate::ui::contact_picker::apply_contact_picker_filter(&q, state, parts);
+		}
+	}
+}
+
 /// Searches every chat's messages for what's in the chat list's search box,
 /// once typing has paused, for the search results' Messages section.
 pub(crate) fn search_all_messages(state: &Rc<RefCell<AppState>>) {
 	let mut s = state.borrow_mut();
 	lookup_typed_number(&mut s);
+	lookup_typed_username(&mut s);
 	check_search_secret_code(&mut s);
 	if !searches_all_messages(&s) {
 		s.message_search = crate::MessageSearch::default();

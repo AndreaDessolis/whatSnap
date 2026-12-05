@@ -9486,3 +9486,261 @@ msgstr ""
 msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
 msgstr ""
 
+msgid "10 items"
+msgstr ""
+
+msgid "20 items"
+msgstr ""
+
+msgid "5 items"
+msgstr ""
+
+msgid "50 items"
+msgstr ""
+
+msgid "Add Username Key..."
+msgstr ""
+
+msgid "Add a username key so only people who know it can message you by your username. Add one now?"
+msgstr ""
+
+msgid "Are you sure you want to remove your username key? Anyone who has your username will be able to message you."
+msgstr ""
+
+msgid "Change Username"
+msgstr ""
+
+msgid "Change Username Key..."
+msgstr ""
+
+msgid "Change Username..."
+msgstr ""
+
+msgid "Choose a username with at least one letter."
+msgstr ""
+
+msgid "Contact me by username: Everyone. People who don't have your number saved will see your username."
+msgstr ""
+
+msgid "Contact me by username: People who know my key. Contacts, people who know your phone number and people you're already talking to won't need your key."
+msgstr ""
+
+msgid "Couldn't check this username. Try again."
+msgstr ""
+
+msgid "Couldn't find message"
+msgstr ""
+
+msgid "Create Username"
+msgstr ""
+
+msgid "Create Username..."
+msgstr ""
+
+msgid "Create a username for phone number privacy. People who don't have your number saved will see your username."
+msgstr ""
+
+msgid "Delete @{}? People who don't have your phone number saved won't be able to find you by it, and your username key will be removed too. Someone else may take this username."
+msgstr ""
+
+msgid "Delete Username"
+msgstr ""
+
+msgid "Delete Username..."
+msgstr ""
+
+msgid "Enter @{}'s username key:"
+msgstr ""
+
+msgid "No chat is open."
+msgstr ""
+
+msgid "No message there."
+msgstr ""
+
+msgid "One screen"
+msgstr ""
+
+msgid "Page Up and Page Down in the chat list and message list move by"
+msgstr ""
+
+msgid "People can find you with @{}:<key>."
+msgstr ""
+
+msgid "People in your conversations will see your new username after you change it."
+msgstr ""
+
+msgid "People who don't have your number saved will see your username."
+msgstr ""
+
+msgid "People will be able to find you with this username."
+msgstr ""
+
+msgid "Press Enter to type their username key"
+msgstr ""
+
+msgid "Read 10th newest message"
+msgstr ""
+
+msgid "Read 2nd newest message"
+msgstr ""
+
+msgid "Read 3rd newest message"
+msgstr ""
+
+msgid "Read 4th newest message"
+msgstr ""
+
+msgid "Read 5th newest message"
+msgstr ""
+
+msgid "Read 6th newest message"
+msgstr ""
+
+msgid "Read 7th newest message"
+msgstr ""
+
+msgid "Read 8th newest message"
+msgstr ""
+
+msgid "Read 9th newest message"
+msgstr ""
+
+msgid "Read newest message"
+msgstr ""
+
+msgid "Remove Key"
+msgstr ""
+
+msgid "Remove Username Key"
+msgstr ""
+
+msgid "Remove Username Key..."
+msgstr ""
+
+msgid "Reply privatel&y"
+msgstr ""
+
+msgid "Reply to this message in a chat with its sender"
+msgstr ""
+
+msgid "Replying privately to {}: {}. Type your reply and press Enter."
+msgstr ""
+
+msgid "Reserved Username"
+msgstr ""
+
+msgid "Save Key"
+msgstr ""
+
+msgid "Search name, number or @username"
+msgstr ""
+
+msgid "Search name, number or username"
+msgstr ""
+
+msgid "See this group's info, members and settings"
+msgstr ""
+
+msgid "Suggest a Different Key"
+msgstr ""
+
+msgid "The newest messages aren't loaded. Press End in the message list first."
+msgstr ""
+
+msgid "This account can't be reached with their key right now. Please try again later or contact them by phone number."
+msgstr ""
+
+msgid "This key is meant to be shared along with your username."
+msgstr ""
+
+msgid "This username is available."
+msgstr ""
+
+msgid "This username is not available."
+msgstr ""
+
+msgid "This username is not on WhatsApp."
+msgstr ""
+
+msgid "Too many attempts. Try again later."
+msgstr ""
+
+msgid "Use between {} characters for your username."
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Username Key"
+msgstr ""
+
+msgid "Username deleted"
+msgstr ""
+
+msgid "Username key"
+msgstr ""
+
+msgid "Username key added"
+msgstr ""
+
+msgid "Username key changed"
+msgstr ""
+
+msgid "Username key removed"
+msgstr ""
+
+msgid "Username saved"
+msgstr ""
+
+msgid "Usernames"
+msgstr ""
+
+msgid "Usernames are coming soon. We'll let you know when yours is ready to use."
+msgstr ""
+
+msgid "Usernames can only have a-z, 0-9, periods and underscores."
+msgstr ""
+
+msgid "Usernames can't end with a domain."
+msgstr ""
+
+msgid "Usernames can't start or end with a period or have 2 periods in a row."
+msgstr ""
+
+msgid "Usernames can't start with www."
+msgstr ""
+
+msgid "We couldn't complete your request."
+msgstr ""
+
+msgid "Wrong key entered. Try again."
+msgstr ""
+
+msgid "You can edit your username and key on your primary phone."
+msgstr ""
+
+msgid "You can't make changes to your username right now. Try again later."
+msgstr ""
+
+msgid "You changed your username to @{}."
+msgstr ""
+
+msgid "Your username is now @{}."
+msgstr ""
+
+msgid "{} changed their username to @{}"
+msgstr ""
+
+msgid "{} deleted their username"
+msgstr ""
+
+msgid "{} needs a username key"
+msgstr ""
+
+msgid "{} needs a username key. Start a new chat to enter it."
+msgstr ""
+
+msgid "{} set the username @{}"
+msgstr ""
+

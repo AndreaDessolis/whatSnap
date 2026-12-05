@@ -132,6 +132,74 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			}
 		}
 		"default_timer_saved" => {}
+		"own_username" => {
+			if let Some(data) = val.get("data") {
+				let username = crate::OwnUsername::from_json(data);
+				let mut s = state.borrow_mut();
+				let search_changed = s.own_username.search != username.search;
+				s.own_username = username;
+				let online = s.conn_online;
+				let own = s.own_username.clone();
+				drop(s);
+				if parts.settings_dialog.dialog.is_shown() {
+					parts.settings_dialog.show_own_username(&own, online);
+				}
+				if search_changed {
+					crate::ui_commands::contacts_groups::refresh_picker_heading(state, parts);
+				}
+			}
+		}
+		"username_check" => {
+			if let Some(data) = val.get("data") {
+				let dialog = state.borrow().username_dialog.clone();
+				if let Some(dialog) = dialog {
+					let s = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("");
+					let available = data.get("available").and_then(|v| v.as_bool()).unwrap_or(false);
+					dialog.on_check(s("username"), available, s("error"));
+				}
+			}
+		}
+		"username_saved" => {
+			if let Some(data) = val.get("data") {
+				let dialog = state.borrow().username_dialog.clone();
+				if let Some(dialog) = dialog {
+					dialog.on_saved(data);
+				} else {
+					let ok = data.get("ok").and_then(|v| v.as_bool()) == Some(true);
+					let deleted = data.get("username").and_then(|v| v.as_str()).unwrap_or("").is_empty();
+					let message = if ok && deleted {
+						crate::i18n::tr("Username deleted").to_string()
+					} else if ok {
+						crate::i18n::tr("Username saved").to_string()
+					} else {
+						crate::i18n::translate_backend_message(
+							data.get("error").and_then(|v| v.as_str()).unwrap_or("We couldn't complete your request."),
+						)
+					};
+					username_result(parts, &message);
+				}
+			}
+		}
+		"username_key_saved" => {
+			if let Some(data) = val.get("data") {
+				let s = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("");
+				let message = if data.get("ok").and_then(|v| v.as_bool()) != Some(true) {
+					crate::i18n::tr("We couldn't complete your request.")
+				} else if s("key").is_empty() {
+					crate::i18n::tr("Username key removed")
+				} else if s("previous").is_empty() {
+					crate::i18n::tr("Username key added")
+				} else {
+					crate::i18n::tr("Username key changed")
+				};
+				username_result(parts, message);
+			}
+		}
+		"username_lookup" => {
+			if let Some(data) = val.get("data") {
+				crate::ui_commands::chat_list::apply_username_lookup(state, parts, data);
+			}
+		}
 		"privacy_settings" => {
 			if let Some(data) = val.get("data") {
 				let mut s = state.borrow_mut();
@@ -338,4 +406,18 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		_ => return false,
 	}
 	true
+}
+
+/// Tells you how a username or key change went: in a message box over
+/// Settings, as WA Web's toast, or spoken when Settings is closed.
+fn username_result(parts: &Rc<WindowParts>, message: &str) {
+	let parent = &parts.settings_dialog.dialog;
+	if parent.is_shown() {
+		MessageDialog::builder(parent, message, crate::i18n::tr("Username"))
+			.with_style(MessageDialogStyle::OK | MessageDialogStyle::IconInformation)
+			.build()
+			.show_modal();
+	} else {
+		crate::platform::announce::announce(parts.conversations_parts.messages_announcer, message);
+	}
 }

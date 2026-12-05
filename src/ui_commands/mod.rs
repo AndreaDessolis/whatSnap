@@ -24,4 +24,5 @@ pub(crate) mod selection;
 pub(crate) mod starred;
 pub(crate) mod status_extras;
 pub(crate) mod stickers;
+pub(crate) mod username;
 pub(crate) mod voice;

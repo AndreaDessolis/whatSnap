@@ -138,7 +138,7 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	state.borrow_mut().contact_picker_mode = mode;
 	parts.new_conv_dialog.search_field.set_value("");
 	let (title, heading) = match mode {
-		ContactPickerMode::OpenChat => (crate::i18n::tr("New Chat"), crate::i18n::tr("Search name or number")),
+		ContactPickerMode::OpenChat => (crate::i18n::tr("New Chat"), open_chat_heading(&state.borrow())),
 		ContactPickerMode::AddCallParticipant => (
 			crate::i18n::tr("Add Participant"),
 			crate::i18n::tr("Search a contact to add to the call, then press Enter"),
@@ -171,6 +171,24 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	}
 }
 
+/// New Chat's search heading, which names usernames when they can be
+/// searched (WAWebUsernameSearchPlaceholder).
+fn open_chat_heading(s: &AppState) -> &'static str {
+	match (s.own_username.search, s.own_username.require_at) {
+		(false, _) => crate::i18n::tr("Search name or number"),
+		(true, true) => crate::i18n::tr("Search name, number or @username"),
+		(true, false) => crate::i18n::tr("Search name, number or username"),
+	}
+}
+
+/// Retitles an open New Chat when username search turns on or off.
+pub(crate) fn refresh_picker_heading(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
+	let s = state.borrow();
+	if s.contact_picker_mode == ContactPickerMode::OpenChat && parts.new_conv_dialog.dialog.is_shown() {
+		parts.new_conv_dialog.search_label.set_label(open_chat_heading(&s));
+	}
+}
+
 /// The picker belongs to the main window, so closing it hands the keyboard
 /// to that window, or to the desktop when the main window is hidden. Picking
 /// someone to add came from the call window, so go back there.
@@ -200,6 +218,16 @@ pub(crate) fn select_contact_picker_result(state: &Rc<RefCell<AppState>>, parts:
 		return;
 	};
 	if jid.is_empty() {
+		return;
+	}
+	if jid.starts_with(crate::ui::contact_picker::USERNAME_KEY_ROW) {
+		let ws_tx = state.borrow().ws_tx.clone();
+		let mut lookup = state.borrow().contact_picker_username_lookup.clone();
+		crate::ui::contact_picker::ask_username_key(&parts.new_conv_dialog.dialog, &mut lookup, &ws_tx);
+		state.borrow_mut().contact_picker_username_lookup = lookup;
+		let q = parts.new_conv_dialog.search_field.get_value();
+		crate::ui::contact_picker::apply_contact_picker_filter(&q, state, parts);
+		parts.new_conv_dialog.search_field.set_focus();
 		return;
 	}
 	parts.new_conv_dialog.dialog.end_modal(wxdragon::id::ID_OK);

@@ -70,6 +70,9 @@ func (acc *Account) recordIncomingGroupCallJID(evt interface{}) {
 	if !ok || offer.Data == nil || offer.Offline {
 		return
 	}
+	if name, _ := offer.Data.Attrs["username"].(string); name != "" && offer.From.Server == types.HiddenUserServer && acc.usernameDisplayEnabled() {
+		acc.learnUsernames([]usernameUpdate{{jid: offer.From, username: name}}, "call")
+	}
 	snapshot, isGroup, err := signaling.ParseGroupInviteSnapshot(offer.Data)
 	if err != nil || !isGroup {
 		return

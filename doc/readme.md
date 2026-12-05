@@ -149,7 +149,7 @@ When nothing is found, the list says "No chats, contacts or messages found". Whe
 The `Filters` box shows only some chats: All chats, Unread, Favorites, Groups, and your own chat lists. To make, rename, or delete chat lists, use `Chats -> Manage Lists...`. Your chat lists sync with your phone.
 
 ### New Chats and Groups
-- `Ctrl+N` starts a new chat. You can select a contact, or type a phone number.
+- `Ctrl+N` starts a new chat. You can select a contact, or type a phone number. Where WhatsApp has usernames turned on for your account, you can also type `@username`, or `@username:key` for someone who uses a username key. If they need a key you didn't type, press `Enter` on the row and type it.
 - `Ctrl+Shift+N` makes a new group.
 - `Chats -> New Community...` makes a new community.
 
@@ -458,6 +458,7 @@ Settings has nine tabs: General, Account & Profile, Privacy, Chats, Notification
 - `Display Name`
 - `About`, with `Clear About After`.
 - `Phone Number`
+- `Username`: shown once WhatsApp turns usernames on for your account. `Create Username...` or `Change Username...` checks each name as you type and says whether it is free. `Delete Username...` removes it. `Add Username Key...`, `Change Username Key...` and `Remove Username Key...` set the key people who don't have your number need to message you by username. A reserved username, or one tied to a linked account, can only be changed on your phone. People who don't have your number saved see your username instead of it, and contacts' usernames show in chats, contact info and group member lists the same way.
 - `Show security notifications`: say in a chat when the security code of a contact changes.
 - `Linked accounts`: your accounts, with `Switch`, `Add Account...`, `Rename...`, `Notifications...` and `Remove...`. See [Several Accounts](#several-accounts).
 - `Log Out Active Account...`: logs the account on screen out of WhatsApp on this computer, the same as `Account -> Log Out`. It asks first.

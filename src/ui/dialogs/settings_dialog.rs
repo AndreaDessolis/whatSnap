@@ -169,6 +169,15 @@ pub struct SettingsDialogParts {
 	pub about_field: TextCtrl,
 	pub about_duration_combo: ComboBox,
 	pub phone_field: TextCtrl,
+	pub username_header: StaticText,
+	pub username_field: TextCtrl,
+	pub username_key_label: StaticText,
+	pub username_key_field: TextCtrl,
+	pub username_note: StaticText,
+	pub username_change_btn: Button,
+	pub username_delete_btn: Button,
+	pub username_key_btn: Button,
+	pub username_key_remove_btn: Button,
 	pub change_photo_btn: Button,
 	pub remove_photo_btn: Button,
 
@@ -610,9 +619,59 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	phone_field.set_name(crate::i18n::tr("Phone Number"));
 	phone_field.set_min_size(Size::new(-1, name_field.get_best_size().height.max(24)));
 	dialog_look::add_field(&account_sizer, &phone_field, Field::Line, 0);
+
+	// WA Web's profile Username row (WAWebProfileDrawerUsername) and its
+	// management screen, shown once the server says what applies.
+	let username_header = StaticText::builder(&account_panel).with_label(crate::i18n::tr("Username")).build();
+	username_header.set_font(&theme::Fonts::body_strong());
+	account_sizer.add(&username_header, 0, SizerFlag::Left | SizerFlag::Top, 14);
+	let read_only_style =
+		TextCtrlStyle::MultiLine | TextCtrlStyle::ReadOnly | TextCtrlStyle::NoVScroll | TextCtrlStyle::DontWrap;
+	let username_field =
+		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(read_only_style)).build();
+	username_field.set_name(crate::i18n::tr("Username"));
+	username_field.set_min_size(Size::new(-1, name_field.get_best_size().height.max(24)));
+	dialog_look::add_field(&account_sizer, &username_field, Field::Line, 0);
+	let username_key_label = StaticText::builder(&account_panel).with_label(crate::i18n::tr("Username key")).build();
+	theme::style_muted_label(&username_key_label);
+	account_sizer.add(&username_key_label, 0, SizerFlag::Left | SizerFlag::Top, 8);
+	let username_key_field =
+		TextCtrl::builder(&account_panel).with_style(dialog_look::field_style(read_only_style)).build();
+	username_key_field.set_name(crate::i18n::tr("Username key"));
+	username_key_field.set_min_size(Size::new(-1, name_field.get_best_size().height.max(24)));
+	dialog_look::add_field(&account_sizer, &username_key_field, Field::Line, 0);
+	let username_note = StaticText::builder(&account_panel).with_label("").build();
+	theme::style_muted_label(&username_note);
+	account_sizer.add(&username_note, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 6);
+	let username_btn_sizer = BoxSizer::builder(Orientation::Horizontal).build();
+	let username_change_btn = setting_button(&account_panel, "Create Username...");
+	let username_delete_btn = setting_button(&account_panel, "Delete Username...");
+	let username_key_btn = setting_button(&account_panel, "Add Username Key...");
+	let username_key_remove_btn = setting_button(&account_panel, "Remove Username Key...");
+	for btn in [&username_change_btn, &username_delete_btn, &username_key_btn] {
+		username_btn_sizer.add(btn, 0, SizerFlag::Right, 6);
+	}
+	username_btn_sizer.add(&username_key_remove_btn, 0, SizerFlag::empty(), 0);
+	account_sizer.add_sizer(&username_btn_sizer, 0, SizerFlag::Left | SizerFlag::Top, 8);
+	for w in [&username_header as &dyn WxWidget, &username_key_label, &username_note] {
+		w.show(false);
+	}
+	for field in [&username_field, &username_key_field] {
+		field.show(false);
+	}
+	for btn in [&username_change_btn, &username_delete_btn, &username_key_btn, &username_key_remove_btn] {
+		btn.show(false);
+	}
+
 	dialog_look::paint_fields(
 		&account_panel,
-		&[(name_field, Field::Line), (about_field, Field::Line), (phone_field, Field::Line)],
+		&[
+			(name_field, Field::Line),
+			(about_field, Field::Line),
+			(phone_field, Field::Line),
+			(username_field, Field::Line),
+			(username_key_field, Field::Line),
+		],
 	);
 
 	section_divider(&account_panel, &account_sizer);
@@ -1201,6 +1260,15 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		about_field,
 		about_duration_combo,
 		phone_field,
+		username_header,
+		username_field,
+		username_key_label,
+		username_key_field,
+		username_note,
+		username_change_btn,
+		username_delete_btn,
+		username_key_btn,
+		username_key_remove_btn,
 		change_photo_btn,
 		remove_photo_btn,
 		default_timer_combo,
@@ -1924,6 +1992,77 @@ impl SettingsDialogParts {
 		let text = if formatted.is_empty() { name.to_string() } else { format!("{name} ({formatted})") };
 		self.account_identity_label.set_label(&text.replace('&', "&&"));
 		self.phone_field.set_value(if formatted.is_empty() { crate::i18n::tr("Unavailable") } else { &formatted });
+		self.page_panels[CATEGORY_ACCOUNT].layout();
+	}
+
+	/// Fills the Username section the way WA Web's profile and username
+	/// screens show it.
+	pub fn show_own_username(&self, u: &crate::OwnUsername, online: bool) {
+		let has_name = !u.username.is_empty();
+		let show = u.show;
+		let reserved = u.state == "RESERVED";
+		self.username_header.set_label(if reserved {
+			crate::i18n::tr("Reserved Username")
+		} else {
+			crate::i18n::tr("Username")
+		});
+		self.username_field.set_value(&if has_name {
+			format!("@{}", u.username)
+		} else {
+			crate::i18n::tr("None").to_string()
+		});
+		let has_key = !u.key.is_empty();
+		self.username_key_field.set_value(if has_key { &u.key } else { crate::i18n::tr("None") });
+		let note = if !has_name {
+			crate::i18n::tr(
+				"Create a username for phone number privacy. People who don't have your number saved will see your username.",
+			)
+		} else if reserved {
+			crate::i18n::tr("Usernames are coming soon. We'll let you know when yours is ready to use.")
+		} else if u.read_only {
+			crate::i18n::tr("You can edit your username and key on your primary phone.")
+		} else if u.key_choice && has_key {
+			crate::i18n::tr(
+				"Contact me by username: People who know my key. Contacts, people who know your phone number and people you're already talking to won't need your key.",
+			)
+		} else if u.key_choice {
+			crate::i18n::tr(
+				"Contact me by username: Everyone. People who don't have your number saved will see your username.",
+			)
+		} else {
+			crate::i18n::tr("People who don't have your number saved will see your username.")
+		};
+		self.username_note.set_label(note);
+		self.username_note.wrap(480);
+		self.username_change_btn.set_label(if has_name {
+			crate::i18n::tr("Change Username...")
+		} else {
+			crate::i18n::tr("Create Username...")
+		});
+		self.username_key_btn.set_label(if has_key {
+			crate::i18n::tr("Change Username Key...")
+		} else {
+			crate::i18n::tr("Add Username Key...")
+		});
+		let editable = !u.read_only;
+		let key_row = show && has_name;
+		self.username_header.show(show);
+		self.username_field.show(show);
+		self.username_note.show(show);
+		self.username_key_label.show(key_row);
+		self.username_key_field.show(key_row);
+		self.username_change_btn.show(show && editable && (has_name || u.can_create));
+		self.username_delete_btn.show(key_row && editable);
+		self.username_key_btn.show(key_row && editable && u.key_choice);
+		self.username_key_remove_btn.show(key_row && editable && u.key_choice && has_key);
+		for btn in [
+			&self.username_change_btn,
+			&self.username_delete_btn,
+			&self.username_key_btn,
+			&self.username_key_remove_btn,
+		] {
+			btn.enable(online);
+		}
 		self.page_panels[CATEGORY_ACCOUNT].layout();
 	}
 

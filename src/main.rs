@@ -222,6 +222,11 @@ struct AppState {
 	/// Whether to offer scheduling messages: WA Web's
 	/// scheduled_messages_sender_enabled, on until the server says it's off.
 	scheduled_messages_enabled: bool,
+	own_username: OwnUsername,
+	username_dialog: Option<Rc<crate::ui::dialogs::username::UsernameDialog>>,
+	/// A username typed in New Chat, and in the chat list's search.
+	contact_picker_username_lookup: UsernameLookup,
+	username_lookup: UsernameLookup,
 	/// The chat and text the schedule dialog is waiting on the backend's
 	/// options for.
 	pending_schedule: Option<(String, String)>,
@@ -1019,6 +1024,10 @@ pub(crate) fn new_app_state(
 		jid_twins: std::collections::HashMap::new(),
 		blocked_contacts: None,
 		scheduled_messages_enabled: true,
+		own_username: OwnUsername::default(),
+		username_dialog: None,
+		contact_picker_username_lookup: UsernameLookup::default(),
+		username_lookup: UsernameLookup::default(),
 		pending_schedule: None,
 		scheduled_list: None,
 		unread_counts: std::collections::HashMap::new(),

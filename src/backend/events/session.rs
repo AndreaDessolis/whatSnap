@@ -92,7 +92,13 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			// Settings opened while offline: what it couldn't load then.
 			if parts.settings_dialog.dialog.is_shown() {
 				let s = state.borrow();
-				for action in ["get_own_profile", "get_default_timer", "get_privacy_settings", "get_app_prefs"] {
+				for action in [
+					"get_own_profile",
+					"get_default_timer",
+					"get_privacy_settings",
+					"get_app_prefs",
+					"get_own_username",
+				] {
 					let _ = s.ws_tx.send(serde_json::json!({ "action": action }).to_string());
 				}
 				for control in parts.settings_dialog.privacy_controls() {

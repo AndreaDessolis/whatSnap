@@ -108,6 +108,10 @@ func (acc *Account) resolveSearchKeys(jid types.JID) chatSearchKeys {
 			}
 		}
 	}
+	// WA Web's contact search matches the username too (WAWebContactSearchMatcher).
+	if username := acc.shownUsername(jid); username != "" {
+		keys.names = append(keys.names, username)
+	}
 	return keys
 }
 

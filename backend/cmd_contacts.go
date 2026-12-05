@@ -237,6 +237,7 @@ func (acc *Account) handleGetUserInfo(conn net.Conn, raw json.RawMessage) {
 			"firstName":   firstName,
 			"saved":       fullName != "" || firstName != "",
 			"phone":       pnJID.User,
+			"username":    acc.shownUsername(jid),
 		})
 	}()
 }

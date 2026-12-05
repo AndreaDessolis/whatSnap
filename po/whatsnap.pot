@@ -743,6 +743,9 @@ msgstr ""
 msgid "1.5x (Faster)"
 msgstr ""
 
+msgid "10 items"
+msgstr ""
+
 msgid "10 seconds"
 msgstr ""
 
@@ -762,6 +765,9 @@ msgid "2 seconds"
 msgstr ""
 
 msgid "2.0x (Fastest)"
+msgstr ""
+
+msgid "20 items"
 msgstr ""
 
 msgid "24 Hours"
@@ -785,7 +791,13 @@ msgstr ""
 msgid "5 Minutes"
 msgstr ""
 
+msgid "5 items"
+msgstr ""
+
 msgid "5 seconds"
+msgstr ""
+
+msgid "50 items"
 msgstr ""
 
 msgid "7 Days"
@@ -882,6 +894,12 @@ msgid "Add Existing Group"
 msgstr ""
 
 msgid "Add Participant"
+msgstr ""
+
+msgid "Add Username Key..."
+msgstr ""
+
+msgid "Add a username key so only people who know it can message you by your username. Add one now?"
 msgstr ""
 
 msgid "Add attachment"
@@ -1125,6 +1143,9 @@ msgid "Are you sure you want to delete the chat with {}?"
 msgstr ""
 
 msgid "Are you sure you want to leave {}?"
+msgstr ""
+
+msgid "Are you sure you want to remove your username key? Anyone who has your username will be able to message you."
 msgstr ""
 
 msgid "Are you sure you want to unstar all {} starred messages?"
@@ -1604,6 +1625,15 @@ msgstr ""
 msgid "Change Profile Photo (Photo set)..."
 msgstr ""
 
+msgid "Change Username"
+msgstr ""
+
+msgid "Change Username Key..."
+msgstr ""
+
+msgid "Change Username..."
+msgstr ""
+
 msgid "Change group photo..."
 msgstr ""
 
@@ -1847,6 +1877,9 @@ msgstr ""
 msgid "Choose a time at least {} minutes from now and no more than {} days ahead."
 msgstr ""
 
+msgid "Choose a username with at least one letter."
+msgstr ""
+
 msgid "Choose an emoji to insert:"
 msgstr ""
 
@@ -2036,6 +2069,12 @@ msgstr ""
 msgid "Contact details"
 msgstr ""
 
+msgid "Contact me by username: Everyone. People who don't have your number saved will see your username."
+msgstr ""
+
+msgid "Contact me by username: People who know my key. Contacts, people who know your phone number and people you're already talking to won't need your key."
+msgstr ""
+
 msgid "Contact saved."
 msgstr ""
 
@@ -2216,6 +2255,9 @@ msgstr ""
 msgid "Couldn't change your tag: {}"
 msgstr ""
 
+msgid "Couldn't check this username. Try again."
+msgstr ""
+
 msgid "Couldn't complete the secure connection to WhatsApp."
 msgstr ""
 
@@ -2256,6 +2298,9 @@ msgid "Couldn't delete the contact: {}"
 msgstr ""
 
 msgid "Couldn't delete the status: {}"
+msgstr ""
+
+msgid "Couldn't find message"
 msgstr ""
 
 msgid "Couldn't find this channel."
@@ -2459,7 +2504,16 @@ msgstr ""
 msgid "Create Call Link"
 msgstr ""
 
+msgid "Create Username"
+msgstr ""
+
+msgid "Create Username..."
+msgstr ""
+
 msgid "Create a poll or a quiz"
+msgstr ""
+
+msgid "Create a username for phone number privacy. People who don't have your number saved will see your username."
 msgstr ""
 
 msgid "Create an event people can answer"
@@ -2576,6 +2630,9 @@ msgstr ""
 msgid "Delete &contact..."
 msgstr ""
 
+msgid "Delete @{}? People who don't have your phone number saved won't be able to find you by it, and your username key will be removed too. Someone else may take this username."
+msgstr ""
+
 msgid "Delete Contact"
 msgstr ""
 
@@ -2583,6 +2640,12 @@ msgid "Delete List"
 msgstr ""
 
 msgid "Delete Status"
+msgstr ""
+
+msgid "Delete Username"
+msgstr ""
+
+msgid "Delete Username..."
 msgstr ""
 
 msgid "Delete all messages in the chat with {}? The chat itself will stay in your list."
@@ -2930,6 +2993,9 @@ msgstr ""
 msgid "End the call before switching accounts."
 msgstr ""
 
+msgid "Enter @{}'s username key:"
+msgstr ""
+
 msgid "Enter is send: the Enter key sends your message"
 msgstr ""
 
@@ -2993,6 +3059,9 @@ msgstr ""
 msgid "Export &text only (Markdown)..."
 msgstr ""
 
+msgid "Export Server &Flags..."
+msgstr ""
+
 msgid "Export chat as"
 msgstr ""
 
@@ -3006,6 +3075,9 @@ msgid "Export failed: {}"
 msgstr ""
 
 msgid "Export just the message text as a Markdown file, no media"
+msgstr ""
+
+msgid "Export server flags as"
 msgstr ""
 
 msgid "Export this chat's transcript and media"
@@ -4460,6 +4532,9 @@ msgstr ""
 msgid "No channels in this category."
 msgstr ""
 
+msgid "No chat is open."
+msgstr ""
+
 msgid "No chat open."
 msgstr ""
 
@@ -4500,6 +4575,9 @@ msgid "No locked chats found"
 msgstr ""
 
 msgid "No message sound while Windows Do Not Disturb, a full-screen game or a presentation is on"
+msgstr ""
+
+msgid "No message there."
 msgstr ""
 
 msgid "No messages are pinned in this chat."
@@ -4688,6 +4766,9 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+msgid "One screen"
+msgstr ""
+
 msgid "Only admins can add members"
 msgstr ""
 
@@ -4856,6 +4937,9 @@ msgstr ""
 msgid "Pa&use"
 msgstr ""
 
+msgid "Page Up and Page Down in the chat list and message list move by"
+msgstr ""
+
 msgid "Pager"
 msgstr ""
 
@@ -4920,6 +5004,18 @@ msgid "Pending admin invites for {}"
 msgstr ""
 
 msgid "People"
+msgstr ""
+
+msgid "People can find you with @{}:<key>."
+msgstr ""
+
+msgid "People in your conversations will see your new username after you change it."
+msgstr ""
+
+msgid "People who don't have your number saved will see your username."
+msgstr ""
+
+msgid "People will be able to find you with this username."
 msgstr ""
 
 msgid "Permanently delete your whole call history"
@@ -5138,6 +5234,9 @@ msgstr ""
 msgid "Prelude"
 msgstr ""
 
+msgid "Press Enter to type their username key"
+msgstr ""
+
 msgid "Press Record and speak. A voice status can be up to 30 seconds."
 msgstr ""
 
@@ -5297,6 +5396,33 @@ msgstr ""
 msgid "Read"
 msgstr ""
 
+msgid "Read 10th newest message"
+msgstr ""
+
+msgid "Read 2nd newest message"
+msgstr ""
+
+msgid "Read 3rd newest message"
+msgstr ""
+
+msgid "Read 4th newest message"
+msgstr ""
+
+msgid "Read 5th newest message"
+msgstr ""
+
+msgid "Read 6th newest message"
+msgstr ""
+
+msgid "Read 7th newest message"
+msgstr ""
+
+msgid "Read 8th newest message"
+msgstr ""
+
+msgid "Read 9th newest message"
+msgstr ""
+
 msgid "Read Ne&w Messages Aloud"
 msgstr ""
 
@@ -5313,6 +5439,9 @@ msgid "Read messages aloud while this chat is open (Alt+L)"
 msgstr ""
 
 msgid "Read more"
+msgstr ""
+
+msgid "Read newest message"
 msgstr ""
 
 msgid "Read receipts: if turned off, you won't send or receive read receipts. They're always sent in groups."
@@ -5399,10 +5528,19 @@ msgstr ""
 msgid "Remove Group"
 msgstr ""
 
+msgid "Remove Key"
+msgstr ""
+
 msgid "Remove Member"
 msgstr ""
 
 msgid "Remove Profile Photo..."
+msgstr ""
+
+msgid "Remove Username Key"
+msgstr ""
+
+msgid "Remove Username Key..."
 msgstr ""
 
 msgid "Remove admin"
@@ -5501,6 +5639,9 @@ msgstr ""
 msgid "Reply"
 msgstr ""
 
+msgid "Reply privatel&y"
+msgstr ""
+
 msgid "Reply sent to {}."
 msgstr ""
 
@@ -5508,6 +5649,12 @@ msgid "Reply to message"
 msgstr ""
 
 msgid "Reply to their latest status update in a chat with them"
+msgstr ""
+
+msgid "Reply to this message in a chat with its sender"
+msgstr ""
+
+msgid "Replying privately to {}: {}. Type your reply and press Enter."
 msgstr ""
 
 msgid "Replying to {}'s status: {}"
@@ -5580,6 +5727,9 @@ msgid "Requests"
 msgstr ""
 
 msgid "Res&ume"
+msgstr ""
+
+msgid "Reserved Username"
 msgstr ""
 
 msgid "Reset All Settings to Defaults..."
@@ -5696,6 +5846,9 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+msgid "Save Key"
+msgstr ""
+
 msgid "Save all media"
 msgstr ""
 
@@ -5721,6 +5874,9 @@ msgid "Save settings"
 msgstr ""
 
 msgid "Save the contact card as a .vcf file"
+msgstr ""
+
+msgid "Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"
 msgstr ""
 
 msgid "Save this file to a chosen location"
@@ -5876,6 +6032,12 @@ msgstr ""
 msgid "Search name or number to block"
 msgstr ""
 
+msgid "Search name, number or @username"
+msgstr ""
+
+msgid "Search name, number or username"
+msgstr ""
+
 msgid "Search or start a new chat"
 msgstr ""
 
@@ -5913,6 +6075,9 @@ msgid "See this channel's details without opening it"
 msgstr ""
 
 msgid "See this contact's info, call them, or edit or delete the contact"
+msgstr ""
+
+msgid "See this group's info, members and settings"
 msgstr ""
 
 msgid "See this member's info, call them, or save them as a contact"
@@ -6176,6 +6341,9 @@ msgstr ""
 msgid "Serbia"
 msgstr ""
 
+msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
+msgstr ""
+
 msgid "Session"
 msgstr ""
 
@@ -6401,9 +6569,6 @@ msgstr ""
 msgid "Star or unstar this message"
 msgstr ""
 
-msgid "Starred"
-msgstr ""
-
 msgid "Starred Messages"
 msgstr ""
 
@@ -6575,6 +6740,9 @@ msgstr ""
 msgid "Sudan"
 msgstr ""
 
+msgid "Suggest a Different Key"
+msgstr ""
+
 msgid "Summer Sky"
 msgstr ""
 
@@ -6662,6 +6830,9 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
+msgid "Text file (*.txt)|*.txt"
+msgstr ""
+
 msgid "Text status update..."
 msgstr ""
 
@@ -6722,6 +6893,9 @@ msgstr ""
 msgid "The message is empty."
 msgstr ""
 
+msgid "The newest messages aren't loaded. Press End in the message list first."
+msgstr ""
+
 msgid "The notification tone is shared with WhatsApp on your other computers, unless it is a custom sound file; the rest only change this computer. To mute this chat on all your devices, use Mute in its menu."
 msgstr ""
 
@@ -6765,6 +6939,9 @@ msgid "They won't be let in."
 msgstr ""
 
 msgid "They're being let in."
+msgstr ""
+
+msgid "This account can't be reached with their key right now. Please try again later or contact them by phone number."
 msgstr ""
 
 msgid "This button only works in WhatsApp on your phone."
@@ -6836,6 +7013,9 @@ msgstr ""
 msgid "This is the start of the chat."
 msgstr ""
 
+msgid "This key is meant to be shared along with your username."
+msgstr ""
+
 msgid "This kind of message can't be forwarded."
 msgstr ""
 
@@ -6884,6 +7064,15 @@ msgstr ""
 msgid "This post hasn't finished loading from the channel."
 msgstr ""
 
+msgid "This username is available."
+msgstr ""
+
+msgid "This username is not available."
+msgstr ""
+
+msgid "This username is not on WhatsApp."
+msgstr ""
+
 msgid "This version of whatSnap is outdated. Please update it."
 msgstr ""
 
@@ -6921,6 +7110,9 @@ msgid "Tomorrow, {}"
 msgstr ""
 
 msgid "Tonga"
+msgstr ""
+
+msgid "Too many attempts. Try again later."
 msgstr ""
 
 msgid "Trinidad & Tobago"
@@ -7172,6 +7364,9 @@ msgstr ""
 msgid "Uruguay"
 msgstr ""
 
+msgid "Use between {} characters for your username."
+msgstr ""
+
 msgid "Use this spelling"
 msgstr ""
 
@@ -7179,6 +7374,48 @@ msgid "Used for notification sounds, message tones and voice message playback."
 msgstr ""
 
 msgid "Used for voice/video calls and recording voice messages."
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Username Key"
+msgstr ""
+
+msgid "Username deleted"
+msgstr ""
+
+msgid "Username key"
+msgstr ""
+
+msgid "Username key added"
+msgstr ""
+
+msgid "Username key changed"
+msgstr ""
+
+msgid "Username key removed"
+msgstr ""
+
+msgid "Username saved"
+msgstr ""
+
+msgid "Usernames"
+msgstr ""
+
+msgid "Usernames are coming soon. We'll let you know when yours is ready to use."
+msgstr ""
+
+msgid "Usernames can only have a-z, 0-9, periods and underscores."
+msgstr ""
+
+msgid "Usernames can't end with a domain."
+msgstr ""
+
+msgid "Usernames can't start or end with a period or have 2 periods in a row."
+msgstr ""
+
+msgid "Usernames can't start with www."
 msgstr ""
 
 msgid "Uzbekistan"
@@ -7421,6 +7658,9 @@ msgstr ""
 msgid "Wasabi"
 msgstr ""
 
+msgid "We couldn't complete your request."
+msgstr ""
+
 msgid "Website"
 msgstr ""
 
@@ -7535,6 +7775,9 @@ msgstr ""
 msgid "Work fax"
 msgstr ""
 
+msgid "Wrong key entered. Try again."
+msgstr ""
+
 msgid "Yemen"
 msgstr ""
 
@@ -7565,6 +7808,9 @@ msgstr ""
 msgid "You blocked {}. Unblock them to message or call them?"
 msgstr ""
 
+msgid "You can edit your username and key on your primary phone."
+msgstr ""
+
 msgid "You can only forward to channels you run."
 msgstr ""
 
@@ -7578,6 +7824,9 @@ msgid "You can send up to {} files at once; {} files weren't added."
 msgstr ""
 
 msgid "You can't add yourself to the call."
+msgstr ""
+
+msgid "You can't make changes to your username right now. Try again later."
 msgstr ""
 
 msgid "You can't send messages to this group because you're no longer a member"
@@ -7614,6 +7863,9 @@ msgid "You changed this group's settings to allow only admins to edit this group
 msgstr ""
 
 msgid "You changed this group's settings to allow only admins to send messages to this group"
+msgstr ""
+
+msgid "You changed your username to @{}."
 msgstr ""
 
 msgid "You created the group"
@@ -7836,6 +8088,9 @@ msgid "Your tag is now {}."
 msgstr ""
 
 msgid "Your tag was removed."
+msgstr ""
+
+msgid "Your username is now @{}."
 msgstr ""
 
 msgid "Your whatSnap settings were successfully backed up."
@@ -8117,9 +8372,6 @@ msgstr ""
 msgid "online"
 msgstr ""
 
-msgid "{} online"
-msgstr ""
-
 msgid "owner"
 msgstr ""
 
@@ -8333,6 +8585,9 @@ msgstr ""
 msgid "{} changed their phone number"
 msgstr ""
 
+msgid "{} changed their username to @{}"
+msgstr ""
+
 msgid "{} changed this group's icon"
 msgstr ""
 
@@ -8391,6 +8646,9 @@ msgid "{} days"
 msgstr ""
 
 msgid "{} deleted the group description"
+msgstr ""
+
+msgid "{} deleted their username"
 msgstr ""
 
 msgid "{} deleted this group"
@@ -8483,9 +8741,6 @@ msgstr ""
 msgid "{} is typing..."
 msgstr ""
 
-msgid "{} people are typing..."
-msgstr ""
-
 msgid "{} isn't on WhatsApp"
 msgstr ""
 
@@ -8534,6 +8789,12 @@ msgstr ""
 msgid "{} muted you."
 msgstr ""
 
+msgid "{} needs a username key"
+msgstr ""
+
+msgid "{} needs a username key. Start a new chat to enter it."
+msgstr ""
+
 msgid "{} new"
 msgstr ""
 
@@ -8549,7 +8810,13 @@ msgstr ""
 msgid "{} off"
 msgstr ""
 
+msgid "{} online"
+msgstr ""
+
 msgid "{} options"
+msgstr ""
+
+msgid "{} people are typing..."
 msgstr ""
 
 msgid "{} photos"
@@ -8604,6 +8871,9 @@ msgid "{} second"
 msgstr ""
 
 msgid "{} seconds"
+msgstr ""
+
+msgid "{} set the username @{}"
 msgstr ""
 
 msgid "{} shared recent message history"
@@ -8832,20 +9102,5 @@ msgid "{}{}. Reported by {}"
 msgstr ""
 
 msgid "Åland Islands"
-msgstr ""
-
-msgid "Export Server &Flags..."
-msgstr ""
-
-msgid "Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"
-msgstr ""
-
-msgid "Export server flags as"
-msgstr ""
-
-msgid "Text file (*.txt)|*.txt"
-msgstr ""
-
-msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
 msgstr ""
 

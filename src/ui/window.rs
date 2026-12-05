@@ -2715,6 +2715,7 @@ pub fn bind_input_handlers(
 		settings_parts_open.show_privacy(None);
 		settings_parts_open.show_privacy_lists(&s.privacy_settings, &s.privacy_lists, &s.privacy_list_edits);
 		settings_parts_open.show_blocked_count(s.blocked_entries.len());
+		settings_parts_open.show_own_username(&s.own_username, s.conn_online);
 		s.app_prefs = None;
 		settings_parts_open.show_app_prefs(None);
 		settings_parts_open.select_category(open_category);
@@ -2725,6 +2726,7 @@ pub fn bind_input_handlers(
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_default_timer"}).to_string());
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_privacy_settings"}).to_string());
 			let _ = s.ws_tx.send(serde_json::json!({"action": "get_blocklist"}).to_string());
+			let _ = s.ws_tx.send(serde_json::json!({"action": "get_own_username"}).to_string());
 			for control in settings_parts_open.privacy_controls() {
 				if control.except_btn.is_some() {
 					let payload = serde_json::json!({"action": "get_privacy_list", "data": {"name": control.name}});
@@ -4199,6 +4201,7 @@ pub fn bind_input_handlers(
 	});
 
 	wire_group_member_menu(parts, &ui_tx, state);
+	crate::ui_commands::username::wire_settings_username(state, parts);
 
 	let tx_member_changes = ui_tx.clone();
 	parts.group_data_dialog.member_changes_btn.on_click(move |_| {

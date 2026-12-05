@@ -415,6 +415,11 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 		}
 	}
 
+	// "@username" or "@username:key": WA Web's contactless chat by username.
+	if open_chat && link_phone.is_none() && !is_numeric_query {
+		push_username_lookup_rows(&mut s, raw_q, &mut labels, &mut jids);
+	}
+
 	let lookup_row = labels.get(rows_before_lookup).map(|l| l.split('\t').next().unwrap_or(l).to_string());
 	let lookup_rows = labels.len() - rows_before_lookup;
 
@@ -507,6 +512,97 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 	} else {
 		crate::platform::announce::announce(parts.new_conv_dialog.announcer, &text);
 	}
+}
+
+/// The prefix of a picker row that asks for a person's username key.
+pub(crate) const USERNAME_KEY_ROW: &str = "username-key:";
+
+/// The rows WA Web's New Chat shows for a typed username: being checked,
+/// found ("Chat with @name"), needing the person's key, or not on WhatsApp.
+fn push_username_lookup_rows(s: &mut AppState, raw_q: &str, labels: &mut Vec<String>, jids: &mut Vec<String>) {
+	let Some(query) = s.own_username.lookup_query(raw_q) else {
+		s.contact_picker_username_lookup = crate::UsernameLookup::default();
+		return;
+	};
+	let shown = format!("@{}", query.trim_start_matches('@').split(':').next().unwrap_or_default());
+	if s.contact_picker_username_lookup.query != query {
+		s.contact_picker_username_lookup = crate::UsernameLookup::asking(&query);
+		let payload = serde_json::json!({ "action": "lookup_username", "data": { "query": query } });
+		let _ = s.ws_tx.send(payload.to_string());
+	}
+	let lookup = &s.contact_picker_username_lookup;
+	let name = if lookup.username.is_empty() { shown } else { format!("@{}", lookup.username) };
+	if lookup.pending {
+		labels.push(format!(
+			"{}\t{}",
+			crate::i18n::tr_fmt("Checking {} on WhatsApp...", &[&name]),
+			crate::i18n::tr("Please wait")
+		));
+		jids.push(String::new());
+		return;
+	}
+	match lookup.status.as_str() {
+		"found" => {
+			let second = if lookup.name.is_empty() {
+				crate::i18n::tr("Not in your contacts").to_string()
+			} else {
+				lookup.name.clone()
+			};
+			labels.push(format!("{}\t{second}", crate::i18n::tr_fmt("Chat with {}", &[&name])));
+			jids.push(lookup.jid.clone());
+		}
+		"key_required" => {
+			let second = if lookup.error.is_empty() {
+				crate::i18n::tr("Press Enter to type their username key").to_string()
+			} else {
+				crate::i18n::translate_backend_message(&lookup.error)
+			};
+			labels.push(format!("{}\t{second}", crate::i18n::tr_fmt("{} needs a username key", &[&name])));
+			jids.push(format!("{USERNAME_KEY_ROW}{query}"));
+		}
+		"not_found" => {
+			labels.push(crate::i18n::tr("This username is not on WhatsApp.").to_string());
+			jids.push(String::new());
+		}
+		"error" => {
+			let text = if lookup.error.is_empty() {
+				"Couldn't check this username. Try again."
+			} else {
+				lookup.error.as_str()
+			};
+			labels.push(crate::i18n::translate_backend_message(text));
+			jids.push(String::new());
+		}
+		_ => {}
+	}
+}
+
+/// Asks for the username key of the person a username lookup needs one
+/// for, then looks them up again with it (WA Web's key verification).
+pub(crate) fn ask_username_key(
+	parent: &impl WxWidget,
+	lookup: &mut crate::UsernameLookup,
+	ws_tx: &std::sync::mpsc::Sender<String>,
+) {
+	let shown = if lookup.username.is_empty() {
+		lookup.query.trim_start_matches('@').split(':').next().unwrap_or_default().to_string()
+	} else {
+		lookup.username.clone()
+	};
+	let dialog = TextEntryDialog::builder(
+		parent,
+		&crate::i18n::tr_fmt("Enter @{}'s username key:", &[&shown]),
+		crate::i18n::tr("Username Key"),
+	)
+	.build();
+	if dialog.show_modal() != wxdragon::id::ID_OK {
+		return;
+	}
+	let Some(key) = dialog.get_value().map(|k| k.trim().to_uppercase()).filter(|k| !k.is_empty()) else { return };
+	let query = lookup.query.clone();
+	*lookup = crate::UsernameLookup::asking(&query);
+	let payload = serde_json::json!({ "action": "lookup_username", "data": { "query": query, "key": key } });
+	let _ = ws_tx.send(payload.to_string());
 }
 
 #[cfg(test)]

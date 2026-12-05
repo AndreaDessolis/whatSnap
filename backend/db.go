@@ -337,6 +337,9 @@ func (acc *Account) migrateDB() error {
 	if err := acc.ensureScheduledMessages(); err != nil {
 		return err
 	}
+	if err := acc.ensureUsernames(); err != nil {
+		return err
+	}
 
 	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS blocked_contacts (jid TEXT PRIMARY KEY, pn TEXT DEFAULT '')`); err != nil {
 		return err
@@ -1397,6 +1400,13 @@ func (acc *Account) resolveDisplayName(jid types.JID) string {
 		if name != "" {
 			return name
 		}
+	}
+	// WA Web shows an unsaved person's username before their number
+	// (getFormattedUsernameOrPhone).
+	if username := acc.shownUsername(jid); username != "" {
+		return username
+	}
+	if acc.db != nil {
 		if phone != "" {
 			return "+" + phone
 		}

@@ -112,6 +112,7 @@ func (acc *Account) sendGreeting(conn net.Conn) {
 		acc.sendEvent(conn, "connected", map[string]string{"jid": acc.wa().Store.ID.String()})
 		acc.sendEvent(conn, "connection_state", acc.currentConnState())
 		acc.sendEvent(conn, "server_flags", acc.serverFlagsPayload())
+		acc.sendEvent(conn, "own_username", acc.ownUsernamePayload())
 		acc.sendBlocklist(conn)
 		acc.sendEvent(conn, "chat_lock_settings", acc.chatLockSettingsPayload())
 		go func() {
@@ -230,6 +231,17 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleCheckContacts(conn, cmd.Data)
 	case "lookup_number":
 		acc.handleLookupNumber(conn, cmd.Data)
+	case "lookup_username":
+		acc.handleLookupUsername(conn, cmd.Data)
+	case "get_own_username":
+		acc.sendEvent(conn, "own_username", acc.ownUsernamePayload())
+		go acc.refreshOwnUsername(conn)
+	case "check_username":
+		acc.handleCheckUsername(conn, cmd.Data)
+	case "set_username":
+		acc.handleSetUsername(conn, cmd.Data)
+	case "set_username_key":
+		acc.handleSetUsernameKey(conn, cmd.Data)
 	case "delete_contact":
 		acc.handleDeleteContact(conn, cmd.Data)
 	case "get_user_info":

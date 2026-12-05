@@ -87,6 +87,7 @@ func (acc *Account) handleGetGroupInfo(conn net.Conn, raw json.RawMessage) {
 			return
 		}
 
+		acc.learnUsernamesFromGroup(info)
 		isMyAdmin := false
 		participants := info.Participants
 		if info.IsParent {
@@ -148,6 +149,7 @@ func (acc *Account) handleGetGroupInfo(conn net.Conn, raw json.RawMessage) {
 				"IsMe":         acc.isParticipantMe(p),
 				"Saved":        saved[p.JID.ToNonAD().String()] || (phoneStr != "" && saved[phoneStr]),
 				"HistoryCount": historyCount,
+				"Username":     acc.shownUsername(p.JID),
 			})
 		}
 

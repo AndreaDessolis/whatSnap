@@ -75,6 +75,7 @@ type Account struct {
 		expires time.Time
 	}
 	knownBusinesses        sync.Map
+	usernames              usernameCache
 	serverFlagsMu          sync.RWMutex
 	serverFlags            whatsmeow.ABProps
 	appStateSendMu         sync.Mutex

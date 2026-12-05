@@ -111,7 +111,7 @@ static RICH_PREFIX_TEXTS: [&str; 11] = [
 ];
 
 /// Error and status messages said exactly like this.
-static BACKEND_TEXTS: [&str; 93] = [
+static BACKEND_TEXTS: [&str; 105] = [
 	"Disconnected: Logged out from primary device.",
 	"Logged out from primary device.",
 	"Disconnected: Connection lost. Attempting to reconnect...",
@@ -205,6 +205,18 @@ static BACKEND_TEXTS: [&str; 93] = [
 	"not logged in",
 	"invalid jid",
 	"user info not found",
+	"You can't make changes to your username right now. Try again later.",
+	"This username is not available.",
+	"We couldn't complete your request.",
+	"Usernames can only have a-z, 0-9, periods and underscores.",
+	"Choose a username with at least one letter.",
+	"Usernames can't start or end with a period or have 2 periods in a row.",
+	"Usernames can't end with a domain.",
+	"Usernames can't start with www.",
+	"Wrong key entered. Try again.",
+	"Too many attempts. Try again later.",
+	"This account can't be reached with their key right now. Please try again later or contact them by phone number.",
+	"Couldn't check this username. Try again.",
 ];
 
 /// "Something failed: {}" errors, the reason kept as it is.
@@ -336,6 +348,15 @@ fn duration_phrase(phrase: &str) -> String {
 pub fn translate_system_message(text: &str) -> String {
 	if let Some(exact) = SYSTEM_TEXTS.iter().copied().find(|s| *s == text) {
 		return crate::i18n::tr(exact).to_string();
+	}
+	if let Some(who) = text.strip_suffix(" deleted their username") {
+		return crate::i18n::tr_fmt("{} deleted their username", &[&who]);
+	}
+	if let Some((who, name)) = text.split_once(" changed their username to @") {
+		return crate::i18n::tr_fmt("{} changed their username to @{}", &[&who, &name]);
+	}
+	if let Some((who, name)) = text.split_once(" set the username @") {
+		return crate::i18n::tr_fmt("{} set the username @{}", &[&who, &name]);
 	}
 	if let Some(who) = quoted(text, "Your security code with ", " changed.") {
 		return crate::i18n::tr_fmt("Your security code with {} changed.", &[&who]);
@@ -536,6 +557,9 @@ pub fn translate_backend_message(msg: &str) -> String {
 			);
 		}
 		return crate::i18n::tr_fmt("Couldn't add {}", &[&rest]);
+	}
+	if let Some(range) = quoted(msg, "Use between ", " characters for your username.") {
+		return crate::i18n::tr_fmt("Use between {} characters for your username.", &[&range]);
 	}
 	if let Some(limit) = quoted(msg, "This message can only be forwarded to ", " chat(s) at a time.") {
 		return crate::i18n::tr_fmt("This message can only be forwarded to {} chat(s) at a time.", &[&limit]);

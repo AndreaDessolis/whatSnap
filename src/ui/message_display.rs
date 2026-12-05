@@ -398,6 +398,34 @@ pub(crate) fn chat_tab_rows(s: &AppState) -> ChatTabRows {
 			rows.push(&lookup.jid, label, "");
 		}
 	}
+	// An "@username" typed with WA Web's global username search on.
+	let lookup = &s.username_lookup;
+	if !lookup.pending
+		&& !lookup.query.is_empty()
+		&& lookup.query == s.own_username.lookup_query(&s.search_query).unwrap_or_default()
+	{
+		let name = format!(
+			"@{}",
+			if lookup.username.is_empty() {
+				lookup.query.trim_start_matches('@').split(':').next().unwrap_or_default()
+			} else {
+				lookup.username.as_str()
+			}
+		);
+		match lookup.status.as_str() {
+			"found" if !chats.iter().any(|j| *j == lookup.jid.as_str()) => {
+				rows.notice(crate::i18n::tr("Usernames"));
+				let label = if lookup.name.is_empty() { name } else { format!("{name}, {}", lookup.name) };
+				rows.push(&lookup.jid, label, "");
+			}
+			"key_required" => {
+				rows.notice(crate::i18n::tr("Usernames"));
+				rows.notice(&crate::i18n::tr_fmt("{} needs a username key. Start a new chat to enter it.", &[&name]));
+			}
+			"not_found" => rows.notice(crate::i18n::tr("This username is not on WhatsApp.")),
+			_ => {}
+		}
+	}
 	if !hits.is_empty() {
 		rows.notice(crate::i18n::tr("Messages"));
 		for hit in &hits {
