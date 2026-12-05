@@ -149,6 +149,19 @@ pub(crate) fn open_poll_dialog(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 	d.multiple_check.set_value(true);
 	d.multiple_check.enable(true);
 	d.quiz_check.set_value(false);
+	let (end_time, hide_voters) = {
+		let s = state.borrow();
+		let channel = s.selected_chat.as_deref().is_some_and(|j| j.ends_with("@newsletter"));
+		(s.early.poll_end_time && !channel, s.early.poll_hide_voters && !channel)
+	};
+	d.hide_voters_check.set_value(false);
+	d.hide_voters_check.enable(true);
+	d.hide_voters_check.show(hide_voters);
+	d.end_combo.set_selection(0);
+	d.end_combo.enable(end_time);
+	d.end_combo.show(end_time);
+	d.end_label.show(end_time);
+	d.dialog.layout();
 	d.question_field.set_focus();
 	crate::ui::show_modal_again(&d.dialog);
 }
@@ -160,6 +173,8 @@ pub(crate) fn send_poll(
 	options: Vec<String>,
 	multiple_answers: bool,
 	correct_answer: Option<String>,
+	end_seconds: u64,
+	hide_voters: bool,
 ) {
 	let Some(jid) = state.borrow().selected_chat.clone() else {
 		return;
@@ -172,6 +187,13 @@ pub(crate) fn send_poll(
 		(reply_id, reply_sender)
 	};
 	parts.conversations_parts.remove_quote_btn.show(false);
+	let end_time = if end_seconds == 0 {
+		0
+	} else {
+		let now_ms =
+			std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
+		now_ms + end_seconds * 1000
+	};
 	let payload = serde_json::json!({
 		"action": "send_poll",
 		"data": {
@@ -180,6 +202,8 @@ pub(crate) fn send_poll(
 			"options": options,
 			"multiple_answers": multiple_answers,
 			"correct_answer": correct_answer,
+			"end_time": end_time,
+			"hide_voters": hide_voters,
 			"reply_to_id": reply_id,
 			"reply_to_sender": reply_sender
 		}

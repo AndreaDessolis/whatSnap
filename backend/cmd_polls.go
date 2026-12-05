@@ -83,6 +83,9 @@ func (acc *Account) handleSendPoll(conn net.Conn, raw json.RawMessage) {
 		return
 	}
 	msg, err := acc.buildPoll(data.Question, data.Options, data.MultipleAnswers, data.CorrectAnswer)
+	if err == nil {
+		err = acc.applyPollSettings(jid, msg, pollSendSettings{endTimeMS: data.EndTime, hideVoters: data.HideVoters})
+	}
 	if err != nil {
 		acc.sendEvent(conn, "error", map[string]string{"message": err.Error()})
 		return

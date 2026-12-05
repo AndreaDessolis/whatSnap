@@ -4319,6 +4319,8 @@ pub fn bind_input_handlers(
 	let poll_options = parts.poll_dialog.options_field;
 	let poll_multiple = parts.poll_dialog.multiple_check;
 	let poll_quiz = parts.poll_dialog.quiz_check;
+	let poll_hide_voters = parts.poll_dialog.hide_voters_check;
+	let poll_end = parts.poll_dialog.end_combo;
 	parts.poll_dialog.send_btn.on_click(move |_| {
 		let question = poll_question.get_value();
 		match whatsnap::validate_poll(&question, &poll_options.get_value()) {
@@ -4347,6 +4349,15 @@ pub fn bind_input_handlers(
 					options,
 					multiple_answers: !quiz && poll_multiple.get_value(),
 					correct_answer,
+					end_seconds: if quiz || !poll_end.is_enabled() {
+						0
+					} else {
+						poll_end
+							.get_selection()
+							.and_then(|i| crate::ui::dialogs::poll_dialog::POLL_END_CHOICES.get(i as usize))
+							.map_or(0, |(_, secs)| *secs)
+					},
+					hide_voters: !quiz && poll_hide_voters.is_shown() && poll_hide_voters.get_value(),
 				});
 			}
 			Err(problem) => {

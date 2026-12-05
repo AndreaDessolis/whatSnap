@@ -16,6 +16,7 @@ const STICKER_FAVORITE: i32 = 3405;
 const VIEW_CONTACT: i32 = 3406;
 const MESSAGE_CONTACT: i32 = 3407;
 const DOWNLOAD_CONTACT: i32 = 3408;
+const EDIT_POLL: i32 = 3409;
 
 /// WA Web's pin lengths; 0 is "Never" (pinned_messages_infinite_sender_enabled).
 const PIN_CHOICES: &[(&str, u32)] =
@@ -114,6 +115,17 @@ pub(crate) fn append_message_actions(
 			ItemKind::Normal,
 		);
 	}
+	if s.early.poll_edit && m.from_me && m.text.starts_with("[Poll]") {
+		let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+		if now - m.timestamp < whatsnap::ChatMessage::EDIT_WINDOW_SECS {
+			menu.append(
+				EDIT_POLL,
+				crate::i18n::tr("Edit poll &question..."),
+				crate::i18n::tr("Change this poll's question for everyone"),
+				ItemKind::Normal,
+			);
+		}
+	}
 	if m.media_type == "sticker" {
 		if m.sticker_favorite {
 			menu.append(
@@ -178,6 +190,27 @@ pub(crate) fn handle_message_action(
 			data["keep"] = (id == KEEP).into();
 			send(state, "keep_message", data);
 		}
+		EDIT_POLL => {
+			let current = poll_question(&msg.text);
+			let dialog = TextEntryDialog::builder(
+				frame,
+				crate::i18n::tr("New question:"),
+				crate::i18n::tr("Edit poll question"),
+			)
+			.with_default_value(current)
+			.build();
+			if dialog.show_modal() != wxdragon::id::ID_OK {
+				return true;
+			}
+			let Some(question) = dialog.get_value() else { return true };
+			let question = question.trim();
+			if question.is_empty() || question == current {
+				return true;
+			}
+			let mut data = target;
+			data["question"] = question.into();
+			send(state, "edit_poll", data);
+		}
 		STICKER_FAVORITE => crate::ui_commands::stickers::set_favorite(state, &msg.id, !msg.sticker_favorite),
 		VIEW_CONTACT | MESSAGE_CONTACT | DOWNLOAD_CONTACT => {
 			let intent = match id {
@@ -190,6 +223,11 @@ pub(crate) fn handle_message_action(
 		_ => return false,
 	}
 	true
+}
+
+/// The question of a "[Poll] question" line, without the results that follow it.
+fn poll_question(text: &str) -> &str {
+	text.strip_prefix("[Poll]").unwrap_or(text).lines().next().unwrap_or("").trim()
 }
 
 fn same_chat(a: &str, b: &str) -> bool {

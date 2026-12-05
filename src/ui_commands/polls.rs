@@ -49,6 +49,14 @@ pub(crate) fn show_poll_vote_dialog(state: &Rc<RefCell<AppState>>, parts: &Rc<Wi
 	if options.is_empty() {
 		return;
 	}
+	if data.get("ended").and_then(|v| v.as_bool()).unwrap_or(false) {
+		crate::platform::announce::announce(
+			parts.conversations_parts.messages_announcer,
+			crate::i18n::tr("This poll has ended."),
+		);
+		return;
+	}
+	let end_text = str_of("endText");
 	if quiz && !selected.is_empty() {
 		let joined = selected.join(", ");
 		let msg = crate::i18n::tr_fmt("You've already answered this quiz: {}.", &[&joined]);
@@ -75,7 +83,9 @@ pub(crate) fn show_poll_vote_dialog(state: &Rc<RefCell<AppState>>, parts: &Rc<Wi
 	} else {
 		crate::i18n::tr("Choose one answer")
 	};
-	let question_label = StaticText::builder(&panel).with_label(&format!("{question} ({hint})")).build();
+	let label =
+		if end_text.is_empty() { format!("{question} ({hint})") } else { format!("{question} ({hint}) {end_text}") };
+	let question_label = StaticText::builder(&panel).with_label(&label).build();
 	question_label.set_font(&theme::Fonts::body());
 	sizer.add(&question_label, 0, SizerFlag::Expand | SizerFlag::All, 10);
 

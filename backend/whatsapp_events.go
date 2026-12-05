@@ -1647,6 +1647,9 @@ func (acc *Account) eventHandler(evt interface{}) {
 			acc.handleUnscheduleMessage(v, pm)
 			return
 		}
+		if acc.handlePollSecretMessage(v, unwrappedMsg) {
+			return
+		}
 		isEdit := v.IsEdit || v.Info.Edit == types.EditAttributeMessageEdit || (unwrappedMsg != nil && unwrappedMsg.GetProtocolMessage() != nil && unwrappedMsg.GetProtocolMessage().GetType() == waE2E.ProtocolMessage_MESSAGE_EDIT)
 		if isEdit {
 			var targetID string

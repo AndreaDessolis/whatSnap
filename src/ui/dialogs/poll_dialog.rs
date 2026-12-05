@@ -5,6 +5,18 @@ use crate::ui::{
 	theme,
 };
 
+/// When a poll stops taking votes, in seconds from sending (0 = never). WA
+/// Web offers a free date and time; fixed steps read better with a screen
+/// reader and cover what people pick.
+pub const POLL_END_CHOICES: &[(&str, u64)] = &[
+	("Don't end", 0),
+	("In 1 hour", 3600),
+	("In 8 hours", 8 * 3600),
+	("In 24 hours", 24 * 3600),
+	("In 3 days", 3 * 86400),
+	("In 7 days", 7 * 86400),
+];
+
 #[allow(dead_code)]
 pub struct PollDialogParts {
 	pub dialog: Dialog,
@@ -12,6 +24,9 @@ pub struct PollDialogParts {
 	pub options_field: TextCtrl,
 	pub multiple_check: CheckBox,
 	pub quiz_check: CheckBox,
+	pub hide_voters_check: CheckBox,
+	pub end_label: StaticText,
+	pub end_combo: ComboBox,
 	pub send_btn: Button,
 	pub cancel_btn: Button,
 }
@@ -52,8 +67,27 @@ pub fn build_poll_dialog(parent: &impl WxWidget) -> PollDialogParts {
 	let quiz_check = CheckBox::builder(&panel).with_label(crate::i18n::tr("Quiz (one correct answer)")).build();
 	dialog_look::switch(&quiz_check, theme::Palette::CONTENT_BG());
 	sizer.add(&quiz_check, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
-	let multiple_for_quiz = multiple_check;
-	quiz_check.on_toggled(move |event| multiple_for_quiz.enable(!event.is_checked()));
+
+	let hide_voters_check = CheckBox::builder(&panel).with_label(crate::i18n::tr("Hide voter names")).build();
+	dialog_look::switch(&hide_voters_check, theme::Palette::CONTENT_BG());
+	sizer.add(&hide_voters_check, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+
+	let end_row = BoxSizer::builder(Orientation::Horizontal).build();
+	let end_label = StaticText::builder(&panel).with_label(crate::i18n::tr("&Ends:")).build();
+	theme::style_muted_label(&end_label);
+	end_row.add(&end_label, 0, SizerFlag::AlignCenterVertical | SizerFlag::Right, 6);
+	let end_names: Vec<String> = POLL_END_CHOICES.iter().map(|(name, _)| crate::i18n::tr(name).to_string()).collect();
+	let end_combo = ComboBox::builder(&panel).with_choices(end_names).with_style(ComboBoxStyle::ReadOnly).build();
+	end_combo.set_selection(0);
+	end_row.add(&end_combo, 0, SizerFlag::AlignCenterVertical, 0);
+	sizer.add_sizer(&end_row, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+
+	quiz_check.on_toggled(move |event| {
+		let quiz = event.is_checked();
+		multiple_check.enable(!quiz);
+		hide_voters_check.enable(!quiz);
+		end_combo.enable(!quiz);
+	});
 
 	let send_btn = Button::builder(&panel).with_label(crate::i18n::tr("Send")).build();
 	dialog_look::pill_button(&send_btn, true, theme::Palette::CONTENT_BG());
@@ -70,5 +104,16 @@ pub fn build_poll_dialog(parent: &impl WxWidget) -> PollDialogParts {
 
 	crate::ui::keys::escape_cancels_anywhere(dialog);
 
-	PollDialogParts { dialog, question_field, options_field, multiple_check, quiz_check, send_btn, cancel_btn }
+	PollDialogParts {
+		dialog,
+		question_field,
+		options_field,
+		multiple_check,
+		quiz_check,
+		hide_voters_check,
+		end_label,
+		end_combo,
+		send_btn,
+		cancel_btn,
+	}
 }

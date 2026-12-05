@@ -16,11 +16,22 @@ pub struct EarlyFlags {
 	pub pin_no30_days: bool,
 	/// "@all" mentions reach this account (enable_mention_everyone_receiver_web).
 	pub mention_all: bool,
+	pub poll_end_time: bool,
+	pub poll_hide_voters: bool,
+	pub poll_edit: bool,
 }
 
 impl Default for EarlyFlags {
 	fn default() -> Self {
-		Self { pin_max: 3, pin_forever: false, pin_no30_days: false, mention_all: false }
+		Self {
+			pin_max: 3,
+			pin_forever: false,
+			pin_no30_days: false,
+			mention_all: false,
+			poll_end_time: false,
+			poll_hide_voters: false,
+			poll_edit: false,
+		}
 	}
 }
 
@@ -205,6 +216,8 @@ pub enum UiCommand {
 		options: Vec<String>,
 		multiple_answers: bool,
 		correct_answer: Option<String>,
+		end_seconds: u64,
+		hide_voters: bool,
 	},
 	SendAttachment {
 		caption: String,

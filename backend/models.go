@@ -116,8 +116,11 @@ type SendPollData struct {
 	MultipleAnswers bool     `json:"multiple_answers"`
 
 	CorrectAnswer string `json:"correct_answer"`
-	ReplyToID     string `json:"reply_to_id"`
-	ReplySender   string `json:"reply_to_sender"`
+	// EndTime is when voting closes, unix ms; 0 for never.
+	EndTime     int64  `json:"end_time"`
+	HideVoters  bool   `json:"hide_voters"`
+	ReplyToID   string `json:"reply_to_id"`
+	ReplySender string `json:"reply_to_sender"`
 }
 
 type SendContactsData struct {

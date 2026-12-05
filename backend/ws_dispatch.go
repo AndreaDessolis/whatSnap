@@ -557,6 +557,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleGetPoll(conn, cmd.Data)
 	case "send_poll_vote":
 		acc.handleSendPollVote(conn, cmd.Data)
+	case "edit_poll":
+		acc.handleEditPoll(conn, cmd.Data)
 	case "send_event":
 		acc.handleSendEvent(conn, cmd.Data)
 	case "get_event":

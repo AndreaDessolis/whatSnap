@@ -27,6 +27,9 @@ type poll struct {
 	quiz     bool
 	correct  string
 	fromMe   bool
+	// endTime is when voting closes, in unix ms (0: never).
+	endTime    int64
+	hideVoters bool
 }
 
 func (acc *Account) loadPoll(pollID string) (poll, bool) {
@@ -49,7 +52,8 @@ func pollFromMessage(msg *waE2E.Message) (poll, bool) {
 	if pc == nil {
 		return poll{}, false
 	}
-	p := poll{question: pc.GetName(), multiple: pc.GetSelectableOptionsCount() != 1}
+	p := poll{question: pc.GetName(), multiple: pc.GetSelectableOptionsCount() != 1,
+		endTime: pc.GetEndTime(), hideVoters: pc.GetHideParticipantName()}
 	for _, opt := range pc.GetOptions() {
 		p.options = append(p.options, opt.GetOptionName())
 	}
@@ -178,7 +182,7 @@ func pollResultsText(p poll, votes map[string][]string, me string) string {
 
 func newPollResults(msg *waE2E.Message) string {
 	if p, ok := pollFromMessage(msg); ok {
-		return pollResultsText(p, nil, "")
+		return pollResultsText(p, nil, "") + pollEndText(p, time.Now())
 	}
 	if event := unwrapMessage(msg).GetEventMessage(); event != nil && !event.GetIsCanceled() {
 		return eventResponsesText(nil, "")
@@ -194,7 +198,7 @@ func (acc *Account) pollResultsForMessage(pollID string) string {
 	if counts, isChannel := acc.channelPollCounts(pollID); isChannel {
 		return channelPollResultsText(p, counts, acc.pollVotes(pollID)[acc.ownVoterKey()])
 	}
-	return pollResultsText(p, acc.pollVotes(pollID), acc.ownVoterKey())
+	return pollResultsText(p, acc.pollVotes(pollID), acc.ownVoterKey()) + acc.addedOptionsText(pollID) + pollEndText(p, time.Now())
 }
 
 func (acc *Account) channelPollCounts(pollID string) (map[string]int, bool) {
@@ -274,6 +278,10 @@ func (acc *Account) applyPollVote(v *events.Message) {
 	if ms := update.GetSenderTimestampMS(); ms > 0 {
 		ts = ms / 1000
 	}
+	// WA Web drops a vote cast after the poll ended.
+	if p, ok := acc.loadPoll(pollID); ok && p.endTime > 0 && v.Info.Timestamp.UnixMilli() > p.endTime {
+		return
+	}
 	storePollVote(acc.db, pollID, acc.pollVoterKey(v.Info.Sender), vote.GetSelectedOptions(), ts)
 	chat, _ := acc.resolveLIDChat(v)
 	acc.broadcastPollResults(chat.String(), pollID)
@@ -340,6 +348,8 @@ func (acc *Account) handleGetPoll(conn net.Conn, raw json.RawMessage) {
 		"multiple":   p.multiple,
 		"selected":   selected,
 		"quiz":       p.quiz,
+		"ended":      p.ended(time.Now()),
+		"endText":    strings.TrimSpace(pollEndText(p, time.Now())),
 	})
 }
 
@@ -367,6 +377,10 @@ func (acc *Account) handleSendPollVote(conn net.Conn, raw json.RawMessage) {
 		}
 		if !p.multiple && len(data.Options) > 1 {
 			fail("This poll takes only one answer.")
+			return
+		}
+		if p.ended(time.Now()) {
+			fail("This poll has ended.")
 			return
 		}
 		if p.quiz && len(acc.pollVotes(data.MessageID)[acc.ownVoterKey()]) > 0 {

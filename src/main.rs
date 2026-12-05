@@ -1380,8 +1380,17 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		}
 		UiCommand::OpenOrderDetails(id) => ui_commands::business::open_order_details(state, id),
 		UiCommand::OpenCatalog(message_id) => ui_commands::business::open_catalog(state, parts, message_id),
-		UiCommand::SendPoll { question, options, multiple_answers, correct_answer } => {
-			ui_commands::attachments::send_poll(state, parts, question, options, multiple_answers, correct_answer)
+		UiCommand::SendPoll { question, options, multiple_answers, correct_answer, end_seconds, hide_voters } => {
+			ui_commands::attachments::send_poll(
+				state,
+				parts,
+				question,
+				options,
+				multiple_answers,
+				correct_answer,
+				end_seconds,
+				hide_voters,
+			)
 		}
 		UiCommand::PasteAttachment => ui_commands::attachments::paste_attachment(state, parts),
 		UiCommand::DiscardAttachment => ui_commands::attachments::discard_attachment(state, parts),

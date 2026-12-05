@@ -261,6 +261,9 @@ func (acc *Account) migrateDB() error {
 	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_messages_quoted_id ON messages(quoted_id)`)
 	acc.migrateRowVersions()
 
+	if err := acc.ensurePollExtras(); err != nil {
+		return err
+	}
 	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS poll_votes (
 		poll_id TEXT NOT NULL,
 		voter TEXT NOT NULL,
