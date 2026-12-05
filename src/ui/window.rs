@@ -6953,9 +6953,12 @@ pub fn bind_input_handlers(
 									);
 								}
 							} else if !msg.quoted_id.is_empty() {
-								let _ = tx_close_list.send(UiCommand::JumpToSearchResult {
-									message_id: msg.quoted_id.clone(),
-									message_text: String::new(),
+								// Not loaded here: it may be further back in this
+								// chat, or in another one (a private reply quotes
+								// a group message). Ask the backend which.
+								let _ = tx_close_list.send(UiCommand::GoToQuotedMessage {
+									reply_id: msg.id.clone(),
+									quoted_id: msg.quoted_id.clone(),
 								});
 							} else {
 								unsafe {

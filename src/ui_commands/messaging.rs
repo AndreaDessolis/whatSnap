@@ -691,3 +691,47 @@ pub(crate) fn reply_privately(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPa
 		parts.conversations_parts.message_field.set_focus();
 	}
 }
+
+/// Asks the backend which chat a reply's quoted message is in (see
+/// `apply_quoted_location`).
+pub(crate) fn go_to_quoted_message(state: &Rc<RefCell<AppState>>, reply_id: String, quoted_id: String) {
+	let s = state.borrow();
+	let Some(chat) = s.selected_chat.clone() else { return };
+	let payload = serde_json::json!({
+		"action": "locate_quoted",
+		"data": { "replyId": reply_id, "quotedId": quoted_id, "jid": chat }
+	});
+	let _ = s.ws_tx.send(payload.to_string());
+}
+
+/// Like WA Web's quote click: a quote from this chat is found further back
+/// in it; one from another chat (a private reply to a group message) opens
+/// that chat at the quoted message.
+pub(crate) fn apply_quoted_location(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	from: &str,
+	chat: &str,
+	quoted_id: String,
+) {
+	{
+		let s = state.borrow();
+		// The user moved on before the answer came.
+		if s.selected_chat.as_deref() != Some(from) {
+			return;
+		}
+	}
+	if chat.is_empty() || chat == from || chat == "status@broadcast" {
+		crate::ui_commands::chat_list::jump_to_search_result(state, parts, quoted_id, String::new());
+		return;
+	}
+	if !state.borrow().chats.iter().any(|j| j == chat) {
+		crate::platform::announce::announce(
+			parts.conversations_parts.messages_announcer,
+			crate::i18n::tr("Couldn't find message"),
+		);
+		return;
+	}
+	state.borrow_mut().search_target_id = Some(quoted_id);
+	crate::ui::chat_ui::open_chat_for_jid(chat, state, parts);
+}

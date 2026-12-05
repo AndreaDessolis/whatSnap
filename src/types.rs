@@ -445,6 +445,12 @@ pub enum UiCommand {
 	SaveMediaMessageAs(String),
 	OpenChatByPhone(String),
 	OpenChatByJid(String),
+	/// Left Arrow twice on a reply whose quote isn't loaded: find the quoted
+	/// message's chat, which can be another one, and go to it there.
+	GoToQuotedMessage {
+		reply_id: String,
+		quoted_id: String,
+	},
 	/// Reply to a group message (by id) in a chat with its sender.
 	ReplyPrivately(String),
 	ToggleSelectionMode,

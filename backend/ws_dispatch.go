@@ -390,6 +390,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleGetMessages(conn, cmd.Data)
 	case "get_chat_media":
 		acc.handleGetChatMedia(conn, cmd.Data)
+	case "locate_quoted":
+		acc.handleLocateQuoted(conn, cmd.Data)
 	case "get_messages_around":
 		acc.handleGetMessagesAround(conn, cmd.Data)
 	case "get_message_info":

@@ -211,7 +211,7 @@ The newest message is at the bottom. When you go up, whatSnap loads older messag
 | `Shift+Space` | Stop the voice message that plays or is paused. |
 | `Shift+Enter` | Show the full text of the message in a dialog. |
 | `Left Arrow` | On a reply, read the message that it replies to. |
-| `Left Arrow` two times | On a reply, go to the message that it replies to. |
+| `Left Arrow` two times | On a reply, go to the message that it replies to. When the reply quotes a message from another chat, for example a private reply to a group message, whatSnap opens that chat at the quoted message, like WhatsApp Web. |
 | `Right Arrow` | On a message that has replies, read the next reply to it. |
 | `Right Arrow` two times | Go to the next reply to the selected message. After going to a replied-to message with `Left Arrow` two times, this takes you back to the reply. |
 | `T` | Say only the status and the time of the message, for example "Read, sent at 10:42 AM". |

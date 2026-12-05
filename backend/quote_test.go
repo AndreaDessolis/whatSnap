@@ -68,3 +68,24 @@ func TestPrepareForQuoteMatchesWhatsAppWeb(t *testing.T) {
 		t.Fatal("stored message was modified")
 	}
 }
+
+// WA Web opens a quote in the quoted message's own chat; a private reply to
+// a group message we don't have still names the group in its remoteJid.
+func TestQuotedMessageChat(t *testing.T) {
+	openDisappearingTestDB(t)
+	reply, _ := proto.Marshal(&waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{
+		Text:        proto.String("re"),
+		ContextInfo: &waE2E.ContextInfo{StanzaID: proto.String("GONE"), RemoteJID: proto.String("777-1@g.us")},
+	}})
+	acc.db.Exec(`INSERT INTO messages (id, jid, sender_jid, from_me, text, timestamp) VALUES ('G1', '123-456@g.us', '9@s.whatsapp.net', 0, 'hi', 1)`)
+	acc.db.Exec(`INSERT INTO messages (id, jid, sender_jid, from_me, text, timestamp, raw) VALUES ('R1', '9@s.whatsapp.net', '9@s.whatsapp.net', 0, 're', 2, ?)`, reply)
+	if got := acc.quotedMessageChat("R0", "G1", "9@s.whatsapp.net"); got != "123-456@g.us" {
+		t.Errorf("stored quote: got %q", got)
+	}
+	if got := acc.quotedMessageChat("R1", "GONE", "9@s.whatsapp.net"); got != "777-1@g.us" {
+		t.Errorf("remoteJid fallback: got %q", got)
+	}
+	if got := acc.quotedMessageChat("R1", "OTHER", "9@s.whatsapp.net"); got != "" {
+		t.Errorf("unrelated quote: got %q", got)
+	}
+}

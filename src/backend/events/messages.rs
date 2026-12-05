@@ -1091,6 +1091,18 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				crate::ui_commands::chat_list::apply_number_lookup(state, parts, data);
 			}
 		}
+		"quoted_location" => {
+			if let Some(data) = val.get("data") {
+				let field = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+				crate::ui_commands::messaging::apply_quoted_location(
+					state,
+					parts,
+					&field("from"),
+					&field("jid"),
+					field("quotedId"),
+				);
+			}
+		}
 		"search_results" => {
 			if let Some(data) = val.get("data") {
 				let response_jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("");
