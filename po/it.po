@@ -8585,125 +8585,884 @@ msgid "PM"
 msgstr "PM"
 
 msgid "1 contact selected."
-msgstr ""
+msgstr "1 contatto selezionato."
 
 msgid "About can be at most 139 characters."
-msgstr ""
+msgstr "Le info possono avere al massimo 139 caratteri."
 
 msgid "Add Participant"
-msgstr ""
+msgstr "Aggiungi partecipante"
 
 msgid "Already blocked"
-msgstr ""
+msgstr "Già bloccato"
 
 msgid "Block a Contact"
-msgstr ""
+msgstr "Blocca un contatto"
 
 msgid "Block {}"
-msgstr ""
+msgstr "Blocca {}"
 
 msgid "Blocked contacts ({} of {})"
-msgstr ""
+msgstr "Contatti bloccati ({} di {})"
 
 msgid "Change group photo..."
-msgstr ""
+msgstr "Cambia foto del gruppo..."
 
 msgid "Choose a group photo"
-msgstr ""
+msgstr "Scegli una foto del gruppo"
 
 msgid "Couldn't add {}: WhatsApp didn't let this call reach them."
-msgstr ""
+msgstr "Impossibile aggiungere {}: WhatsApp non ha fatto arrivare la chiamata."
 
 msgid "Couldn't change that privacy setting on WhatsApp."
-msgstr ""
+msgstr "Impossibile cambiare questa impostazione della privacy su WhatsApp."
 
 msgid "Couldn't change the group photo: {}"
-msgstr ""
+msgstr "Impossibile cambiare la foto del gruppo: {}"
 
 msgid "Display name can be at most 25 characters."
-msgstr ""
+msgstr "Il nome visualizzato può avere al massimo 25 caratteri."
 
 msgid "Display name can't be empty."
-msgstr ""
+msgstr "Il nome visualizzato non può essere vuoto."
 
 msgid "End the call before logging out."
-msgstr ""
+msgstr "Chiudi la chiamata prima di disconnetterti."
 
 msgid "Group Photo"
-msgstr ""
+msgstr "Foto del gruppo"
 
 msgid "Group photo changed."
-msgstr ""
+msgstr "Foto del gruppo cambiata."
 
 msgid "Group photo removed."
-msgstr ""
+msgstr "Foto del gruppo rimossa."
 
 msgid "High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"
-msgstr ""
+msgstr "In Windows è stato attivato o disattivato il contrasto elevato. Riavviare whatSnap adesso per aggiornare i colori?"
 
 msgid "Messages you receive in this chat will be read aloud."
-msgstr ""
+msgstr "I messaggi che ricevi in questa chat verranno letti."
 
 msgid "Messages you send and receive in this chat will be read aloud."
-msgstr ""
+msgstr "I messaggi che invii e ricevi in questa chat verranno letti."
 
 msgid "No contacts selected."
-msgstr ""
+msgstr "Nessun contatto selezionato."
 
 msgid "Open in &maps"
-msgstr ""
+msgstr "Apri nelle &mappe"
 
 msgid "Open starting position in &maps"
-msgstr ""
+msgstr "Apri la posizione di partenza nelle &mappe"
 
 msgid "Open this location in Google Maps"
-msgstr ""
+msgstr "Apri questa posizione in Google Maps"
 
 msgid "Open where this live location started in Google Maps"
-msgstr ""
+msgstr "Apri in Google Maps il punto da cui è partita questa posizione in tempo reale"
 
 msgid "Pictures (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
-msgstr ""
+msgstr "Immagini (*.jpg;*.jpeg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif"
 
 msgid "Remove group photo..."
-msgstr ""
+msgstr "Rimuovi foto del gruppo..."
 
 msgid "Remove the group photo?"
-msgstr ""
+msgstr "Rimuovere la foto del gruppo?"
 
 msgid "Search blocked contacts"
-msgstr ""
+msgstr "Cerca nei contatti bloccati"
 
 msgid "Search name or number to block"
-msgstr ""
+msgstr "Cerca un nome o un numero da bloccare"
 
 msgid "See you soon!"
-msgstr ""
+msgstr "A presto!"
 
 msgid "Send or cancel the voice message before logging out."
-msgstr ""
+msgstr "Invia o annulla il messaggio vocale prima di disconnetterti."
 
 msgid "Silenced unknown call from {}"
-msgstr ""
+msgstr "Chiamata silenziata da sconosciuto: {}"
 
 msgid "Silenced unknown call from {}."
-msgstr ""
+msgstr "Chiamata silenziata da sconosciuto: {}."
 
 msgid "Sound files (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|All files (*.*)|*.*"
-msgstr ""
+msgstr "File audio (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|Tutti i file (*.*)|*.*"
 
 msgid "WhatsApp doesn't allow Nobody for Groups privacy."
-msgstr ""
+msgstr "WhatsApp non permette di scegliere Nessuno per la privacy dei gruppi."
 
 msgid "included"
-msgstr ""
+msgstr "incluso"
 
 msgid "not included"
-msgstr ""
+msgstr "non incluso"
 
 msgid "{} contacts selected."
-msgstr ""
+msgstr "{} contatti selezionati."
 
 msgid "{} of {} blocked contacts shown."
-msgstr ""
+msgstr "{} contatti bloccati mostrati su {}."
+
+msgid "Afghanistan"
+msgstr "Afghanistan"
+
+msgid "Albania"
+msgstr "Albania"
+
+msgid "Algeria"
+msgstr "Algeria"
+
+msgid "American Samoa"
+msgstr "Samoa Americane"
+
+msgid "Andorra"
+msgstr "Andorra"
+
+msgid "Angola"
+msgstr "Angola"
+
+msgid "Anguilla"
+msgstr "Anguilla"
+
+msgid "Antigua & Barbuda"
+msgstr "Antigua e Barbuda"
+
+msgid "Antigua and Barbuda"
+msgstr "Antigua e Barbuda"
+
+msgid "Argentina"
+msgstr "Argentina"
+
+msgid "Armenia"
+msgstr "Armenia"
+
+msgid "Aruba"
+msgstr "Aruba"
+
+msgid "Ascension Island"
+msgstr "Isola di Ascensione"
+
+msgid "Australia"
+msgstr "Australia"
+
+msgid "Austria"
+msgstr "Austria"
+
+msgid "Azerbaijan"
+msgstr "Azerbaigian"
+
+msgid "Bahamas"
+msgstr "Bahamas"
+
+msgid "Bahrain"
+msgstr "Bahrein"
+
+msgid "Bangladesh"
+msgstr "Bangladesh"
+
+msgid "Barbados"
+msgstr "Barbados"
+
+msgid "Belarus"
+msgstr "Bielorussia"
+
+msgid "Belgium"
+msgstr "Belgio"
+
+msgid "Belize"
+msgstr "Belize"
+
+msgid "Benin"
+msgstr "Benin"
+
+msgid "Bermuda"
+msgstr "Bermuda"
+
+msgid "Bhutan"
+msgstr "Bhutan"
+
+msgid "Bolivia"
+msgstr "Bolivia"
+
+msgid "Bosnia & Herzegovina"
+msgstr "Bosnia ed Erzegovina"
+
+msgid "Bosnia and Herzegovina"
+msgstr "Bosnia ed Erzegovina"
+
+msgid "Botswana"
+msgstr "Botswana"
+
+msgid "Brazil"
+msgstr "Brasile"
+
+msgid "British Indian Ocean Territory"
+msgstr "Territorio britannico dell'Oceano Indiano"
+
+msgid "British Virgin Islands"
+msgstr "Isole Vergini Britanniche"
+
+msgid "Brunei"
+msgstr "Brunei"
+
+msgid "Bulgaria"
+msgstr "Bulgaria"
+
+msgid "Burkina Faso"
+msgstr "Burkina Faso"
+
+msgid "Burundi"
+msgstr "Burundi"
+
+msgid "Cambodia"
+msgstr "Cambogia"
+
+msgid "Cameroon"
+msgstr "Camerun"
+
+msgid "Canada"
+msgstr "Canada"
+
+msgid "Cape Verde"
+msgstr "Capo Verde"
+
+msgid "Caribbean Netherlands"
+msgstr "Caraibi olandesi"
+
+msgid "Cayman Islands"
+msgstr "Isole Cayman"
+
+msgid "Central African Republic"
+msgstr "Repubblica Centrafricana"
+
+msgid "Chad"
+msgstr "Ciad"
+
+msgid "Chile"
+msgstr "Cile"
+
+msgid "China"
+msgstr "Cina"
+
+msgid "Christmas Island"
+msgstr "Isola Christmas"
+
+msgid "Cocos (Keeling) Islands"
+msgstr "Isole Cocos (Keeling)"
+
+msgid "Colombia"
+msgstr "Colombia"
+
+msgid "Comoros"
+msgstr "Comore"
+
+msgid "Congo - Brazzaville"
+msgstr "Congo - Brazzaville"
+
+msgid "Congo - Kinshasa"
+msgstr "Congo - Kinshasa"
+
+msgid "Cook Islands"
+msgstr "Isole Cook"
+
+msgid "Costa Rica"
+msgstr "Costa Rica"
+
+msgid "Croatia"
+msgstr "Croazia"
+
+msgid "Cuba"
+msgstr "Cuba"
+
+msgid "Curaçao"
+msgstr "Curaçao"
+
+msgid "Cyprus"
+msgstr "Cipro"
+
+msgid "Czechia"
+msgstr "Repubblica Ceca"
+
+msgid "Côte d’Ivoire"
+msgstr "Costa d'Avorio"
+
+msgid "Denmark"
+msgstr "Danimarca"
+
+msgid "Djibouti"
+msgstr "Gibuti"
+
+msgid "Dominica"
+msgstr "Dominica"
+
+msgid "Dominican Republic"
+msgstr "Repubblica Dominicana"
+
+msgid "Ecuador"
+msgstr "Ecuador"
+
+msgid "Egypt"
+msgstr "Egitto"
+
+msgid "El Salvador"
+msgstr "El Salvador"
+
+msgid "Equatorial Guinea"
+msgstr "Guinea Equatoriale"
+
+msgid "Eritrea"
+msgstr "Eritrea"
+
+msgid "Estonia"
+msgstr "Estonia"
+
+msgid "Eswatini"
+msgstr "Eswatini"
+
+msgid "Ethiopia"
+msgstr "Etiopia"
+
+msgid "Falkland Islands"
+msgstr "Isole Falkland"
+
+msgid "Faroe Islands"
+msgstr "Isole Fær Øer"
+
+msgid "Fiji"
+msgstr "Figi"
+
+msgid "Finland"
+msgstr "Finlandia"
+
+msgid "France"
+msgstr "Francia"
+
+msgid "French Guiana"
+msgstr "Guyana francese"
+
+msgid "French Polynesia"
+msgstr "Polinesia Francese"
+
+msgid "Gabon"
+msgstr "Gabon"
+
+msgid "Gambia"
+msgstr "Gambia"
+
+msgid "Georgia"
+msgstr "Georgia"
+
+msgid "Germany"
+msgstr "Germania"
+
+msgid "Ghana"
+msgstr "Ghana"
+
+msgid "Gibraltar"
+msgstr "Gibilterra"
+
+msgid "Greece"
+msgstr "Grecia"
+
+msgid "Greenland"
+msgstr "Groenlandia"
+
+msgid "Grenada"
+msgstr "Grenada"
+
+msgid "Guadeloupe"
+msgstr "Guadalupa"
+
+msgid "Guam"
+msgstr "Guam"
+
+msgid "Guatemala"
+msgstr "Guatemala"
+
+msgid "Guernsey"
+msgstr "Guernsey"
+
+msgid "Guinea"
+msgstr "Guinea"
+
+msgid "Guinea-Bissau"
+msgstr "Guinea-Bissau"
+
+msgid "Guyana"
+msgstr "Guyana"
+
+msgid "Haiti"
+msgstr "Haiti"
+
+msgid "Honduras"
+msgstr "Honduras"
+
+msgid "Hong Kong SAR China"
+msgstr "Hong Kong"
+
+msgid "Hungary"
+msgstr "Ungheria"
+
+msgid "Iceland"
+msgstr "Islanda"
+
+msgid "India"
+msgstr "India"
+
+msgid "Indonesia"
+msgstr "Indonesia"
+
+msgid "Iran"
+msgstr "Iran"
+
+msgid "Iraq"
+msgstr "Iraq"
+
+msgid "Ireland"
+msgstr "Irlanda"
+
+msgid "Isle of Man"
+msgstr "Isola di Man"
+
+msgid "Israel"
+msgstr "Israele"
+
+msgid "Italy"
+msgstr "Italia"
+
+msgid "Jamaica"
+msgstr "Giamaica"
+
+msgid "Japan"
+msgstr "Giappone"
+
+msgid "Jersey"
+msgstr "Jersey"
+
+msgid "Jordan"
+msgstr "Giordania"
+
+msgid "Kazakhstan"
+msgstr "Kazakhstan"
+
+msgid "Kenya"
+msgstr "Kenya"
+
+msgid "Kiribati"
+msgstr "Kiribati"
+
+msgid "Kosovo"
+msgstr "Kosovo"
+
+msgid "Kuwait"
+msgstr "Kuwait"
+
+msgid "Kyrgyzstan"
+msgstr "Kirghizistan"
+
+msgid "Laos"
+msgstr "Laos"
+
+msgid "Latvia"
+msgstr "Lettonia"
+
+msgid "Lebanon"
+msgstr "Libano"
+
+msgid "Lesotho"
+msgstr "Lesotho"
+
+msgid "Liberia"
+msgstr "Liberia"
+
+msgid "Libya"
+msgstr "Libia"
+
+msgid "Liechtenstein"
+msgstr "Liechtenstein"
+
+msgid "Lithuania"
+msgstr "Lituania"
+
+msgid "Luxembourg"
+msgstr "Lussemburgo"
+
+msgid "Macao SAR China"
+msgstr "Macao"
+
+msgid "Madagascar"
+msgstr "Madagascar"
+
+msgid "Malawi"
+msgstr "Malawi"
+
+msgid "Malaysia"
+msgstr "Malaysia"
+
+msgid "Maldives"
+msgstr "Maldive"
+
+msgid "Mali"
+msgstr "Mali"
+
+msgid "Malta"
+msgstr "Malta"
+
+msgid "Marshall Islands"
+msgstr "Isole Marshall"
+
+msgid "Martinique"
+msgstr "Martinica"
+
+msgid "Mauritania"
+msgstr "Mauritania"
+
+msgid "Mauritius"
+msgstr "Mauritius"
+
+msgid "Mayotte"
+msgstr "Mayotte"
+
+msgid "Mexico"
+msgstr "Messico"
+
+msgid "Micronesia"
+msgstr "Micronesia"
+
+msgid "Moldova"
+msgstr "Moldova"
+
+msgid "Monaco"
+msgstr "Monaco"
+
+msgid "Mongolia"
+msgstr "Mongolia"
+
+msgid "Montenegro"
+msgstr "Montenegro"
+
+msgid "Montserrat"
+msgstr "Montserrat"
+
+msgid "Morocco"
+msgstr "Marocco"
+
+msgid "Mozambique"
+msgstr "Mozambico"
+
+msgid "Myanmar (Burma)"
+msgstr "Myanmar (Birmania)"
+
+msgid "Namibia"
+msgstr "Namibia"
+
+msgid "Nauru"
+msgstr "Nauru"
+
+msgid "Nepal"
+msgstr "Nepal"
+
+msgid "Netherlands"
+msgstr "Paesi Bassi"
+
+msgid "New Caledonia"
+msgstr "Nuova Caledonia"
+
+msgid "New Zealand"
+msgstr "Nuova Zelanda"
+
+msgid "Nicaragua"
+msgstr "Nicaragua"
+
+msgid "Niger"
+msgstr "Niger"
+
+msgid "Nigeria"
+msgstr "Nigeria"
+
+msgid "Niue"
+msgstr "Niue"
+
+msgid "Norfolk Island"
+msgstr "Isola Norfolk"
+
+msgid "North Korea"
+msgstr "Corea del Nord"
+
+msgid "North Macedonia"
+msgstr "Macedonia del Nord"
+
+msgid "Northern Mariana Islands"
+msgstr "Isole Marianne Settentrionali"
+
+msgid "Norway"
+msgstr "Norvegia"
+
+msgid "Oman"
+msgstr "Oman"
+
+msgid "Pakistan"
+msgstr "Pakistan"
+
+msgid "Palau"
+msgstr "Palau"
+
+msgid "Palestinian Territories"
+msgstr "Territori palestinesi"
+
+msgid "Panama"
+msgstr "Panama"
+
+msgid "Papua New Guinea"
+msgstr "Papua Nuova Guinea"
+
+msgid "Paraguay"
+msgstr "Paraguay"
+
+msgid "Peru"
+msgstr "Perù"
+
+msgid "Philippines"
+msgstr "Filippine"
+
+msgid "Poland"
+msgstr "Polonia"
+
+msgid "Portugal"
+msgstr "Portogallo"
+
+msgid "Puerto Rico"
+msgstr "Portorico"
+
+msgid "Qatar"
+msgstr "Qatar"
+
+msgid "Romania"
+msgstr "Romania"
+
+msgid "Russia"
+msgstr "Russia"
+
+msgid "Rwanda"
+msgstr "Ruanda"
+
+msgid "Réunion"
+msgstr "Riunione"
+
+msgid "Samoa"
+msgstr "Samoa"
+
+msgid "San Marino"
+msgstr "San Marino"
+
+msgid "Saudi Arabia"
+msgstr "Arabia Saudita"
+
+msgid "Senegal"
+msgstr "Senegal"
+
+msgid "Serbia"
+msgstr "Serbia"
+
+msgid "Seychelles"
+msgstr "Seychelles"
+
+msgid "Sierra Leone"
+msgstr "Sierra Leone"
+
+msgid "Singapore"
+msgstr "Singapore"
+
+msgid "Sint Maarten"
+msgstr "Sint Maarten"
+
+msgid "Slovakia"
+msgstr "Slovacchia"
+
+msgid "Slovenia"
+msgstr "Slovenia"
+
+msgid "Solomon Islands"
+msgstr "Isole Salomone"
+
+msgid "Somalia"
+msgstr "Somalia"
+
+msgid "South Africa"
+msgstr "Sudafrica"
+
+msgid "South Korea"
+msgstr "Corea del Sud"
+
+msgid "South Sudan"
+msgstr "Sudan del Sud"
+
+msgid "Spain"
+msgstr "Spagna"
+
+msgid "Sri Lanka"
+msgstr "Sri Lanka"
+
+msgid "St. Barthélemy"
+msgstr "Saint-Barthélemy"
+
+msgid "St. Helena"
+msgstr "Sant'Elena"
+
+msgid "St. Kitts & Nevis"
+msgstr "Saint Kitts e Nevis"
+
+msgid "St. Kitts and Nevis"
+msgstr "Saint Kitts e Nevis"
+
+msgid "St. Lucia"
+msgstr "Saint Lucia"
+
+msgid "St. Martin"
+msgstr "Saint Martin"
+
+msgid "St. Pierre & Miquelon"
+msgstr "Saint-Pierre e Miquelon"
+
+msgid "St. Pierre and Miquelon"
+msgstr "Saint-Pierre e Miquelon"
+
+msgid "St. Vincent & Grenadines"
+msgstr "Saint Vincent e Grenadine"
+
+msgid "St. Vincent and Grenadines"
+msgstr "Saint Vincent e Grenadine"
+
+msgid "Sudan"
+msgstr "Sudan"
+
+msgid "Suriname"
+msgstr "Suriname"
+
+msgid "Svalbard & Jan Mayen"
+msgstr "Svalbard e Jan Mayen"
+
+msgid "Svalbard and Jan Mayen"
+msgstr "Svalbard e Jan Mayen"
+
+msgid "Sweden"
+msgstr "Svezia"
+
+msgid "Switzerland"
+msgstr "Svizzera"
+
+msgid "Syria"
+msgstr "Siria"
+
+msgid "São Tomé & Príncipe"
+msgstr "São Tomé e Príncipe"
+
+msgid "São Tomé and Príncipe"
+msgstr "São Tomé e Príncipe"
+
+msgid "Taiwan"
+msgstr "Taiwan"
+
+msgid "Tajikistan"
+msgstr "Tagikistan"
+
+msgid "Tanzania"
+msgstr "Tanzania"
+
+msgid "Thailand"
+msgstr "Thailandia"
+
+msgid "Timor-Leste"
+msgstr "Timor Est"
+
+msgid "Togo"
+msgstr "Togo"
+
+msgid "Tokelau"
+msgstr "Tokelau"
+
+msgid "Tonga"
+msgstr "Tonga"
+
+msgid "Trinidad & Tobago"
+msgstr "Trinidad e Tobago"
+
+msgid "Trinidad and Tobago"
+msgstr "Trinidad e Tobago"
+
+msgid "Tunisia"
+msgstr "Tunisia"
+
+msgid "Turkey"
+msgstr "Turchia"
+
+msgid "Turkmenistan"
+msgstr "Turkmenistan"
+
+msgid "Turks & Caicos Islands"
+msgstr "Isole Turks e Caicos"
+
+msgid "Turks and Caicos Islands"
+msgstr "Isole Turks e Caicos"
+
+msgid "Tuvalu"
+msgstr "Tuvalu"
+
+msgid "U.S. Virgin Islands"
+msgstr "Isole Vergini Americane"
+
+msgid "Uganda"
+msgstr "Uganda"
+
+msgid "Ukraine"
+msgstr "Ucraina"
+
+msgid "United Arab Emirates"
+msgstr "Emirati Arabi Uniti"
+
+msgid "United Kingdom"
+msgstr "Regno Unito"
+
+msgid "United States"
+msgstr "Stati Uniti"
+
+msgid "Uruguay"
+msgstr "Uruguay"
+
+msgid "Uzbekistan"
+msgstr "Uzbekistan"
+
+msgid "Vanuatu"
+msgstr "Vanuatu"
+
+msgid "Vatican City"
+msgstr "Città del Vaticano"
+
+msgid "Venezuela"
+msgstr "Venezuela"
+
+msgid "Vietnam"
+msgstr "Vietnam"
+
+msgid "Wallis & Futuna"
+msgstr "Wallis e Futuna"
+
+msgid "Wallis and Futuna"
+msgstr "Wallis e Futuna"
+
+msgid "Yemen"
+msgstr "Yemen"
+
+msgid "Zambia"
+msgstr "Zambia"
+
+msgid "Zimbabwe"
+msgstr "Zimbabwe"
+
+msgid "Åland Islands"
+msgstr "Isole Åland"
 

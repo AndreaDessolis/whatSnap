@@ -959,6 +959,12 @@ msgstr ""
 msgid "Advanced chat privacy is on in this chat. When it's on, people in this chat can't export it, media isn't saved to their devices automatically, and messages can't be used with AI features. Turn it off?"
 msgstr ""
 
+msgid "Afghanistan"
+msgstr ""
+
+msgid "Albania"
+msgstr ""
+
 msgid "Album: {} media items"
 msgstr ""
 
@@ -972,6 +978,9 @@ msgid "Alert"
 msgstr ""
 
 msgid "Alert exactly like an unarchived chat"
+msgstr ""
+
+msgid "Algeria"
 msgstr ""
 
 msgid "All (recommended)"
@@ -1007,10 +1016,22 @@ msgstr ""
 msgid "Always show the Locked Chats button, even when locked chats are hidden on the phone"
 msgstr ""
 
+msgid "American Samoa"
+msgstr ""
+
 msgid "An option added to a poll was removed"
 msgstr ""
 
 msgid "An option is too long. Each option allows up to 100 characters."
+msgstr ""
+
+msgid "Andorra"
+msgstr ""
+
+msgid "Angola"
+msgstr ""
+
+msgid "Anguilla"
 msgstr ""
 
 msgid "Announce Chat Sta&tus"
@@ -1041,6 +1062,12 @@ msgid "Answer sent. {}"
 msgstr ""
 
 msgid "Answering..."
+msgstr ""
+
+msgid "Antigua & Barbuda"
+msgstr ""
+
+msgid "Antigua and Barbuda"
 msgstr ""
 
 msgid "Anyone with WhatsApp can use this link to join your {} call."
@@ -1103,10 +1130,22 @@ msgstr ""
 msgid "Are you sure you want to unstar all {} starred messages?"
 msgstr ""
 
+msgid "Argentina"
+msgstr ""
+
+msgid "Armenia"
+msgstr ""
+
+msgid "Aruba"
+msgstr ""
+
 msgid "As an admin, you are deleting {}'s message for everyone in this chat. They will see that you deleted the message."
 msgstr ""
 
 msgid "As set in Settings"
+msgstr ""
+
+msgid "Ascension Island"
 msgstr ""
 
 msgid "Ask your phone to send this message again"
@@ -1136,10 +1175,19 @@ msgstr ""
 msgid "August"
 msgstr ""
 
+msgid "Australia"
+msgstr ""
+
+msgid "Austria"
+msgstr ""
+
 msgid "Automatically check unsaved phone numbers on WhatsApp while typing"
 msgstr ""
 
 msgid "Availability"
+msgstr ""
+
+msgid "Azerbaijan"
 msgstr ""
 
 msgid "Back to Phone Number Login"
@@ -1163,7 +1211,37 @@ msgstr ""
 msgid "Backup Settings..."
 msgstr ""
 
+msgid "Bahamas"
+msgstr ""
+
+msgid "Bahrain"
+msgstr ""
+
 msgid "Bali Hai"
+msgstr ""
+
+msgid "Bangladesh"
+msgstr ""
+
+msgid "Barbados"
+msgstr ""
+
+msgid "Belarus"
+msgstr ""
+
+msgid "Belgium"
+msgstr ""
+
+msgid "Belize"
+msgstr ""
+
+msgid "Benin"
+msgstr ""
+
+msgid "Bermuda"
+msgstr ""
+
+msgid "Bhutan"
 msgstr ""
 
 msgid "Bittersweet"
@@ -1220,16 +1298,49 @@ msgstr ""
 msgid "Bold"
 msgstr ""
 
+msgid "Bolivia"
+msgstr ""
+
+msgid "Bosnia & Herzegovina"
+msgstr ""
+
+msgid "Bosnia and Herzegovina"
+msgstr ""
+
+msgid "Botswana"
+msgstr ""
+
 msgid "Brandy Rose"
 msgstr ""
 
+msgid "Brazil"
+msgstr ""
+
 msgid "Bright Sun"
+msgstr ""
+
+msgid "British Indian Ocean Territory"
+msgstr ""
+
+msgid "British Virgin Islands"
 msgstr ""
 
 msgid "Browse and send stickers"
 msgstr ""
 
 msgid "Browse the products of this business"
+msgstr ""
+
+msgid "Brunei"
+msgstr ""
+
+msgid "Bulgaria"
+msgstr ""
+
+msgid "Burkina Faso"
+msgstr ""
+
+msgid "Burundi"
 msgstr ""
 
 msgid "Business catalo&gue..."
@@ -1367,6 +1478,9 @@ msgstr ""
 msgid "Calls aren't available yet."
 msgstr ""
 
+msgid "Cambodia"
+msgstr ""
+
 msgid "Camera"
 msgstr ""
 
@@ -1388,6 +1502,9 @@ msgstr ""
 msgid "Camera on."
 msgstr ""
 
+msgid "Cameroon"
+msgstr ""
+
 msgid "Can't connect to WhatsApp."
 msgstr ""
 
@@ -1404,6 +1521,9 @@ msgid "Can't react to this post: it hasn't finished loading from the channel."
 msgstr ""
 
 msgid "Can't vote in this poll: it hasn't finished loading from the channel."
+msgstr ""
+
+msgid "Canada"
 msgstr ""
 
 msgid "Cancel"
@@ -1445,10 +1565,16 @@ msgstr ""
 msgid "Cannot move right"
 msgstr ""
 
+msgid "Cape Verde"
+msgstr ""
+
 msgid "Caption"
 msgstr ""
 
 msgid "Caption (optional)"
+msgstr ""
+
+msgid "Caribbean Netherlands"
 msgstr ""
 
 msgid "Catalogue"
@@ -1457,7 +1583,16 @@ msgstr ""
 msgid "Category:"
 msgstr ""
 
+msgid "Cayman Islands"
+msgstr ""
+
 msgid "Ce Soir"
+msgstr ""
+
+msgid "Central African Republic"
+msgstr ""
+
+msgid "Chad"
 msgstr ""
 
 msgid "Change &picture..."
@@ -1619,6 +1754,12 @@ msgstr ""
 msgid "Checking {} on WhatsApp..."
 msgstr ""
 
+msgid "Chile"
+msgstr ""
+
+msgid "China"
+msgstr ""
+
 msgid "Choose Call Ringtone File..."
 msgstr ""
 
@@ -1751,6 +1892,9 @@ msgstr ""
 msgid "Choose who sees your status updates"
 msgstr ""
 
+msgid "Christmas Island"
+msgstr ""
+
 msgid "Clea&r chat..."
 msgstr ""
 
@@ -1799,10 +1943,16 @@ msgstr ""
 msgid "Close search"
 msgstr ""
 
+msgid "Cocos (Keeling) Islands"
+msgstr ""
+
 msgid "Code"
 msgstr ""
 
 msgid "Code copied."
+msgstr ""
+
+msgid "Colombia"
 msgstr ""
 
 msgid "Colour:"
@@ -1823,6 +1973,9 @@ msgstr ""
 msgid "Community {} created."
 msgstr ""
 
+msgid "Comoros"
+msgstr ""
+
 msgid "Compare the security code with this member to check your chat is end-to-end encrypted"
 msgstr ""
 
@@ -1839,6 +1992,12 @@ msgid "Confirm Delete"
 msgstr ""
 
 msgid "Confirm Delete Chat"
+msgstr ""
+
+msgid "Congo - Brazzaville"
+msgstr ""
+
+msgid "Congo - Kinshasa"
 msgstr ""
 
 msgid "Connect with QR Code"
@@ -1890,6 +2049,9 @@ msgid "Conversation data"
 msgstr ""
 
 msgid "Conversation data loaded for {}"
+msgstr ""
+
+msgid "Cook Islands"
 msgstr ""
 
 msgid "Copied file to clipboard."
@@ -1950,6 +2112,9 @@ msgid "Copy phone number to clipboard"
 msgstr ""
 
 msgid "Copy text"
+msgstr ""
+
+msgid "Costa Rica"
 msgstr ""
 
 msgid "Could not load voice message"
@@ -2333,13 +2498,31 @@ msgstr ""
 msgid "Creating community..."
 msgstr ""
 
+msgid "Croatia"
+msgstr ""
+
 msgid "Cu&t"
+msgstr ""
+
+msgid "Cuba"
+msgstr ""
+
+msgid "Curaçao"
 msgstr ""
 
 msgid "Current version: {} ({})"
 msgstr ""
 
 msgid "Custom sound file"
+msgstr ""
+
+msgid "Cyprus"
+msgstr ""
+
+msgid "Czechia"
+msgstr ""
+
+msgid "Côte d’Ivoire"
 msgstr ""
 
 msgid "D&elete"
@@ -2501,6 +2684,9 @@ msgstr ""
 msgid "Delivered to"
 msgstr ""
 
+msgid "Denmark"
+msgstr ""
+
 msgid "Description"
 msgstr ""
 
@@ -2555,6 +2741,9 @@ msgstr ""
 msgid "Display name can't be empty."
 msgstr ""
 
+msgid "Djibouti"
+msgstr ""
+
 msgid "Do&wnload Contact..."
 msgstr ""
 
@@ -2565,6 +2754,12 @@ msgid "Documents"
 msgstr ""
 
 msgid "Dodger Blue"
+msgstr ""
+
+msgid "Dominica"
+msgstr ""
+
+msgid "Dominican Republic"
 msgstr ""
 
 msgid "Don't allow messages forwarded many times"
@@ -2645,6 +2840,9 @@ msgstr ""
 msgid "Earls Green"
 msgstr ""
 
+msgid "Ecuador"
+msgstr ""
+
 msgid "Edit"
 msgstr ""
 
@@ -2682,6 +2880,12 @@ msgid "Editing message"
 msgstr ""
 
 msgid "Editing message. Press Enter to save, Escape to cancel."
+msgstr ""
+
+msgid "Egypt"
+msgstr ""
+
+msgid "El Salvador"
 msgstr ""
 
 msgid "Elephant"
@@ -2744,7 +2948,22 @@ msgstr ""
 msgid "Entire screen"
 msgstr ""
 
+msgid "Equatorial Guinea"
+msgstr ""
+
+msgid "Eritrea"
+msgstr ""
+
 msgid "Error"
+msgstr ""
+
+msgid "Estonia"
+msgstr ""
+
+msgid "Eswatini"
+msgstr ""
+
+msgid "Ethiopia"
 msgstr ""
 
 msgid "Event"
@@ -2855,10 +3074,19 @@ msgstr ""
 msgid "Failed to write backup file:\n{}"
 msgstr ""
 
+msgid "Falkland Islands"
+msgstr ""
+
+msgid "Faroe Islands"
+msgstr ""
+
 msgid "Favorites"
 msgstr ""
 
 msgid "February"
+msgstr ""
+
+msgid "Fiji"
 msgstr ""
 
 msgid "File"
@@ -2889,6 +3117,9 @@ msgid "Find channels"
 msgstr ""
 
 msgid "Find channels..."
+msgstr ""
+
+msgid "Finland"
 msgstr ""
 
 msgid "Follow"
@@ -2942,6 +3173,15 @@ msgstr ""
 msgid "Forward this message to contacts or groups"
 msgstr ""
 
+msgid "France"
+msgstr ""
+
+msgid "French Guiana"
+msgstr ""
+
+msgid "French Polynesia"
+msgstr ""
+
 msgid "Frequent contacts"
 msgstr ""
 
@@ -2954,10 +3194,28 @@ msgstr ""
 msgid "Fullscreen"
 msgstr ""
 
+msgid "Gabon"
+msgstr ""
+
+msgid "Gambia"
+msgstr ""
+
 msgid "General"
 msgstr ""
 
+msgid "Georgia"
+msgstr ""
+
+msgid "Germany"
+msgstr ""
+
 msgid "Getting a fresh copy from the poster's phone. It will show when it arrives."
+msgstr ""
+
+msgid "Ghana"
+msgstr ""
+
+msgid "Gibraltar"
 msgstr ""
 
 msgid "Give the channel a name."
@@ -2982,6 +3240,15 @@ msgid "Going on now"
 msgstr ""
 
 msgid "Going to {}."
+msgstr ""
+
+msgid "Greece"
+msgstr ""
+
+msgid "Greenland"
+msgstr ""
+
+msgid "Grenada"
 msgstr ""
 
 msgid "Group"
@@ -3089,10 +3356,34 @@ msgstr ""
 msgid "Groups in {}"
 msgstr ""
 
+msgid "Guadeloupe"
+msgstr ""
+
+msgid "Guam"
+msgstr ""
+
+msgid "Guatemala"
+msgstr ""
+
+msgid "Guernsey"
+msgstr ""
+
 msgid "Guests you're bringing"
 msgstr ""
 
+msgid "Guinea"
+msgstr ""
+
+msgid "Guinea-Bissau"
+msgstr ""
+
+msgid "Guyana"
+msgstr ""
+
 msgid "HD Quality"
+msgstr ""
+
+msgid "Haiti"
 msgstr ""
 
 msgid "Help"
@@ -3122,6 +3413,12 @@ msgstr ""
 msgid "Home fax"
 msgstr ""
 
+msgid "Honduras"
+msgstr ""
+
+msgid "Hong Kong SAR China"
+msgstr ""
+
 msgid "Hour"
 msgstr ""
 
@@ -3131,7 +3428,13 @@ msgstr ""
 msgid "How this computer alerts you about this chat, without changing your phone"
 msgstr ""
 
+msgid "Hungary"
+msgstr ""
+
 msgid "I'd like you to be an admin of my WhatsApp channel."
+msgstr ""
+
+msgid "Iceland"
 msgstr ""
 
 msgid "Ignore"
@@ -3194,6 +3497,12 @@ msgstr ""
 msgid "Incorrect Secret Code.\n\nPlease check your secret code and try again."
 msgstr ""
 
+msgid "India"
+msgstr ""
+
+msgid "Indonesia"
+msgstr ""
+
 msgid "Information about whatSnap application"
 msgstr ""
 
@@ -3236,7 +3545,25 @@ msgstr ""
 msgid "Inviting {} to be an admin..."
 msgstr ""
 
+msgid "Iran"
+msgstr ""
+
+msgid "Iraq"
+msgstr ""
+
+msgid "Ireland"
+msgstr ""
+
+msgid "Isle of Man"
+msgstr ""
+
+msgid "Israel"
+msgstr ""
+
 msgid "Italic"
+msgstr ""
+
+msgid "Italy"
 msgstr ""
 
 msgid "Item code"
@@ -3248,7 +3575,16 @@ msgstr ""
 msgid "JSON files (*.json)|*.json|All files (*.*)|*.*"
 msgstr ""
 
+msgid "Jamaica"
+msgstr ""
+
 msgid "January"
+msgstr ""
+
+msgid "Japan"
+msgstr ""
+
+msgid "Jersey"
 msgstr ""
 
 msgid "Join Call Link"
@@ -3293,6 +3629,9 @@ msgstr ""
 msgid "Joining group..."
 msgstr ""
 
+msgid "Jordan"
+msgstr ""
+
 msgid "July"
 msgstr ""
 
@@ -3306,6 +3645,9 @@ msgid "Jump to the messages of a date in this chat"
 msgstr ""
 
 msgid "June"
+msgstr ""
+
+msgid "Kazakhstan"
 msgstr ""
 
 msgid "Keep"
@@ -3323,6 +3665,27 @@ msgstr ""
 msgid "Keep this sticker in your favorites to send it again"
 msgstr ""
 
+msgid "Kenya"
+msgstr ""
+
+msgid "Kiribati"
+msgstr ""
+
+msgid "Kosovo"
+msgstr ""
+
+msgid "Kuwait"
+msgstr ""
+
+msgid "Kyrgyzstan"
+msgstr ""
+
+msgid "Laos"
+msgstr ""
+
+msgid "Latvia"
+msgstr ""
+
 msgid "Leave &group..."
 msgstr ""
 
@@ -3335,6 +3698,9 @@ msgstr ""
 msgid "Leave this group"
 msgstr ""
 
+msgid "Lebanon"
+msgstr ""
+
 msgid "Left and deleted chat {}."
 msgstr ""
 
@@ -3342,6 +3708,9 @@ msgid "Left group {}."
 msgstr ""
 
 msgid "Left the group, but failed to delete the chat: {}"
+msgstr ""
+
+msgid "Lesotho"
 msgstr ""
 
 msgid "Let in"
@@ -3354,6 +3723,15 @@ msgid "Let this member change group info and settings and manage members"
 msgstr ""
 
 msgid "Let this message disappear like the others"
+msgstr ""
+
+msgid "Liberia"
+msgstr ""
+
+msgid "Libya"
+msgstr ""
+
+msgid "Liechtenstein"
 msgstr ""
 
 msgid "Light"
@@ -3399,6 +3777,9 @@ msgid "Lists"
 msgstr ""
 
 msgid "Lists {} is in"
+msgstr ""
+
+msgid "Lithuania"
 msgstr ""
 
 msgid "Live Message Announcements"
@@ -3512,6 +3893,15 @@ msgstr ""
 msgid "Lower hand"
 msgstr ""
 
+msgid "Luxembourg"
+msgstr ""
+
+msgid "Macao SAR China"
+msgstr ""
+
+msgid "Madagascar"
+msgstr ""
+
 msgid "Main"
 msgstr ""
 
@@ -3555,6 +3945,21 @@ msgid "Make, rename or delete your chat lists"
 msgstr ""
 
 msgid "Making {} the owner..."
+msgstr ""
+
+msgid "Malawi"
+msgstr ""
+
+msgid "Malaysia"
+msgstr ""
+
+msgid "Maldives"
+msgstr ""
+
+msgid "Mali"
+msgstr ""
+
+msgid "Malta"
 msgstr ""
 
 msgid "Manage &Lists..."
@@ -3608,10 +4013,25 @@ msgstr ""
 msgid "Markdown file (*.md)|*.md"
 msgstr ""
 
+msgid "Marshall Islands"
+msgstr ""
+
+msgid "Martinique"
+msgstr ""
+
+msgid "Mauritania"
+msgstr ""
+
+msgid "Mauritius"
+msgstr ""
+
 msgid "May"
 msgstr ""
 
 msgid "Maya Blue"
+msgstr ""
+
+msgid "Mayotte"
 msgstr ""
 
 msgid "Media"
@@ -3752,6 +4172,12 @@ msgstr ""
 msgid "Meta AI"
 msgstr ""
 
+msgid "Mexico"
+msgstr ""
+
+msgid "Micronesia"
+msgstr ""
+
 msgid "Microphone"
 msgstr ""
 
@@ -3794,19 +4220,37 @@ msgstr ""
 msgid "Mobile"
 msgstr ""
 
+msgid "Moldova"
+msgstr ""
+
 msgid "Mona Lisa"
+msgstr ""
+
+msgid "Monaco"
 msgstr ""
 
 msgid "Monday"
 msgstr ""
 
+msgid "Mongolia"
+msgstr ""
+
 msgid "Monte Carlo"
+msgstr ""
+
+msgid "Montenegro"
+msgstr ""
+
+msgid "Montserrat"
 msgstr ""
 
 msgid "More channels"
 msgstr ""
 
 msgid "More options"
+msgstr ""
+
+msgid "Morocco"
 msgstr ""
 
 msgid "Moved"
@@ -3819,6 +4263,9 @@ msgid "Moved before"
 msgstr ""
 
 msgid "Moved between"
+msgstr ""
+
+msgid "Mozambique"
 msgstr ""
 
 msgid "Mute"
@@ -3866,6 +4313,9 @@ msgstr ""
 msgid "My status: {}"
 msgstr ""
 
+msgid "Myanmar (Burma)"
+msgstr ""
+
 msgid "N&otifications..."
 msgstr ""
 
@@ -3887,10 +4337,22 @@ msgstr ""
 msgid "Name: {}\nPhone: {}\n{}WhatsApp Name: Loading...\nAbout/Status: Loading..."
 msgstr ""
 
+msgid "Namibia"
+msgstr ""
+
+msgid "Nauru"
+msgstr ""
+
 msgid "Navigation & Layout"
 msgstr ""
 
 msgid "Ne&xt Spelling Error"
+msgstr ""
+
+msgid "Nepal"
+msgstr ""
+
+msgid "Netherlands"
 msgstr ""
 
 msgid "Never"
@@ -3903,6 +4365,9 @@ msgid "New"
 msgstr ""
 
 msgid "New &Group"
+msgstr ""
+
+msgid "New Caledonia"
 msgstr ""
 
 msgid "New Chat"
@@ -3924,6 +4389,9 @@ msgid "New List"
 msgstr ""
 
 msgid "New List..."
+msgstr ""
+
+msgid "New Zealand"
 msgstr ""
 
 msgid "New account"
@@ -3948,6 +4416,18 @@ msgid "New, muted"
 msgstr ""
 
 msgid "Next &Font"
+msgstr ""
+
+msgid "Nicaragua"
+msgstr ""
+
+msgid "Niger"
+msgstr ""
+
+msgid "Nigeria"
+msgstr ""
+
+msgid "Niue"
 msgstr ""
 
 msgid "No Secret Code configured.\n\nTo lock or unlock chats on linked devices, you must first create a Secret Code in WhatsApp on your primary phone:\n\n1. Open WhatsApp on your phone\n2. Go to Settings > Privacy > Chat Lock\n3. Tap 'Secret Code' and set a code.\n\nOnce set, it will sync to this device automatically."
@@ -4112,6 +4592,21 @@ msgstr ""
 msgid "None"
 msgstr ""
 
+msgid "Norfolk Island"
+msgstr ""
+
+msgid "North Korea"
+msgstr ""
+
+msgid "North Macedonia"
+msgstr ""
+
+msgid "Northern Mariana Islands"
+msgstr ""
+
+msgid "Norway"
+msgstr ""
+
 msgid "Not a poll or event."
 msgstr ""
 
@@ -4185,6 +4680,9 @@ msgid "Off"
 msgstr ""
 
 msgid "Off on this computer"
+msgstr ""
+
+msgid "Oman"
 msgstr ""
 
 msgid "On"
@@ -4367,6 +4865,24 @@ msgstr ""
 msgid "Pairing failed: {}"
 msgstr ""
 
+msgid "Pakistan"
+msgstr ""
+
+msgid "Palau"
+msgstr ""
+
+msgid "Palestinian Territories"
+msgstr ""
+
+msgid "Panama"
+msgstr ""
+
+msgid "Papua New Guinea"
+msgstr ""
+
+msgid "Paraguay"
+msgstr ""
+
 msgid "Parse error: {} for json: {}"
 msgstr ""
 
@@ -4410,6 +4926,12 @@ msgid "Permanently delete your whole call history"
 msgstr ""
 
 msgid "Personalization"
+msgstr ""
+
+msgid "Peru"
+msgstr ""
+
+msgid "Philippines"
 msgstr ""
 
 msgid "Phone Number"
@@ -4544,6 +5066,9 @@ msgstr ""
 msgid "Please wait"
 msgstr ""
 
+msgid "Poland"
+msgstr ""
+
 msgid "Poll"
 msgstr ""
 
@@ -4554,6 +5079,9 @@ msgid "Poor connection. Your internet is unstable."
 msgstr ""
 
 msgid "Poor connection: {}'s internet is unstable."
+msgstr ""
+
+msgid "Portugal"
 msgstr ""
 
 msgid "Post &Status"
@@ -4658,6 +5186,9 @@ msgstr ""
 msgid "Protect IP address in calls: calls always go through WhatsApp's servers, on all your devices"
 msgstr ""
 
+msgid "Puerto Rico"
+msgstr ""
+
 msgid "Put Link in &Message Box"
 msgstr ""
 
@@ -4668,6 +5199,9 @@ msgid "QR code expired. Click Reload QR Code to try again."
 msgstr ""
 
 msgid "QR code updated"
+msgstr ""
+
+msgid "Qatar"
 msgstr ""
 
 msgid "Question"
@@ -5126,6 +5660,18 @@ msgstr ""
 msgid "Ringtone"
 msgstr ""
 
+msgid "Romania"
+msgstr ""
+
+msgid "Russia"
+msgstr ""
+
+msgid "Rwanda"
+msgstr ""
+
+msgid "Réunion"
+msgstr ""
+
 msgid "S&tarred Messages"
 msgstr ""
 
@@ -5135,7 +5681,16 @@ msgstr ""
 msgid "Same as Last Seen"
 msgstr ""
 
+msgid "Samoa"
+msgstr ""
+
+msgid "San Marino"
+msgstr ""
+
 msgid "Saturday"
+msgstr ""
+
+msgid "Saudi Arabia"
 msgstr ""
 
 msgid "Save"
@@ -5591,6 +6146,9 @@ msgstr ""
 msgid "Sends left and right apart while you share your screen's sound, or with a stereo microphone while all sound processing is off. Only other whatSnap users hear it in stereo; WhatsApp's own apps play it in mono. Uses a little more data."
 msgstr ""
 
+msgid "Senegal"
+msgstr ""
+
 msgid "Sent"
 msgstr ""
 
@@ -5615,6 +6173,9 @@ msgstr ""
 msgid "September"
 msgstr ""
 
+msgid "Serbia"
+msgstr ""
+
 msgid "Session"
 msgstr ""
 
@@ -5637,6 +6198,9 @@ msgid "Settings Backup & Reset"
 msgstr ""
 
 msgid "Settings backup must be a JSON object"
+msgstr ""
+
+msgid "Seychelles"
 msgstr ""
 
 msgid "Share"
@@ -5687,6 +6251,9 @@ msgstr ""
 msgid "Show the main window"
 msgstr ""
 
+msgid "Sierra Leone"
+msgstr ""
+
 msgid "Silence Unknown Callers"
 msgstr ""
 
@@ -5697,6 +6264,24 @@ msgid "Silenced unknown call from {}."
 msgstr ""
 
 msgid "Similar channels..."
+msgstr ""
+
+msgid "Singapore"
+msgstr ""
+
+msgid "Sint Maarten"
+msgstr ""
+
+msgid "Slovakia"
+msgstr ""
+
+msgid "Slovenia"
+msgstr ""
+
+msgid "Solomon Islands"
+msgstr ""
+
+msgid "Somalia"
 msgstr ""
 
 msgid "Some participants have privacy settings that prevent being added directly. An invite link was sent to them instead."
@@ -5729,6 +6314,18 @@ msgstr ""
 msgid "Sound only, no notification"
 msgstr ""
 
+msgid "South Africa"
+msgstr ""
+
+msgid "South Korea"
+msgstr ""
+
+msgid "South Sudan"
+msgstr ""
+
+msgid "Spain"
+msgstr ""
+
 msgid "Speaker"
 msgstr ""
 
@@ -5757,6 +6354,39 @@ msgid "Spelling"
 msgstr ""
 
 msgid "Spelling Language"
+msgstr ""
+
+msgid "Sri Lanka"
+msgstr ""
+
+msgid "St. Barthélemy"
+msgstr ""
+
+msgid "St. Helena"
+msgstr ""
+
+msgid "St. Kitts & Nevis"
+msgstr ""
+
+msgid "St. Kitts and Nevis"
+msgstr ""
+
+msgid "St. Lucia"
+msgstr ""
+
+msgid "St. Martin"
+msgstr ""
+
+msgid "St. Pierre & Miquelon"
+msgstr ""
+
+msgid "St. Pierre and Miquelon"
+msgstr ""
+
+msgid "St. Vincent & Grenadines"
+msgstr ""
+
+msgid "St. Vincent and Grenadines"
 msgstr ""
 
 msgid "Standard Quality"
@@ -5942,6 +6572,9 @@ msgstr ""
 msgid "Strikethrough"
 msgstr ""
 
+msgid "Sudan"
+msgstr ""
+
 msgid "Summer Sky"
 msgstr ""
 
@@ -5951,7 +6584,19 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
+msgid "Suriname"
+msgstr ""
+
 msgid "Surname"
+msgstr ""
+
+msgid "Svalbard & Jan Mayen"
+msgstr ""
+
+msgid "Svalbard and Jan Mayen"
+msgstr ""
+
+msgid "Sweden"
 msgstr ""
 
 msgid "Switch Account"
@@ -5966,10 +6611,28 @@ msgstr ""
 msgid "Switched to {}."
 msgstr ""
 
+msgid "Switzerland"
+msgstr ""
+
+msgid "Syria"
+msgstr ""
+
 msgid "System Default"
 msgstr ""
 
 msgid "System Default follows your Windows system-wide light or dark mode setting. Light and Dark themes provide dedicated color schemes."
+msgstr ""
+
+msgid "São Tomé & Príncipe"
+msgstr ""
+
+msgid "São Tomé and Príncipe"
+msgstr ""
+
+msgid "Taiwan"
+msgstr ""
+
+msgid "Tajikistan"
 msgstr ""
 
 msgid "Take this message off your starred messages"
@@ -5979,6 +6642,9 @@ msgid "Take this sticker off your favorites"
 msgstr ""
 
 msgid "Takes effect right away, also during a call, so you can hear the difference; Save keeps it and Cancel undoes it. Your microphone is sent exactly as it is (no echo cancelling, noise removal, automatic volume or limiter, and the microphone level is left alone), and the other person's sound is played without speech enhancement or bandwidth extension."
+msgstr ""
+
+msgid "Tanzania"
 msgstr ""
 
 msgid "Tawny Port"
@@ -6000,6 +6666,9 @@ msgid "Text status update..."
 msgstr ""
 
 msgid "Text that turns into emoji"
+msgstr ""
+
+msgid "Thailand"
 msgstr ""
 
 msgid "That call has already ended."
@@ -6230,6 +6899,9 @@ msgstr ""
 msgid "Timeout waiting for phone to re-upload media"
 msgstr ""
 
+msgid "Timor-Leste"
+msgstr ""
+
 msgid "Today"
 msgstr ""
 
@@ -6239,10 +6911,40 @@ msgstr ""
 msgid "Toggle &Mute"
 msgstr ""
 
+msgid "Togo"
+msgstr ""
+
+msgid "Tokelau"
+msgstr ""
+
 msgid "Tomorrow, {}"
 msgstr ""
 
+msgid "Tonga"
+msgstr ""
+
+msgid "Trinidad & Tobago"
+msgstr ""
+
+msgid "Trinidad and Tobago"
+msgstr ""
+
 msgid "Tuesday"
+msgstr ""
+
+msgid "Tunisia"
+msgstr ""
+
+msgid "Turkey"
+msgstr ""
+
+msgid "Turkmenistan"
+msgstr ""
+
+msgid "Turks & Caicos Islands"
+msgstr ""
+
+msgid "Turks and Caicos Islands"
 msgstr ""
 
 msgid "Turn camera off"
@@ -6261,6 +6963,9 @@ msgid "Turn off link previews: links you send go without a preview, on all your 
 msgstr ""
 
 msgid "Turn on"
+msgstr ""
+
+msgid "Tuvalu"
 msgstr ""
 
 msgid "Two options are the same. Each option must be different."
@@ -6297,6 +7002,15 @@ msgid "Type {} for {} {}. Example: \"{}\" becomes \"{}\"."
 msgstr ""
 
 msgid "Typing a letter in the message list starts a message (message shortcuts then need Alt)"
+msgstr ""
+
+msgid "U.S. Virgin Islands"
+msgstr ""
+
+msgid "Uganda"
+msgstr ""
+
+msgid "Ukraine"
 msgstr ""
 
 msgid "Un&block contact"
@@ -6348,6 +7062,15 @@ msgid "Unfollow this channel? Its posts will be removed from whatSnap."
 msgstr ""
 
 msgid "Unfollowed {}."
+msgstr ""
+
+msgid "United Arab Emirates"
+msgstr ""
+
+msgid "United Kingdom"
+msgstr ""
+
+msgid "United States"
 msgstr ""
 
 msgid "Unkeep"
@@ -6446,6 +7169,9 @@ msgstr ""
 msgid "Uploading"
 msgstr ""
 
+msgid "Uruguay"
+msgstr ""
+
 msgid "Use this spelling"
 msgstr ""
 
@@ -6453,6 +7179,18 @@ msgid "Used for notification sounds, message tones and voice message playback."
 msgstr ""
 
 msgid "Used for voice/video calls and recording voice messages."
+msgstr ""
+
+msgid "Uzbekistan"
+msgstr ""
+
+msgid "Vanuatu"
+msgstr ""
+
+msgid "Vatican City"
+msgstr ""
+
+msgid "Venezuela"
 msgstr ""
 
 msgid "Verbose backend logging, for troubleshooting connection issues (takes effect next time whatSnap starts)"
@@ -6495,6 +7233,9 @@ msgid "Video you sent"
 msgstr ""
 
 msgid "Videos"
+msgstr ""
+
+msgid "Vietnam"
 msgstr ""
 
 msgid "View"
@@ -6662,6 +7403,12 @@ msgstr ""
 msgid "Waiting for someone in the call to let you in..."
 msgstr ""
 
+msgid "Wallis & Futuna"
+msgstr ""
+
+msgid "Wallis and Futuna"
+msgstr ""
+
 msgid "Want to join your call link"
 msgstr ""
 
@@ -6786,6 +7533,9 @@ msgid "Work"
 msgstr ""
 
 msgid "Work fax"
+msgstr ""
+
+msgid "Yemen"
 msgstr ""
 
 msgid "Yesterday"
@@ -7095,6 +7845,12 @@ msgid "Your whatSnap settings were successfully restored."
 msgstr ""
 
 msgid "Your whatSnap settings were successfully restored. The interface language was changed. Restart whatSnap now so the change takes full effect?"
+msgstr ""
+
+msgid "Zambia"
+msgstr ""
+
+msgid "Zimbabwe"
 msgstr ""
 
 msgid "Zip archive (*.zip)|*.zip"
@@ -8067,5 +8823,8 @@ msgid "{}: {}{}{} sent at {}, {}{}{}{}"
 msgstr ""
 
 msgid "{}{}. Reported by {}"
+msgstr ""
+
+msgid "Åland Islands"
 msgstr ""
 

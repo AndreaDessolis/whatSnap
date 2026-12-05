@@ -1,11 +1,10 @@
 use std::borrow::Cow;
 
+/// The country name in the app language: from the po file of the active
+/// language, or from the table below for Indonesian.
 pub fn translate_country_name(name: &str) -> &str {
-	if crate::i18n::current_language().as_str() == "ar" {
-		return super::po::catalog_index("ar").and_then(|index| super::po::translate(index, name)).unwrap_or(name);
-	}
 	if !crate::i18n::is_indonesian() {
-		return name;
+		return super::active_index().and_then(|index| super::po::translate(index, name)).unwrap_or(name);
 	}
 	match name {
 		"Afghanistan" => "Afganistan",
