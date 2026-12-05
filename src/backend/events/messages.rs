@@ -1291,6 +1291,25 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				}
 			}
 		}
+		"group_presence" => {
+			if let Some(data) = val.get("data") {
+				let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("");
+				if jid.is_empty() {
+					return true;
+				}
+				let count = data.get("count").and_then(|c| c.as_u64()).unwrap_or(0) as u32;
+				let mut s = state.borrow_mut();
+				if count == 0 {
+					s.group_online_counts.remove(jid);
+				} else {
+					s.group_online_counts.insert(jid.to_string(), count);
+				}
+				if s.selected_chat.as_deref() == Some(jid) {
+					let label = crate::ui::chat_ui::chat_status_label(&s, jid);
+					parts.conversations_parts.conv_data_btn.set_label(&label);
+				}
+			}
+		}
 		"presence" => {
 			if let Some(data) = val.get("data") {
 				let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("");

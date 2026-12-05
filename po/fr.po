@@ -8314,6 +8314,9 @@ msgstr "Voir les informations sur cette discussion"
 msgid "online"
 msgstr "en ligne"
 
+msgid "{} online"
+msgstr "{} en ligne"
+
 msgid "whatSnap &User Manual"
 msgstr "&Manuel d'utilisation de whatSnap"
 

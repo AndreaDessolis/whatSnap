@@ -420,6 +420,9 @@ struct AppState {
 	call_video: CallVideo,
 	/// Each fetched group's member names, for the chat header.
 	group_header_members: std::collections::HashMap<String, Vec<String>>,
+	/// How many members of each group are online, when the server lets us
+	/// ask (WA Web's "N online" under the group name).
+	group_online_counts: std::collections::HashMap<String, u32>,
 	/// Groups whose info was fetched on opening this session, so the chat
 	/// header's member names don't cost a server query on every open.
 	group_info_fetched: std::collections::HashSet<String>,
@@ -1069,6 +1072,7 @@ pub(crate) fn new_app_state(
 		call_participants: Vec::new(),
 		call_video: CallVideo::default(),
 		group_header_members: std::collections::HashMap::new(),
+		group_online_counts: std::collections::HashMap::new(),
 		group_info_fetched: std::collections::HashSet::new(),
 		group_data_members: Vec::new(),
 		group_data_member_jids: Vec::new(),

@@ -481,6 +481,12 @@ pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 		0
 	};
 	let group_activity = if jid.ends_with("@g.us") { group_activity_status(s, jid) } else { None };
+	// WA Web: someone typing wins, then "N online" once anyone besides you is.
+	if group_activity.is_none()
+		&& let Some(count) = s.group_online_counts.get(jid).filter(|c| **c > 1)
+	{
+		return format!("{name} ({})", crate::i18n::tr_fmt("{} online", &[count]));
+	}
 	if jid.ends_with("@g.us")
 		&& group_activity.is_none()
 		&& presence_label.is_none_or(|l| l.is_empty())

@@ -607,6 +607,7 @@ func (acc *Account) hasUnacknowledgedMessages(jid string) bool {
 
 func (acc *Account) forgetPresenceSubscriptions() {
 	acc.presenceSubscribed.Clear()
+	acc.stopGroupPresence()
 }
 
 func (acc *Account) handleSubscribePresence(raw json.RawMessage) {
@@ -622,6 +623,12 @@ func (acc *Account) handleSubscribePresence(raw json.RawMessage) {
 		log.Printf("Failed to parse JID for subscribe_presence: %v", err)
 		return
 	}
+	jid = jid.ToNonAD()
+	acc.openGroupPresence(jid)
+	acc.subscribeUserPresence(jid)
+}
+
+func (acc *Account) subscribeUserPresence(jid types.JID) {
 	if jid.Server != types.DefaultUserServer && jid.Server != types.HiddenUserServer {
 		return
 	}
@@ -632,7 +639,7 @@ func (acc *Account) handleSubscribePresence(raw json.RawMessage) {
 	if _, already := acc.presenceSubscribed.LoadOrStore(jid, struct{}{}); already {
 		return
 	}
-	err = acc.wa().SubscribePresence(context.Background(), jid)
+	err := acc.wa().SubscribePresence(context.Background(), jid)
 	if err != nil {
 		acc.presenceSubscribed.Delete(jid)
 		log.Printf("Error subscribing to presence: %v", err)

@@ -2178,6 +2178,10 @@ func (acc *Account) eventHandler(evt interface{}) {
 			lastSeenUnix = v.LastSeen.Unix()
 		}
 
+		if v.From.Server == types.GroupServer {
+			acc.sendGroupOnlineCount(v.From.ToNonAD(), v.GroupOnlineCount)
+			return
+		}
 		targetJID := v.From.ToNonAD()
 		if targetJID.Server == "lid" {
 			if pn, err := acc.wa().Store.LIDs.GetPNForLID(context.Background(), targetJID); err == nil && !pn.IsEmpty() {
@@ -2185,6 +2189,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 			}
 		}
 
+		acc.noteUserPresence(targetJID, !v.Unavailable)
 		acc.broadcastEvent("presence", map[string]interface{}{
 			"jid":         targetJID.String(),
 			"unavailable": v.Unavailable,

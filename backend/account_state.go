@@ -114,6 +114,7 @@ type Account struct {
 	sentPresence           types.Presence
 	readPresenceTimer      *time.Timer
 	presenceSubscribed     sync.Map
+	groupPresence          groupPresenceState
 	stickerStore           struct {
 		sync.Mutex
 		packs []types.StickerPack

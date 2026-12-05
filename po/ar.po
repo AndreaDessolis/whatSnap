@@ -8796,6 +8796,9 @@ msgstr "على"
 msgid "online"
 msgstr "متصل الآن"
 
+msgid "{} online"
+msgstr "{} متصلون الآن"
+
 msgid "out of stock"
 msgstr "إنتهى من المخزن"
 
