@@ -99,7 +99,9 @@ func (acc *Account) stopGroupPresenceLocked() {
 
 func (acc *Account) startGroupPresence(jid types.JID, small, large bool) {
 	info := acc.groupPresenceInfo(jid)
-	if info == nil || info.IsParent || info.IsDefaultSubGroup {
+	// WAWebGroupPresenceUtils.isGroupEligibleForPresence: not suspended, not a
+	// community or its announcement group.
+	if info == nil || info.Suspended || info.IsParent || info.IsDefaultSubGroup {
 		return
 	}
 	n := len(info.Participants)
@@ -109,7 +111,8 @@ func (acc *Account) startGroupPresence(jid types.JID, small, large bool) {
 		members := make(map[types.JID]bool, n)
 		var toSubscribe []types.JID
 		for _, p := range info.Participants {
-			if acc.isOwnJID(p.JID) || p.JID.Server == types.BotServer {
+			// WA Web counts and subscribes LID members only.
+			if acc.isOwnJID(p.JID) || p.JID.Server != types.HiddenUserServer {
 				continue
 			}
 			members[acc.groupPresenceKey(p.JID, p.PhoneNumber)] = true
