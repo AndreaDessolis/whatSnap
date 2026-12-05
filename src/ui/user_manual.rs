@@ -4,19 +4,30 @@
 
 const MANUAL: &str = include_str!("../../doc/readme.md");
 const FILE_NAME: &str = "whatSnap User Manual.md";
+const MANUAL_FR: &str = include_str!("../../doc/readme.fr.md");
+const FILE_NAME_FR: &str = "Manuel d'utilisation de whatSnap.md";
 
-/// Writes the built-in manual to `dir` (replacing an older copy) and returns
-/// where it went.
-fn write_manual(dir: &std::path::Path) -> std::io::Result<std::path::PathBuf> {
+/// The manual in the interface language, when there is one, and its file name.
+fn manual_for(language: &str) -> (&'static str, &'static str) {
+	match language {
+		"fr" => (MANUAL_FR, FILE_NAME_FR),
+		_ => (MANUAL, FILE_NAME),
+	}
+}
+
+/// Writes the built-in manual for `language` to `dir` (replacing an older
+/// copy) and returns where it went.
+fn write_manual(dir: &std::path::Path, language: &str) -> std::io::Result<std::path::PathBuf> {
+	let (manual, file_name) = manual_for(language);
 	std::fs::create_dir_all(dir)?;
-	let path = dir.join(FILE_NAME);
-	std::fs::write(&path, MANUAL)?;
+	let path = dir.join(file_name);
+	std::fs::write(&path, manual)?;
 	Ok(path)
 }
 
 /// Opens the user manual in the default app for `.md` files.
 pub(crate) fn show(announcer: wxdragon::prelude::StaticText) {
-	match write_manual(&crate::platform::paths::app_data_dir()) {
+	match write_manual(&crate::platform::paths::app_data_dir(), crate::i18n::current_language().as_str()) {
 		Ok(path) => crate::platform::shell_open::open_file(&path),
 		Err(e) => {
 			eprintln!("[MANUAL] writing the user manual failed: {e}");
@@ -32,10 +43,20 @@ mod tests {
 	#[test]
 	fn the_manual_is_written_out_whole() {
 		let dir = std::env::temp_dir().join(format!("whatsnap-manual-test-{}", std::process::id()));
-		let path = write_manual(&dir).unwrap();
+		let path = write_manual(&dir, "en").unwrap();
 		assert_eq!(path.file_name().unwrap(), FILE_NAME);
 		assert_eq!(std::fs::read_to_string(&path).unwrap(), MANUAL);
 		assert!(MANUAL.starts_with("# whatSnap User Manual"));
+		let _ = std::fs::remove_dir_all(dir);
+	}
+
+	#[test]
+	fn french_gets_the_french_manual() {
+		let dir = std::env::temp_dir().join(format!("whatsnap-manual-fr-test-{}", std::process::id()));
+		let path = write_manual(&dir, "fr").unwrap();
+		assert_eq!(path.file_name().unwrap(), FILE_NAME_FR);
+		assert_eq!(std::fs::read_to_string(&path).unwrap(), MANUAL_FR);
+		assert!(MANUAL_FR.starts_with("# Manuel d'utilisation de whatSnap"));
 		let _ = std::fs::remove_dir_all(dir);
 	}
 }

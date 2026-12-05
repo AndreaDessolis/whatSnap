@@ -33,6 +33,10 @@ python3 tools/i18n.py --check  # only reports; exits 1 if a catalog is missing s
 
 The script finds strings passed straight to `tr()`, `tr_str()` and `tr_fmt()`. Strings that reach `tr()` through a variable, such as table entries, are not found, so it never removes entries.
 
+## The user manual
+
+F1 opens `doc/readme.md`, built into the app. A language can have its own manual as `doc/readme.<code>.md`; `src/ui/user_manual.rs` picks it when that language is active. French has one, `doc/readme.fr.md`.
+
 ## What a catalog does not cover
 
 `src/i18n/backend.rs` and `src/i18n/countries.rs` rewrite text that comes from the Go backend, and date, time and number formats are chosen in code. Those are Indonesian-specific today, so another language gets its interface translated but those pieces stay in English until they are ported.

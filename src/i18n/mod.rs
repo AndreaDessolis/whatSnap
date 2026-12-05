@@ -10,22 +10,25 @@ use std::sync::{
 pub use backend::{translate_backend_message, translate_rich_message_text, translate_system_message};
 pub use countries::{translate_country_entry, translate_country_name};
 
+const PATOIS_FR_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_fr.mo.deflate"));
 const PATOIS_AR_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_ar.mo.deflate"));
 const PATOIS_ID_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_id.mo.deflate"));
 const PATOIS_IT_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_it.mo.deflate"));
 const WXSTD_AR_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_ar.mo"));
+const WXSTD_FR_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_fr.mo"));
 const WXSTD_ID_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_id.mo"));
 const WXSTD_IT_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_it.mo"));
 
 /// The languages the stock wxWidgets, wx-utils and ship-shape dialogs (update
 /// checks, shortcut editing, Yes/No buttons) are translated into, from the
 /// tables in build.rs.
-pub const STOCK_DIALOG_LANGUAGES: [&str; 3] = ["ar", "id", "it"];
+pub const STOCK_DIALOG_LANGUAGES: [&str; 4] = ["ar", "fr", "id", "it"];
 
 /// The stock wxWidgets catalog for `lang` ("it", "it_IT"...), if there is one.
 pub fn wxstd_catalog(lang: &str) -> Option<&'static [u8]> {
 	match lang.split(['_', '-']).next() {
 		Some("ar") => Some(WXSTD_AR_MO),
+		Some("fr") => Some(WXSTD_FR_MO),
 		Some("id") => Some(WXSTD_ID_MO),
 		Some("it") => Some(WXSTD_IT_MO),
 		_ => None,
@@ -41,7 +44,12 @@ pub fn stock_dialog_language() -> Option<&'static str> {
 patois::inventory::submit! {
 	patois::EmbeddedDomain {
 		name: "whatsnap",
-		files: &[("ar", PATOIS_AR_MO_DEFLATE), ("id", PATOIS_ID_MO_DEFLATE), ("it", PATOIS_IT_MO_DEFLATE)],
+		files: &[
+			("ar", PATOIS_AR_MO_DEFLATE),
+			("fr", PATOIS_FR_MO_DEFLATE),
+			("id", PATOIS_ID_MO_DEFLATE),
+			("it", PATOIS_IT_MO_DEFLATE),
+		],
 	}
 }
 
