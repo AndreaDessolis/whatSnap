@@ -203,6 +203,7 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 	default:
 		query, args = pageQuery(cols, jidArgs, "", nil, `timestamp DESC, id DESC`, limit, offset)
 	}
+	memberTags := acc.groupMemberTags(jid)
 	rows, queryErr := acc.db.Query(query, args...)
 
 	msgs := make([]MessageJSON, 0, min(max(limit, 0), 5000))
@@ -293,7 +294,7 @@ func (acc *Account) fetchMessagesWhere(jid, filter string, limit, offset int, be
 
 			senderName := ""
 			if senderJID != "" {
-				senderName = nameFor(senderJID)
+				senderName = withMemberTag(nameFor(senderJID), acc.memberTagFor(memberTags, senderJID))
 			}
 			if quotedID != "" {
 				quotedIDs = append(quotedIDs, quotedID)
@@ -945,7 +946,8 @@ func (acc *Account) handleSetChatMuted(raw json.RawMessage) {
 	}
 	go func() {
 		duration := time.Duration(data.DurationSeconds) * time.Second
-		if err := acc.sendAppStateWithRetry(context.Background(), appstate.BuildMute(acc.syncdChatJID(jid), data.Muted, duration)); err != nil {
+		patch := appstate.BuildMute(acc.syncdChatJID(jid), data.Muted, duration)
+		if err := acc.sendAppStateWithRetry(context.Background(), patch); err != nil {
 			acc.broadcastChats()
 			return
 		}
@@ -953,7 +955,8 @@ func (acc *Account) handleSetChatMuted(raw json.RawMessage) {
 		if data.Muted {
 			muted_int = 1
 		}
-		acc.db.Exec("UPDATE chats SET muted = ? WHERE jid = ?", muted_int, data.JID)
+		endMS := patch.Mutations[0].Value.GetMuteAction().GetMuteEndTimestamp()
+		acc.db.Exec("UPDATE chats SET muted = ?, mute_end_ms = ?, mention_all_mute_ms = 0 WHERE jid = ?", muted_int, endMS, data.JID)
 		acc.broadcastChats()
 	}()
 }

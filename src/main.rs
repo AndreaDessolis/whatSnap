@@ -214,6 +214,8 @@ struct AppState {
 	emoji_panel: Option<Rc<crate::ui::emoji_panel::EmojiPanel>>,
 	pinned_jids: std::collections::HashSet<String>,
 	muted_jids: std::collections::HashSet<String>,
+	/// Muted groups whose "@all" mentions are muted too.
+	mention_all_muted_jids: std::collections::HashSet<String>,
 	group_quiet_until: std::collections::HashMap<String, std::time::Instant>,
 	blocked_jids: std::collections::HashSet<String>,
 	blocked_entries: Vec<crate::ui::dialogs::blocked_contacts::BlockedEntry>,
@@ -1020,6 +1022,7 @@ pub(crate) fn new_app_state(
 		emoji_panel: None,
 		pinned_jids: std::collections::HashSet::new(),
 		muted_jids: std::collections::HashSet::new(),
+		mention_all_muted_jids: std::collections::HashSet::new(),
 		group_quiet_until: std::collections::HashMap::new(),
 		blocked_jids: std::collections::HashSet::new(),
 		blocked_entries: Vec::new(),

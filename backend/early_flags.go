@@ -3,25 +3,26 @@ package main
 // Server flags (AB props) for features WhatsApp turns on per account, with
 // the codes from WA Web's WAWebABPropsConfigs.
 const (
-	flagPinMax                  = 3732  // pinned_messages_m2_pin_max
-	flagPinInfiniteReceiver     = 31886 // pinned_messages_infinite_receiver_enabled
-	flagPinInfiniteSender       = 31887 // pinned_messages_infinite_sender_enabled
-	flagPinRemove30Days         = 37344 // pinned_messages_remove_30_day_pins
-	flagMentionEveryoneSender   = 24844 // enable_mention_everyone_sender_web
-	flagMentionEveryoneReceiver = 24843 // enable_mention_everyone_receiver_web
-	flagMemberTagReceiver       = 22655 // member_name_tag_web_receiver_enabled
-	flagPollEndTimeSender       = 24405 // poll_end_time_enabled
-	flagPollEndTimeReceiver     = 24884 // poll_end_time_receiving_enabled
-	flagPollHideVotersSender    = 24518 // poll_hide_voters_enabled
-	flagPollCreatorEdit         = 24887 // poll_creator_edit_enabled
-	flagScheduledMedia          = 32553 // scheduled_messages_photo_video_sender_enabled
-	flagSoundStickers           = 36628 // sound_stickers_consumption_enabled
-	flagSoundStickerPlayback    = 36630 // sound_stickers_audio_playing_enabled
-	flagSoundStickerLoops       = 41423 // sound_stickers_audio_loop_count
-	flagMusicStandalone         = 33469 // music_on_chats_standalone_receiver_enabled
-	flagChannelStatusView       = 23995 // channel_status_consumption
-	flagChannelStatusCreate     = 23994 // channel_status_creation
-	flagChatThemes              = 26629 // wa_web_chat_themes
+	flagPinMax                       = 3732  // pinned_messages_m2_pin_max
+	flagPinInfiniteReceiver          = 31886 // pinned_messages_infinite_receiver_enabled
+	flagPinInfiniteSender            = 31887 // pinned_messages_infinite_sender_enabled
+	flagPinRemove30Days              = 37344 // pinned_messages_remove_30_day_pins
+	flagMentionEveryoneSender        = 24844 // enable_mention_everyone_sender_web
+	flagMentionEveryoneReceiver      = 24843 // enable_mention_everyone_receiver_web
+	flagMentionEveryoneAdminOnlySize = 20354 // admin_only_mention_everyone_group_size
+	flagMemberTagReceiver            = 22655 // member_name_tag_web_receiver_enabled
+	flagPollEndTimeSender            = 24405 // poll_end_time_enabled
+	flagPollEndTimeReceiver          = 24884 // poll_end_time_receiving_enabled
+	flagPollHideVotersSender         = 24518 // poll_hide_voters_enabled
+	flagPollCreatorEdit              = 24887 // poll_creator_edit_enabled
+	flagScheduledMedia               = 32553 // scheduled_messages_photo_video_sender_enabled
+	flagSoundStickers                = 36628 // sound_stickers_consumption_enabled
+	flagSoundStickerPlayback         = 36630 // sound_stickers_audio_playing_enabled
+	flagSoundStickerLoops            = 41423 // sound_stickers_audio_loop_count
+	flagMusicStandalone              = 33469 // music_on_chats_standalone_receiver_enabled
+	flagChannelStatusView            = 23995 // channel_status_consumption
+	flagChannelStatusCreate          = 23994 // channel_status_creation
+	flagChatThemes                   = 26629 // wa_web_chat_themes
 )
 
 // serverFlagOn reads a bool server flag, false when the server didn't send it.

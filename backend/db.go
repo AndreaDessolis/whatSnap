@@ -78,6 +78,8 @@ func (acc *Account) migrateDB() error {
 	acc.addColumnIfMissing(colCache, "chats", "is_channel", "INTEGER DEFAULT 0")
 	acc.addColumnIfMissing(colCache, "chats", "channel_role", "TEXT DEFAULT ''")
 	acc.addColumnIfMissing(colCache, "chats", "limit_sharing", "INTEGER DEFAULT 0")
+	acc.addColumnIfMissing(colCache, "chats", "mute_end_ms", "INTEGER DEFAULT 0")
+	acc.addColumnIfMissing(colCache, "chats", "mention_all_mute_ms", "INTEGER DEFAULT 0")
 	acc.addColumnIfMissing(colCache, "chats", "limit_sharing_ts", "INTEGER DEFAULT 0")
 	acc.addColumnIfMissing(colCache, "chats", "restricted", "INTEGER DEFAULT 0")
 	acc.addColumnIfMissing(colCache, "chats", "restricted_ts", "INTEGER DEFAULT 0")

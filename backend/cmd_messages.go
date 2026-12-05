@@ -50,14 +50,19 @@ func (acc *Account) handleSend(conn net.Conn, raw json.RawMessage) {
 	}
 
 	var pendingRaw []byte
-	if wireText, mentionJIDs := applyMentions(data.Text, data.Mentions); len(mentionJIDs) > 0 {
+	everyone := acc.nonJIDMentions(jid, data.Text, data.Mentions)
+	if wireText, mentionJIDs := applyMentions(data.Text, data.Mentions); len(mentionJIDs) > 0 || everyone != 0 {
 		if !invokedBot(mentionJIDs).IsEmpty() && acc.chatSharingLimited(jid.String()) {
 			acc.broadcastEvent("error", map[string]string{"message": acc.chatPrivacyName(jid.String()) + " is on in this chat, so Meta AI can't be mentioned here."})
 			return
 		}
+		ctxInfo := &waE2E.ContextInfo{MentionedJID: jidStrings(mentionJIDs)}
+		if everyone != 0 {
+			ctxInfo.NonJIDMentions = proto.Uint32(everyone)
+		}
 		pendingRaw, _ = proto.Marshal(&waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{
 			Text:        proto.String(wireText),
-			ContextInfo: &waE2E.ContextInfo{MentionedJID: jidStrings(mentionJIDs)},
+			ContextInfo: ctxInfo,
 		}})
 	}
 
@@ -161,6 +166,7 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 	if msg == nil {
 		msg = &waE2E.Message{Conversation: &text}
 	}
+	msg = withNonJIDMentions(msg, acc.storedNonJIDMentions(id))
 
 	if !jid.IsBot() {
 		msg = acc.withLinkPreview(msg)

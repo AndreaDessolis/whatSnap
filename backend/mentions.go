@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"net"
+	"regexp"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
+	"go.mau.fi/whatsmeow/appstate"
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
@@ -27,6 +30,9 @@ func applyMentions(text string, mentions []MentionRef) (string, []types.JID) {
 	}
 	var picks []pick
 	for _, m := range mentions {
+		if m.JID == mentionAllJID {
+			continue
+		}
 		name := strings.TrimSpace(m.Name)
 		jid, err := types.ParseJID(m.JID)
 		if name == "" || err != nil || jid.User == "" {
@@ -93,6 +99,128 @@ func invokedBot(jids []types.JID) types.JID {
 		}
 	}
 	return types.EmptyJID
+}
+
+// mentionAllJID is the composer's "Everyone" pick: it puts "@all" in the text
+// and no JID, like WA Web's NonJidMentionNode.
+const mentionAllJID = "all"
+
+// nonJIDMentionAll is WAWebNonJidMentionType.MENTION_ALL, a bit in
+// ContextInfo.nonJidMentions.
+const nonJIDMentionAll uint32 = 1
+
+var mentionAllWord = regexp.MustCompile(`@all\b`)
+
+// nonJIDMentions is what WA Web's sendTextMsgToChat stamps: MENTION_ALL when
+// the "@all" pick is still in the text of a group message.
+func (acc *Account) nonJIDMentions(chat types.JID, text string, mentions []MentionRef) uint32 {
+	if chat.Server != types.GroupServer || !acc.serverFlagOn(flagMentionEveryoneSender) || !mentionAllWord.MatchString(text) {
+		return 0
+	}
+	for _, m := range mentions {
+		if m.JID == mentionAllJID {
+			return nonJIDMentionAll
+		}
+	}
+	return 0
+}
+
+// withNonJIDMentions adds nonJidMentions to a text message, turning a plain
+// conversation into an extended text so it has a ContextInfo.
+func withNonJIDMentions(msg *waE2E.Message, bits uint32) *waE2E.Message {
+	if bits == 0 || msg == nil {
+		return msg
+	}
+	if msg.Conversation != nil {
+		msg = &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{Text: msg.Conversation}, MessageContextInfo: msg.MessageContextInfo}
+	}
+	ext := msg.GetExtendedTextMessage()
+	if ext == nil {
+		return msg
+	}
+	if ext.ContextInfo == nil {
+		ext.ContextInfo = &waE2E.ContextInfo{}
+	}
+	ext.ContextInfo.NonJIDMentions = proto.Uint32(bits)
+	return msg
+}
+
+// mentionAllMuted is WA Web's isMentionAllMuted: the group is muted and its
+// "@all" mentions are too (-1 is for good, else until that time in ms).
+func (acc *Account) mentionAllMuted(chat types.JID) bool {
+	var muted int
+	var until int64
+	acc.db.QueryRow(`SELECT COALESCE(muted, 0), COALESCE(mention_all_mute_ms, 0) FROM chats WHERE jid = ?`,
+		acc.preferPN(chat).String()).Scan(&muted, &until)
+	return muted == 1 && (until == -1 || until > time.Now().UnixMilli())
+}
+
+// onlyMutedMentionAll is true when a message reaches us only through an
+// "@all" the group's mute covers, so it shouldn't break through the mute.
+func (acc *Account) onlyMutedMentionAll(chat types.JID, msg *waE2E.Message) bool {
+	ctx := getContextInfo(msg)
+	if ctx.GetNonJIDMentions()&nonJIDMentionAll == 0 {
+		return false
+	}
+	stripped := proto.Clone(ctx).(*waE2E.ContextInfo)
+	stripped.NonJIDMentions = nil
+	if acc.addressesMe(&waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{ContextInfo: stripped}}) {
+		return false
+	}
+	return acc.mentionAllMuted(chat)
+}
+
+type SetMentionAllMutedData struct {
+	JID   string `json:"jid"`
+	Muted bool   `json:"muted"`
+}
+
+// handleSetMentionAllMuted is WA Web's muteMentionAll/unmuteMentionAll: the
+// chat's mute mutation again, with muteEveryoneMentionEndTimestamp -1 or 0.
+func (acc *Account) handleSetMentionAllMuted(raw json.RawMessage) {
+	var data SetMentionAllMutedData
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return
+	}
+	jid, err := types.ParseJID(data.JID)
+	if err != nil || jid.Server != types.GroupServer {
+		return
+	}
+	go func() {
+		var muted int
+		var endMS int64
+		acc.db.QueryRow(`SELECT COALESCE(muted, 0), COALESCE(mute_end_ms, 0) FROM chats WHERE jid = ?`, data.JID).Scan(&muted, &endMS)
+		if muted != 1 {
+			acc.broadcastEvent("error", map[string]string{"message": "Mute the group first, then you can mute its @all mentions too."})
+			return
+		}
+		if endMS == 0 {
+			endMS = -1
+		}
+		mentionAll := int64(0)
+		if data.Muted {
+			mentionAll = -1
+		}
+		patch := appstate.BuildMuteAbs(acc.syncdChatJID(jid), true, &endMS)
+		patch.Mutations[0].Value.GetMuteAction().MuteEveryoneMentionEndTimestamp = proto.Int64(mentionAll)
+		if err := acc.sendAppStateWithRetry(context.Background(), patch); err != nil {
+			acc.broadcastEvent("error", map[string]string{"message": "Couldn't change @all mentions for this group: " + err.Error()})
+			return
+		}
+		acc.db.Exec(`UPDATE chats SET mention_all_mute_ms = ? WHERE jid = ?`, mentionAll, data.JID)
+		acc.broadcastChats()
+	}()
+}
+
+// storedNonJIDMentions reads nonJidMentions back from a pending message.
+func (acc *Account) storedNonJIDMentions(id string) uint32 {
+	var raw []byte
+	acc.db.QueryRow(`SELECT raw FROM messages WHERE id = ?`, id).Scan(&raw)
+	msg := &waE2E.Message{}
+	if len(raw) == 0 || proto.Unmarshal(raw, msg) != nil {
+		return 0
+	}
+	return unwrapMessage(msg).GetExtendedTextMessage().GetContextInfo().GetNonJIDMentions()
 }
 
 func (acc *Account) storedMentionMessage(id string) (string, []types.JID) {
@@ -243,6 +371,7 @@ func (acc *Account) handleGetMentionCandidates(conn net.Conn, raw json.RawMessag
 		// The Meta AI to mention: in a group with private processing, Meta AI
 		// is a member under its own ID, and WA Web mentions that member.
 		metaAI := types.NewMetaAIJID
+		mentionAll := false
 		if jid.Server == types.GroupServer {
 			info, err := acc.wa().GetGroupInfo(context.Background(), jid)
 			if err != nil {
@@ -250,6 +379,15 @@ func (acc *Account) handleGetMentionCandidates(conn net.Conn, raw json.RawMessag
 			} else {
 				acc.setChatLimitSharing(jid.String(), info.IsLimitSharingEnabled, 0)
 				bots := map[types.JID]bool{}
+				iAmAdmin := false
+				for _, p := range info.Participants {
+					if acc.isParticipantMe(p) && (p.IsAdmin || p.IsSuperAdmin) {
+						iAmAdmin = true
+					}
+				}
+				// WA Web's mention_all row: big groups only let admins use it.
+				mentionAll = acc.serverFlagOn(flagMentionEveryoneSender) &&
+					(len(info.Participants) < acc.serverFlagInt(flagMentionEveryoneAdminOnlySize, 33) || iAmAdmin)
 				for _, p := range info.Participants {
 					if p.JID.IsBot() {
 						bots[p.JID.ToNonAD()] = true
@@ -277,6 +415,7 @@ func (acc *Account) handleGetMentionCandidates(conn net.Conn, raw json.RawMessag
 			"members":       members,
 			"limit_sharing": acc.chatSharingLimited(jid.String()),
 			"meta_ai":       metaAI.String(),
+			"mention_all":   mentionAll,
 		})
 	}()
 }

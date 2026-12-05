@@ -129,6 +129,7 @@ type ChatListEntry struct {
 	UnreadMentions       int
 	Pinned               bool
 	Muted                bool
+	MentionAllMuted      bool `json:",omitempty"`
 	PreviewSnippet       string
 	Archived             bool
 	PreviewSender        string
@@ -167,6 +168,16 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 	}
 
 	businessJIDs := acc.businessContactJIDs()
+	mentionAllMuted := map[string]bool{}
+	if muteRows, muteErr := acc.db.Query(`SELECT jid FROM chats WHERE COALESCE(muted, 0) = 1 AND (mention_all_mute_ms = -1 OR mention_all_mute_ms > ?)`, time.Now().UnixMilli()); muteErr == nil {
+		for muteRows.Next() {
+			var mj string
+			if muteRows.Scan(&mj) == nil {
+				mentionAllMuted[mj] = true
+			}
+		}
+		muteRows.Close()
+	}
 
 	senderNames := map[string]string{}
 	settingsByChat := acc.allChatSettings()
@@ -301,6 +312,7 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 			UnreadMentions:       unreadMentions,
 			Pinned:               pinned == 1,
 			Muted:                muted == 1,
+			MentionAllMuted:      muted == 1 && mentionAllMuted[jid],
 			PreviewSnippet:       p,
 			Archived:             archived == 1,
 			PreviewSender:        ps,

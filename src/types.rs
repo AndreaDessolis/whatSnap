@@ -14,11 +14,13 @@ pub struct EarlyFlags {
 	pub pin_max: u32,
 	pub pin_forever: bool,
 	pub pin_no30_days: bool,
+	/// "@all" mentions reach this account (enable_mention_everyone_receiver_web).
+	pub mention_all: bool,
 }
 
 impl Default for EarlyFlags {
 	fn default() -> Self {
-		Self { pin_max: 3, pin_forever: false, pin_no30_days: false }
+		Self { pin_max: 3, pin_forever: false, pin_no30_days: false, mention_all: false }
 	}
 }
 

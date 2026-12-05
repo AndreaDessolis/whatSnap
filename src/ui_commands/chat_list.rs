@@ -1672,6 +1672,8 @@ pub(crate) fn show_chat_overflow_menu(
 	let is_channel = jid.ends_with("@newsletter");
 	let is_muted =
 		s.muted_jids.contains(&jid) || s.group_quiet_until.get(&jid).is_some_and(|u| u.elapsed().as_secs() == 0);
+	let mention_all_choice = (is_group && s.muted_jids.contains(&jid) && s.early.mention_all)
+		.then(|| s.mention_all_muted_jids.contains(&jid));
 	let is_blocked = crate::ui_commands::blocking::is_blocked(&s, &jid);
 	let can_schedule = crate::ui_commands::scheduled::schedulable(&s, &jid);
 	let is_business = (jid.ends_with("@s.whatsapp.net") || jid.ends_with("@lid")) && s.business_jids.contains(&jid);
@@ -1687,6 +1689,7 @@ pub(crate) fn show_chat_overflow_menu(
 	let leave_id = 9113;
 	let mute_for_id = 9120;
 	let mute_id = 9104;
+	let mention_all_id = 9116;
 	let disappearing_id = 9105;
 	let pinned_id = 9110;
 	let clear_id = 9106;
@@ -1814,6 +1817,19 @@ pub(crate) fn show_chat_overflow_menu(
 		);
 	}
 
+	// WA Web's "Mute @all mentions": a muted group's "@all" still notifies
+	// unless this is on.
+	if let Some(all_muted) = mention_all_choice {
+		let label = crate::i18n::tr(if all_muted { "Unmute @a&ll mentions" } else { "Mute @a&ll mentions" });
+		menu.insert(
+			mute_pos + 1,
+			mention_all_id,
+			label,
+			crate::i18n::tr("Whether messages that mention everyone with @all still notify you in this muted group"),
+			ItemKind::Normal,
+		);
+	}
+
 	let tx_menu = tx.clone();
 	let state_menu = state.clone();
 	let jid_clone = jid.clone();
@@ -1829,6 +1845,13 @@ pub(crate) fn show_chat_overflow_menu(
 			let _ = tx_menu.send(UiCommand::ShowScheduledMessages);
 		} else if sel == mute_id {
 			let _ = tx_menu.send(UiCommand::ToggleMuteChat { jid: jid_clone.clone(), mute: !is_muted, seconds: 0 });
+		} else if sel == mention_all_id {
+			let mute = !mention_all_choice.unwrap_or(false);
+			let payload = serde_json::json!({
+				"action": "set_mention_all_muted",
+				"data": { "jid": jid_clone, "muted": mute }
+			});
+			let _ = state_menu.borrow().ws_tx.send(payload.to_string());
 		} else if sel == export_id {
 			let default_name = format!("{}.zip", crate::ui::window::sanitize_export_filename(&chat_name_clone));
 			let dialog = FileDialog::builder(&frame)

@@ -45,6 +45,36 @@ func (acc *Account) memberLabels(group string) map[string]string {
 	return labels
 }
 
+// withMemberTag adds a group member's tag to their name, as WA Web's message
+// author line shows it next to the name: "Sam (Treasurer)".
+func withMemberTag(name, tag string) string {
+	if tag = strings.TrimSpace(tag); tag == "" || name == "" {
+		return name
+	}
+	return name + " (" + tag + ")"
+}
+
+// groupMemberTags is the open group's tags by member JID string, empty
+// unless the server shows tags on this account.
+func (acc *Account) groupMemberTags(group string) map[string]string {
+	if !strings.HasSuffix(group, "@"+types.GroupServer) || !acc.serverFlagOn(flagMemberTagReceiver) {
+		return nil
+	}
+	return acc.memberLabels(group)
+}
+
+// memberTagFor is one sender's tag in a group.
+func (acc *Account) memberTagFor(tags map[string]string, sender string) string {
+	if len(tags) == 0 || sender == "" {
+		return ""
+	}
+	jid, err := types.ParseJID(sender)
+	if err != nil {
+		return ""
+	}
+	return tags[acc.memberLabelKey(jid)]
+}
+
 func (acc *Account) noteParticipantLabels(group types.JID, participants []types.GroupParticipant) {
 	for _, p := range participants {
 		if p.LabelSetAt.IsZero() && p.Label == "" {

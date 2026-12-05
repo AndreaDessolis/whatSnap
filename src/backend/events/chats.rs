@@ -16,6 +16,8 @@ pub(super) struct ChatRow<'a> {
 	pub(super) pinned: bool,
 	#[serde(rename = "Muted", default)]
 	pub(super) muted: bool,
+	#[serde(rename = "MentionAllMuted", default)]
+	pub(super) mention_all_muted: bool,
 	#[serde(rename = "Archived", default)]
 	pub(super) archived: bool,
 	#[serde(rename = "IsLocked", default)]
@@ -108,6 +110,7 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	let mut channel_roles = std::collections::HashMap::new();
 	let mut pinned_jids = std::collections::HashSet::new();
 	let mut muted_jids = std::collections::HashSet::new();
+	let mut mention_all_muted_jids = std::collections::HashSet::new();
 	let mut admin_group_jids = std::collections::HashSet::new();
 	let mut admins_only_jids = std::collections::HashSet::new();
 	let mut not_member_jids = std::collections::HashSet::new();
@@ -135,6 +138,9 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 			let unread = chat.unread_count;
 			let pinned = chat.pinned;
 			let muted = chat.muted;
+			if chat.mention_all_muted {
+				mention_all_muted_jids.insert(chat.jid.to_string());
+			}
 			let archived = chat.archived;
 			let is_locked = chat.is_locked;
 			let is_community = chat.is_community;
@@ -347,6 +353,7 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	s.channel_roles = channel_roles;
 	s.pinned_jids = pinned_jids;
 	s.muted_jids = muted_jids;
+	s.mention_all_muted_jids = mention_all_muted_jids;
 	s.admin_group_jids = admin_group_jids;
 	s.admins_only_jids = admins_only_jids;
 	s.not_member_jids = not_member_jids;

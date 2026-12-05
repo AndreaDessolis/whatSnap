@@ -1936,6 +1936,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 			senderName := ""
 			if !v.Info.IsFromMe {
 				senderName = acc.hidePhoneInGroup(chatJID.String(), acc.resolveDisplayName(senderJID))
+				senderName = withMemberTag(senderName, acc.memberTagFor(acc.groupMemberTags(chatJID.String()), senderJID.String()))
 			}
 			linkTitle, linkDesc, linkURL := messageLinkPreview(v.Message)
 			acc.broadcastEvent("message", map[string]interface{}{
@@ -1959,7 +1960,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 				"linkTitle":       linkTitle,
 				"linkDescription": linkDesc,
 				"linkUrl":         linkURL,
-				"addressesMe":     chatJID.Server == types.GroupServer && acc.addressesMe(v.Message),
+				"addressesMe":     chatJID.Server == types.GroupServer && acc.addressesMe(v.Message) && !acc.onlyMutedMentionAll(chatJID, v.Message),
 				"groupSize":       acc.groupSize(chatJID),
 				// The first part of a bot reply (Meta AI, Muse) still being
 				// written: "inner" edits of it follow and a "last" one ends
@@ -2330,7 +2331,13 @@ func (acc *Account) eventHandler(evt interface{}) {
 			if v.Action.GetMuted() {
 				mutedInt = 1
 			}
-			acc.db.Exec("UPDATE chats SET muted = ? WHERE jid = ?", mutedInt, acc.preferPN(v.JID).String())
+			// WA Web's WAWebMuteChatSync: an unmute also clears "mute @all".
+			mentionAll := int64(0)
+			if v.Action.GetMuted() && v.JID.Server == types.GroupServer {
+				mentionAll = v.Action.GetMuteEveryoneMentionEndTimestamp()
+			}
+			acc.db.Exec("UPDATE chats SET muted = ?, mute_end_ms = ?, mention_all_mute_ms = ? WHERE jid = ?",
+				mutedInt, v.Action.GetMuteEndTimestamp(), mentionAll, acc.preferPN(v.JID).String())
 			acc.broadcastChats()
 		}()
 	case *events.Pin:

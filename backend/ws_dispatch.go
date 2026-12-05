@@ -476,6 +476,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleGetDisappearingTimer(conn, cmd.Data)
 	case "set_chat_muted":
 		acc.handleSetChatMuted(cmd.Data)
+	case "set_mention_all_muted":
+		acc.handleSetMentionAllMuted(cmd.Data)
 	case "set_chat_read":
 		acc.handleSetChatRead(cmd.Data)
 	case "delete_chat":

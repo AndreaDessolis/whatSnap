@@ -665,6 +665,7 @@ func (acc *Account) handleScheduleMessage(conn net.Conn, raw json.RawMessage) {
 	} else {
 		msg = &waE2E.Message{Conversation: proto.String(data.Text)}
 	}
+	msg = withNonJIDMentions(msg, acc.nonJIDMentions(jid, data.Text, data.Mentions))
 	msg = acc.applyDisappearingTimer(jid, msg)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)

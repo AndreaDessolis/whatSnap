@@ -27,6 +27,9 @@ pub(crate) struct MentionCandidates {
 	limit_sharing: bool,
 	/// The Meta AI to mention here: a private-processing group has its own.
 	meta_ai: String,
+	/// Offer "Everyone" (@all): WA Web's mention_all row, from the server
+	/// flag, and in big groups only for admins.
+	mention_all: bool,
 	fetched: Instant,
 }
 
@@ -79,6 +82,18 @@ fn emoji_entries(query: &str) -> Vec<MentionEntry> {
 		.into_iter()
 		.map(|(emoji, name)| MentionEntry { jid: emoji.to_string(), name: format!("{emoji} {name}") })
 		.collect()
+}
+
+/// The "Everyone" pick: inserts "@all" and mentions no one by JID.
+const MENTION_ALL_JID: &str = "all";
+
+fn mention_all_entry() -> MentionEntry {
+	MentionEntry { jid: MENTION_ALL_JID.to_string(), name: "all".to_string() }
+}
+
+/// What a screen reader hears for an entry.
+fn spoken_name(entry: &MentionEntry) -> String {
+	if entry.jid == MENTION_ALL_JID { crate::i18n::tr("Everyone (@all)").to_string() } else { entry.name.clone() }
 }
 
 fn meta_ai_entry(jid: &str) -> MentionEntry {
@@ -145,13 +160,17 @@ fn matches_query(name: &str, query: &str) -> bool {
 }
 
 fn filter(candidates: &MentionCandidates, query: &str) -> Vec<MentionEntry> {
+	let everyone = (candidates.mention_all && "all".starts_with(&query.to_lowercase())).then(mention_all_entry);
 	let meta_ai = (!candidates.limit_sharing).then(|| meta_ai_entry(&candidates.meta_ai));
-	meta_ai.into_iter().chain(candidates.members.iter().cloned()).filter(|e| matches_query(&e.name, query)).collect()
+	let people =
+		meta_ai.into_iter().chain(candidates.members.iter().cloned()).filter(|e| matches_query(&e.name, query));
+	everyone.into_iter().chain(people).collect()
 }
 
 fn describe(popup: &MentionPopup) -> String {
 	let entry = &popup.matches[popup.selected];
-	crate::i18n::tr_fmt("{}, {} of {}", &[&entry.name, &(popup.selected + 1), &popup.matches.len()])
+	let name = if popup.emoji { entry.name.clone() } else { spoken_name(entry) };
+	crate::i18n::tr_fmt("{}, {} of {}", &[&name, &(popup.selected + 1), &popup.matches.len()])
 }
 
 fn hide_list(cp: &ConversationsPanelParts) {
@@ -342,7 +361,7 @@ pub(crate) fn accept(state: &Rc<RefCell<AppState>>, cp: &ConversationsPanelParts
 	let to = char_to_wx_pos(&text, caret.max(popup.at));
 	field.replace(from, to, &insert);
 	field.set_insertion_point(from + insert.chars().map(wx_width).sum::<i64>());
-	let spoken = crate::i18n::tr_fmt("{} mentioned", &[&entry.name]);
+	let spoken = crate::i18n::tr_fmt("{} mentioned", &[&spoken_name(&entry)]);
 	crate::platform::announce::announce(announcer, &spoken);
 }
 
@@ -385,6 +404,7 @@ pub(crate) fn on_candidates(state: &Rc<RefCell<AppState>>, cp: &ConversationsPan
 		.unwrap_or_default();
 	members.sort_by_key(|e| e.name.to_lowercase());
 	let limit_sharing = data.get("limit_sharing").and_then(|l| l.as_bool()).unwrap_or(false);
+	let mention_all = data.get("mention_all").and_then(|l| l.as_bool()).unwrap_or(false);
 	let meta_ai = data
 		.get("meta_ai")
 		.and_then(|m| m.as_str())
@@ -396,8 +416,14 @@ pub(crate) fn on_candidates(state: &Rc<RefCell<AppState>>, cp: &ConversationsPan
 		if s.mention_request_pending.as_deref() == Some(jid) {
 			s.mention_request_pending = None;
 		}
-		s.mention_candidates =
-			Some(MentionCandidates { jid: jid.to_string(), members, limit_sharing, meta_ai, fetched: Instant::now() });
+		s.mention_candidates = Some(MentionCandidates {
+			jid: jid.to_string(),
+			members,
+			limit_sharing,
+			meta_ai,
+			mention_all,
+			fetched: Instant::now(),
+		});
 	}
 	refresh(state, cp);
 }
@@ -464,6 +490,7 @@ mod tests {
 			],
 			limit_sharing: false,
 			meta_ai: crate::types::META_AI_JID.to_string(),
+			mention_all: false,
 			fetched: Instant::now(),
 		};
 		assert_eq!(filter(&candidates, "").len(), 3);
@@ -474,5 +501,9 @@ mod tests {
 		candidates.limit_sharing = true;
 		assert!(filter(&candidates, "meta").is_empty());
 		assert_eq!(filter(&candidates, "").len(), 2);
+		candidates.mention_all = true;
+		assert_eq!(filter(&candidates, "")[0].jid, MENTION_ALL_JID);
+		assert_eq!(filter(&candidates, "Al")[0].jid, MENTION_ALL_JID);
+		assert!(filter(&candidates, "riv").iter().all(|e| e.jid != MENTION_ALL_JID));
 	}
 }
