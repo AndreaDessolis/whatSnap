@@ -17,7 +17,23 @@ const VIEW_CONTACT: i32 = 3406;
 const MESSAGE_CONTACT: i32 = 3407;
 const DOWNLOAD_CONTACT: i32 = 3408;
 
-const PIN_DURATIONS: [(&str, u32); 3] = [("24 hours", 86_400), ("7 days", 604_800), ("30 days", 2_592_000)];
+/// WA Web's pin lengths; 0 is "Never" (pinned_messages_infinite_sender_enabled).
+const PIN_CHOICES: &[(&str, u32)] =
+	&[("24 hours", 86_400), ("7 days", 604_800), ("30 days", 2_592_000), ("Never expires", 0)];
+
+/// The pin lengths WA Web offers this account: Never only with the infinite
+/// pins flag, and no 30 days once pinned_messages_remove_30_day_pins is on.
+fn pin_durations(early: &crate::types::EarlyFlags) -> Vec<(&'static str, u32)> {
+	PIN_CHOICES
+		.iter()
+		.copied()
+		.filter(|&(_, seconds)| match seconds {
+			0 => early.pin_forever,
+			2_592_000 => !early.pin_no30_days,
+			_ => true,
+		})
+		.collect()
+}
 
 fn send(state: &Rc<RefCell<AppState>>, action: &str, data: serde_json::Value) {
 	let payload = serde_json::json!({ "action": action, "data": data });
@@ -128,7 +144,8 @@ pub(crate) fn handle_message_action(
 	let target = serde_json::json!({ "jid": jid, "message_id": msg.id });
 	match id {
 		PIN => {
-			let labels: Vec<&str> = PIN_DURATIONS.iter().map(|(label, _)| crate::i18n::tr(label)).collect();
+			let durations = pin_durations(&state.borrow().early);
+			let labels: Vec<&str> = durations.iter().map(|(label, _)| crate::i18n::tr(label)).collect();
 			let dialog = SingleChoiceDialog::builder(
 				frame,
 				crate::i18n::tr("Keep this message pinned for:"),
@@ -141,13 +158,14 @@ pub(crate) fn handle_message_action(
 				return true;
 			}
 			let Some(choice) = dialog.get_string_selection() else { return true };
-			let Some(&(_, seconds)) = PIN_DURATIONS.iter().find(|(label, _)| crate::i18n::tr(label) == choice.as_str())
+			let Some(&(_, seconds)) = durations.iter().find(|(label, _)| crate::i18n::tr(label) == choice.as_str())
 			else {
 				return true;
 			};
 			let mut data = target;
 			data["pin"] = true.into();
 			data["duration"] = seconds.into();
+			data["forever"] = (seconds == 0).into();
 			send(state, "pin_message", data);
 		}
 		UNPIN => {

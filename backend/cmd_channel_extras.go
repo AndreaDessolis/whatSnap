@@ -87,6 +87,7 @@ func (acc *Account) serverFlagsPayload() map[string]interface{} {
 	return map[string]interface{}{
 		"channelPinning":    acc.channelPinningEnabled(),
 		"scheduledMessages": acc.scheduledMessagesEnabled(),
+		"early":             acc.earlyFeatureFlags(),
 	}
 }
 

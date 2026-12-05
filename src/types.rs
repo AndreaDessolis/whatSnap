@@ -6,6 +6,22 @@ pub const META_AI_JID: &str = "867051314767696@bot";
 /// 0, which isn't a phone number, so it gets a name rather than "+0".
 pub const WHATSAPP_SERVICE_JID: &str = "0@s.whatsapp.net";
 
+/// Early features WhatsApp turned on for this account (server flags), as the
+/// backend reads WA Web's gates for them.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct EarlyFlags {
+	pub pin_max: u32,
+	pub pin_forever: bool,
+	pub pin_no30_days: bool,
+}
+
+impl Default for EarlyFlags {
+	fn default() -> Self {
+		Self { pin_max: 3, pin_forever: false, pin_no30_days: false }
+	}
+}
+
 /// One person in the open group's Group Info member list.
 #[derive(Clone, Default)]
 pub struct GroupMember {

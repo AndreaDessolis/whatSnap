@@ -464,6 +464,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				let mut s = state.borrow_mut();
 				s.channel_pinning = data.get("channelPinning").and_then(|v| v.as_bool()).unwrap_or(false);
 				s.scheduled_messages_enabled = data.get("scheduledMessages").and_then(|v| v.as_bool()).unwrap_or(true);
+				s.early = data.get("early").and_then(|e| serde_json::from_value(e.clone()).ok()).unwrap_or_default();
 				crate::ui::window::refresh_menu_bar(&s, &parts.frame);
 			}
 		}

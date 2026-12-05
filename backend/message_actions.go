@@ -18,7 +18,9 @@ import (
 
 const (
 	pinDefaultSeconds = 7 * 24 * 60 * 60
-	maxPinsPerChat    = 3
+	// pinForever is pinned_until for a pin that never expires (WA's "Never",
+	// sent as a 0 second duration).
+	pinForever int64 = 253402300799
 )
 
 type PinMessageData struct {
@@ -26,6 +28,7 @@ type PinMessageData struct {
 	MessageID string `json:"message_id"`
 	Pin       bool   `json:"pin"`
 	Duration  int    `json:"duration"`
+	Forever   bool   `json:"forever"`
 }
 
 type KeepMessageData struct {
@@ -84,7 +87,9 @@ func (acc *Account) handlePinMessage(raw json.RawMessage) {
 		if data.Pin {
 			pinType = waE2E.PinInChatMessage_PIN_FOR_ALL
 			seconds = data.Duration
-			if seconds <= 0 {
+			if data.Forever && acc.pinsForeverEnabled() {
+				seconds = 0
+			} else if seconds <= 0 {
 				seconds = pinDefaultSeconds
 			}
 		}
@@ -109,7 +114,7 @@ func (acc *Account) handlePinMessage(raw json.RawMessage) {
 		}
 		until := int64(0)
 		if data.Pin {
-			until = now.Unix() + int64(seconds)
+			until = pinUntil(now, uint32(seconds))
 		}
 		own, _ := types.ParseJID(acc.ownJIDString())
 		acc.setMessagePin(data.JID, data.MessageID, until, own, now)
@@ -128,16 +133,26 @@ func (acc *Account) applyPinInChat(v *events.Message, pin *waE2E.PinInChatMessag
 	}
 	until := int64(0)
 	if pin.GetType() == waE2E.PinInChatMessage_PIN_FOR_ALL {
-		seconds := v.Message.GetMessageContextInfo().GetMessageAddOnDurationInSecs()
-		if seconds == 0 {
-			seconds = unwrapMessage(v.Message).GetMessageContextInfo().GetMessageAddOnDurationInSecs()
+		info := v.Message.GetMessageContextInfo()
+		if info.MessageAddOnDurationInSecs == nil {
+			info = unwrapMessage(v.Message).GetMessageContextInfo()
 		}
-		if seconds == 0 {
-			seconds = pinDefaultSeconds
+		var seconds uint32 = pinDefaultSeconds
+		if info.MessageAddOnDurationInSecs != nil {
+			// 0 is WA's "Never" pin.
+			seconds = info.GetMessageAddOnDurationInSecs()
 		}
-		until = ts.Unix() + int64(seconds)
+		until = pinUntil(ts, seconds)
 	}
 	go acc.setMessagePin(chat.String(), targetID, until, sender, ts)
+}
+
+// pinUntil is when a pin of the given length runs out; 0 seconds never does.
+func pinUntil(from time.Time, seconds uint32) int64 {
+	if seconds == 0 {
+		return pinForever
+	}
+	return from.Unix() + int64(seconds)
 }
 
 func (acc *Account) setMessagePin(jid, messageID string, until int64, by types.JID, ts time.Time) {
@@ -151,7 +166,7 @@ func (acc *Account) setMessagePin(jid, messageID string, until int64, by types.J
 	}
 	if until > 0 {
 		rows, err := acc.db.Query(`SELECT id FROM messages WHERE jid = ? AND pinned_until > ? ORDER BY pinned_at DESC, id DESC LIMIT -1 OFFSET ?`,
-			jid, time.Now().Unix(), maxPinsPerChat)
+			jid, time.Now().Unix(), acc.maxPinsPerChat())
 		if err == nil {
 			var dropped []string
 			for rows.Next() {

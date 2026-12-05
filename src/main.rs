@@ -227,6 +227,8 @@ struct AppState {
 	/// A username typed in New Chat, and in the chat list's search.
 	contact_picker_username_lookup: UsernameLookup,
 	username_lookup: UsernameLookup,
+	/// Early features the server turned on (pins, polls, @all...).
+	early: crate::types::EarlyFlags,
 	/// The chat and text the schedule dialog is waiting on the backend's
 	/// options for.
 	pending_schedule: Option<(String, String)>,
@@ -1028,6 +1030,7 @@ pub(crate) fn new_app_state(
 		username_dialog: None,
 		contact_picker_username_lookup: UsernameLookup::default(),
 		username_lookup: UsernameLookup::default(),
+		early: Default::default(),
 		pending_schedule: None,
 		scheduled_list: None,
 		unread_counts: std::collections::HashMap::new(),
