@@ -342,6 +342,14 @@ pub(super) fn apply_conversation_messages(page: MessagesPage, state: &Rc<RefCell
 		}
 	} else if old_count == 0 && s.unread_divider_jid.as_deref() == Some(chat_jid.as_str()) {
 		s.display_items.iter().position(|item| matches!(item, whatsnap::DisplayItem::Single(m) if m.is_unread_divider))
+	} else if old_count == 0 && !load_more && s.settings.keep_list_position {
+		// Back to the message the reader was on when they left this chat.
+		s.saved_list_positions.get(&chat_jid).and_then(|saved| {
+			s.display_items.iter().position(|item| match item {
+				whatsnap::DisplayItem::Single(m) => m.id == *saved,
+				whatsnap::DisplayItem::Album { messages, .. } => messages.iter().any(|m| m.id == *saved),
+			})
+		})
 	} else {
 		None
 	};

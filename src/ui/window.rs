@@ -3880,7 +3880,8 @@ pub fn bind_input_handlers(
 				conv_parts_save.locked_chats_btn.show(show_locked_btn);
 				conv_parts_save.panel.layout();
 			}
-			let mut refreshed_chats = old_templates.1 != s.settings.chat_list_template || s.settings.clock_24h != old_clock_24h;
+			let mut refreshed_chats =
+				old_templates.1 != s.settings.chat_list_template || s.settings.clock_24h != old_clock_24h;
 			if refreshed_chats {
 				let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
 			}
@@ -7616,7 +7617,8 @@ pub fn bind_input_handlers(
 								)
 								.build();
 								if dialog.show_modal() == wxdragon::id::ID_OK
-									&& let Some(url) = usize::try_from(dialog.get_selection()).ok().and_then(|i| urls.get(i))
+									&& let Some(url) =
+										usize::try_from(dialog.get_selection()).ok().and_then(|i| urls.get(i))
 								{
 									open_url(url);
 								}
@@ -8119,11 +8121,7 @@ fn choose_excluded_contacts(
 		let mut s = state.borrow_mut();
 		if jids.is_empty() {
 			s.privacy_list_edits.remove(control.name);
-			crate::ui::dialogs::settings_dialog::set_combo_from_value(
-				&control.combo,
-				control.choices,
-				"contacts",
-			);
+			crate::ui::dialogs::settings_dialog::set_combo_from_value(&control.combo, control.choices, "contacts");
 			if let Some(btn) = control.except_btn {
 				btn.enable(false);
 			}

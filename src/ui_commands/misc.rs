@@ -67,6 +67,7 @@ pub(crate) fn restart_app(_state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 /// Windows sends the setting more than once.
 pub(crate) fn high_contrast_changed(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
 	use std::sync::atomic::{AtomicBool, Ordering};
+
 	use wxdragon::prelude::*;
 	static ASKING: AtomicBool = AtomicBool::new(false);
 	if ASKING.swap(true, Ordering::SeqCst) {

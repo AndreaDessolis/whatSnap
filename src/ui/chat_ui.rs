@@ -477,6 +477,7 @@ pub(crate) fn open_chat_for_jid(jid: &str, state: &Rc<RefCell<AppState>>, parts:
 	{
 		crate::ui_commands::messaging::send_chatstate(&mut s, &prev_jid, "paused", "");
 	}
+	crate::ui_commands::chat_list::save_list_position(&mut s, parts);
 	if s.selected_chat.as_deref() != Some(jid) {
 		clear_pending_reply(&mut s, parts);
 		crate::ui_commands::voice::stop_voice_message(&mut s, parts);

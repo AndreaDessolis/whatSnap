@@ -316,17 +316,9 @@ fn new_chat_row_label(settings: &crate::settings::Settings, contact: &Contact) -
 	if !contact.saved || name.is_empty() {
 		return contact_picker_label(contact);
 	}
-	let base = if settings.new_chat_hide_saved_numbers {
-		name.to_string()
-	} else {
-		contact_picker_label(contact)
-	};
+	let base = if settings.new_chat_hide_saved_numbers { name.to_string() } else { contact_picker_label(contact) };
 	let about = contact.about.trim();
-	if settings.new_chat_show_status && !about.is_empty() {
-		format!("{base}\t{about}")
-	} else {
-		base
-	}
+	if settings.new_chat_show_status && !about.is_empty() { format!("{base}\t{about}") } else { base }
 }
 
 pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
@@ -457,8 +449,7 @@ pub(crate) fn apply_contact_picker_filter(query: &str, state: &Rc<RefCell<AppSta
 		jids.push(contact.jid.clone());
 	}
 	if block_mode {
-		let known_contacts: std::collections::HashSet<&str> =
-			s.all_contacts.iter().map(|c| c.jid.as_str()).collect();
+		let known_contacts: std::collections::HashSet<&str> = s.all_contacts.iter().map(|c| c.jid.as_str()).collect();
 		for chat_jid in &s.chats {
 			if (!chat_jid.ends_with("@s.whatsapp.net") && !chat_jid.ends_with("@lid"))
 				|| chat_jid == crate::types::META_AI_JID

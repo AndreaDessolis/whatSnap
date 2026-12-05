@@ -1114,6 +1114,7 @@ pub(crate) fn close_conversation(state: &Rc<RefCell<AppState>>, parts: &Rc<Windo
 	// A voice message left paused (or playing) must not carry on, or wake
 	// up on a later arrow key, once its chat is closed.
 	crate::ui_commands::voice::stop_voice_message(&mut s, parts);
+	save_list_position(&mut s, parts);
 	s.selected_chat = None;
 	crate::ui_commands::accounts::apply_title(&s, parts);
 	crate::ui::window::refresh_menu_bar(&s, &parts.frame);
@@ -1124,6 +1125,40 @@ pub(crate) fn close_conversation(state: &Rc<RefCell<AppState>>, parts: &Rc<Windo
 	release_conversation_buffers(&mut s, parts);
 	parts.conversations_parts.panel.layout();
 	parts.conversations_parts.conversations_list.set_focus();
+}
+
+/// With "Keep my place" on, remembers which message the open chat's cursor is
+/// on, so reopening the chat lands there. A cursor on the newest row (or no
+/// cursor) forgets it, and the chat opens at the newest message as usual.
+pub(crate) fn save_list_position(s: &mut AppState, parts: &Rc<WindowParts>) {
+	let Some(jid) = s.selected_chat.clone() else {
+		return;
+	};
+	// Nothing on screen (still loading, or already released): nothing to
+	// learn about where the reader was.
+	if s.display_items.is_empty() {
+		return;
+	}
+	if !s.settings.keep_list_position {
+		s.saved_list_positions.remove(&jid);
+		return;
+	}
+	let list = &parts.conversations_parts.messages_list;
+	let count = list.get_count();
+	let id = list
+		.get_selection()
+		.filter(|&i| !s.messages_at_latest || i + 1 < count)
+		.and_then(|i| s.display_items.get(i as usize..))
+		.and_then(|rest| rest.iter().map(|d| d.id()).find(|id| !id.is_empty()))
+		.map(str::to_string);
+	match id {
+		Some(id) => {
+			s.saved_list_positions.insert(jid, id);
+		}
+		None => {
+			s.saved_list_positions.remove(&jid);
+		}
+	}
 }
 
 pub(crate) fn release_conversation_buffers(s: &mut AppState, parts: &Rc<WindowParts>) {

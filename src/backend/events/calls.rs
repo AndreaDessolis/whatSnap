@@ -1114,8 +1114,8 @@ fn refresh_ad_hoc_call_name(s: &crate::AppState, parts: &WindowParts) {
 	if s.active_call_audio.is_none() {
 		return;
 	}
-	let secs = (s.call_connected_duration + s.call_connected_segment_start.map(|t| t.elapsed()).unwrap_or_default())
-		.as_secs();
+	let secs =
+		(s.call_connected_duration + s.call_connected_segment_start.map(|t| t.elapsed()).unwrap_or_default()).as_secs();
 	let info = crate::calls::helpers::call_running_info_text(
 		s.call_info_direction(),
 		is_video,

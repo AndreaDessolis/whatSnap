@@ -34,7 +34,8 @@ impl BlockedEntry {
 			return (formatted, None);
 		}
 		let phone_digits = self.phone.trim().trim_start_matches('+');
-		let name_only_phone_chars = trimmed.chars().all(|c| c.is_ascii_digit() || matches!(c, '+' | ' ' | '-' | '(' | ')'));
+		let name_only_phone_chars =
+			trimmed.chars().all(|c| c.is_ascii_digit() || matches!(c, '+' | ' ' | '-' | '(' | ')'));
 		let name_digits: String = trimmed.chars().filter(|c| c.is_ascii_digit()).collect();
 		if name_only_phone_chars && !phone_digits.is_empty() && name_digits == phone_digits {
 			return (formatted, None);

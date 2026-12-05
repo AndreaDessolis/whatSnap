@@ -1635,7 +1635,8 @@ impl SettingsDialogParts {
 		if (probe.audio_speed() - saved.audio_speed()).abs() < 0.01 {
 			probe.audio_speed = saved.audio_speed;
 		}
-		if !VOICE_SEEK_SECONDS.contains(&saved.voice_seek_seconds) && probe.voice_seek_seconds == VOICE_SEEK_SECONDS[1] {
+		if !VOICE_SEEK_SECONDS.contains(&saved.voice_seek_seconds) && probe.voice_seek_seconds == VOICE_SEEK_SECONDS[1]
+		{
 			probe.voice_seek_seconds = saved.voice_seek_seconds;
 		}
 		serde_json::to_value(&probe).ok() != serde_json::to_value(saved).ok()
@@ -1772,12 +1773,12 @@ impl SettingsDialogParts {
 			{
 				self.reaction_notifications_check.set_value(settings.reaction_notifications);
 			}
-			"isCallsNotificationEnabled" if self.call_notifications_check.is_checked() == previous.call_notifications => {
+			"isCallsNotificationEnabled"
+				if self.call_notifications_check.is_checked() == previous.call_notifications =>
+			{
 				self.call_notifications_check.set_value(settings.call_notifications);
 			}
-			"shouldPlaySoundForCallNotification"
-				if self.call_ringtone_check.is_checked() == previous.call_ringtone =>
-			{
+			"shouldPlaySoundForCallNotification" if self.call_ringtone_check.is_checked() == previous.call_ringtone => {
 				self.call_ringtone_check.set_value(settings.call_ringtone);
 			}
 			"isEnterToSendEnabled" if self.enter_is_send_check.is_checked() == previous.enter_is_send => {

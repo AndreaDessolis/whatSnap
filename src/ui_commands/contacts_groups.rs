@@ -138,9 +138,7 @@ pub(crate) fn prepare_contact_picker(state: &Rc<RefCell<AppState>>, parts: &Rc<W
 	state.borrow_mut().contact_picker_mode = mode;
 	parts.new_conv_dialog.search_field.set_value("");
 	let (title, heading) = match mode {
-		ContactPickerMode::OpenChat => {
-			(crate::i18n::tr("New Chat"), crate::i18n::tr("Search name or number"))
-		}
+		ContactPickerMode::OpenChat => (crate::i18n::tr("New Chat"), crate::i18n::tr("Search name or number")),
 		ContactPickerMode::AddCallParticipant => (
 			crate::i18n::tr("Add Participant"),
 			crate::i18n::tr("Search a contact to add to the call, then press Enter"),
@@ -185,11 +183,7 @@ fn return_to_call_window(parts: &Rc<WindowParts>, added: bool) {
 	crate::platform::focus::bring_to_front(windows::Win32::Foundation::HWND(parts.call_parts.frame.get_handle()));
 	parts.call_parts.add_participant_btn.set_focus();
 	if added {
-		crate::calls::helpers::announce_call(
-			parts,
-			crate::i18n::tr("Adding to call..."),
-			live_region::Priority::High,
-		);
+		crate::calls::helpers::announce_call(parts, crate::i18n::tr("Adding to call..."), live_region::Priority::High);
 	}
 }
 

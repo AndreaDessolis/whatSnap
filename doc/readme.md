@@ -477,7 +477,7 @@ The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Ex
 - `Enter is send`
 - `Hide phone numbers in groups`: when someone in a group has no saved name and no WhatsApp profile name, whatSnap says `Unknown member` instead of reading their phone number. Messages, replies, the chat list and notifications all follow it. It is off by default. People with a profile name always show that name.
 - `Typing a letter in the message list starts a message`: the letter keys of the Messages list then need `Alt`.
-- `Keep my place in the message list instead of jumping to the newest message`: when you send or delete a message, the list stays where you were.
+- `Keep my place in the message list instead of jumping to the newest message`: when you send or delete a message, the list stays where you were. When you leave a chat and open it again, whatSnap goes back to the message you were on, unless you were on the newest message or new messages have come in since, which still take you to the first unread one. Places are remembered until whatSnap closes.
 - `Open chats in the message box instead of the message list`: off by default.
 - `Up Arrow in an empty message box edits your last message`: on by default.
 - `Replace text with emoji as you type`, and `Replace Text With Emoji: See Help...` for the full list.

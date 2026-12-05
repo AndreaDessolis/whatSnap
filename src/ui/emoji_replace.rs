@@ -157,7 +157,8 @@ pub fn show_help(parent: &impl WxWidget) {
 	view.set_font(&theme::Fonts::body());
 	view.set_value(&help_text());
 	sizer.add(&view, 1, SizerFlag::Expand | SizerFlag::All, 10);
-	let close_btn = Button::builder(&panel).with_id(wxdragon::id::ID_CANCEL).with_label(crate::i18n::tr("Close")).build();
+	let close_btn =
+		Button::builder(&panel).with_id(wxdragon::id::ID_CANCEL).with_label(crate::i18n::tr("Close")).build();
 	dialog_look::pill_button(&close_btn, false, theme::Palette::CONTENT_BG());
 	dialog_look::button_row(&sizer, &[&close_btn]);
 	panel.set_sizer(sizer, true);
