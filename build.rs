@@ -229,8 +229,7 @@ fn build_mo_catalogs() {
 		("{} (not on this keyboard layout)", "{} (tidak ada di tata letak keyboard ini)"),
 	];
 	let patois_mo = build_mo_bytes(patois_entries, ONE_FORM);
-	let patois_deflated = deflate_stored(&patois_mo);
-	std::fs::write(out_dir.join("patois_id.mo.deflate"), patois_deflated).expect("write patois_id.mo.deflate");
+	write_patois_catalog("id", &patois_mo);
 
 	let wxstd_entries: &[(&str, &str)] = &[
 		("&Apply", "Ter&apkan"),
@@ -378,8 +377,7 @@ fn build_mo_catalogs() {
 		("{} (not on this keyboard layout)", "{} (non presente in questo layout di tastiera)"),
 	];
 	let patois_it_mo = build_mo_bytes(patois_it_entries, SINGULAR_AND_PLURAL);
-	std::fs::write(out_dir.join("patois_it.mo.deflate"), deflate_stored(&patois_it_mo))
-		.expect("write patois_it.mo.deflate");
+	write_patois_catalog("it", &patois_it_mo);
 
 	let wxstd_it_entries: &[(&str, &str)] = &[
 		("&Apply", "&Applica"),
@@ -527,8 +525,7 @@ fn build_mo_catalogs() {
 		("{} (not on this keyboard layout)", "{} (غير موجود في تخطيط لوحة المفاتيح هذا)"),
 	];
 	let patois_ar_mo = build_mo_bytes(patois_ar_entries, ARABIC_PLURALS);
-	std::fs::write(out_dir.join("patois_ar.mo.deflate"), deflate_stored(&patois_ar_mo))
-		.expect("write patois_ar.mo.deflate");
+	write_patois_catalog("ar", &patois_ar_mo);
 
 	let wxstd_ar_entries: &[(&str, &str)] = &[
 		("&Apply", "&تطبيق"),
@@ -682,8 +679,7 @@ fn build_mo_catalogs() {
 		("{} (not on this keyboard layout)", "{} (absent de cette disposition de clavier)"),
 	];
 	let patois_fr_mo = build_mo_bytes(patois_fr_entries, FRENCH_PLURALS);
-	std::fs::write(out_dir.join("patois_fr.mo.deflate"), deflate_stored(&patois_fr_mo))
-		.expect("write patois_fr.mo.deflate");
+	write_patois_catalog("fr", &patois_fr_mo);
 
 	let wxstd_fr_entries: &[(&str, &str)] = &[
 		("&Apply", "&Appliquer"),
@@ -797,22 +793,20 @@ fn build_mo_bytes(entries: &[(&str, &str)], plural_forms: &str) -> Vec<u8> {
 	mo
 }
 
-fn deflate_stored(data: &[u8]) -> Vec<u8> {
-	if data.is_empty() {
-		return vec![0x01, 0x00, 0x00, 0xFF, 0xFF];
+/// The catalog of the library strings (patois, ship-shape, wx-utils dialogs) for one language,
+/// where `patois::embed_domain!()` reads it at compile time:
+/// `locale/<lang>/LC_MESSAGES/whatsnap.mo`. Written only when it changed, so an unchanged
+/// catalog doesn't touch the file.
+fn write_patois_catalog(lang: &str, mo: &[u8]) {
+	let dir = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap())
+		.join("locale")
+		.join(lang)
+		.join("LC_MESSAGES");
+	std::fs::create_dir_all(&dir).expect("create locale dir");
+	let path = dir.join("whatsnap.mo");
+	if std::fs::read(&path).ok().as_deref() != Some(mo) {
+		std::fs::write(&path, mo).expect("write patois catalog");
 	}
-	let chunks: Vec<&[u8]> = data.chunks(65535).collect();
-	let mut out = Vec::with_capacity(data.len() + chunks.len() * 5);
-	for (idx, chunk) in chunks.iter().enumerate() {
-		let is_last = idx + 1 == chunks.len();
-		let len = chunk.len() as u16;
-		let nlen = !len;
-		out.push(u8::from(is_last));
-		out.extend_from_slice(&len.to_le_bytes());
-		out.extend_from_slice(&nlen.to_le_bytes());
-		out.extend_from_slice(chunk);
-	}
-	out
 }
 
 /// Lists every `po/<code>.po` so a new language needs no Rust change: the file

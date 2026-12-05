@@ -412,7 +412,12 @@ pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 	{
 		let preview = members.iter().take(4).map(String::as_str).collect::<Vec<_>>().join(", ");
 		let suffix = if members.len() > 4 { format!("{preview}, ...") } else { preview };
-		return format!("{name} ({suffix})");
+		let count = if members.len() == 1 {
+			crate::i18n::tr("1 member").to_string()
+		} else {
+			crate::i18n::tr_fmt("{} members", &[&members.len()])
+		};
+		return format!("{name} ({count}: {suffix})");
 	}
 	if jid.ends_with("@newsletter") {
 		return format!("{name} ({})", crate::i18n::tr("Channel"));

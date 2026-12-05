@@ -10,6 +10,53 @@ use crate::{
 	},
 };
 
+/// Alt+Shift+1 to Alt+Shift+0: says the `n`th newest message of the open chat
+/// (1 is the newest) without moving the cursor. The same key again within a
+/// moment opens that message in the View Message Text window.
+pub(crate) fn read_recent_message(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, n: usize) {
+	const AGAIN_WITHIN: std::time::Duration = std::time::Duration::from_millis(600);
+	let announcer = parts.conversations_parts.messages_announcer;
+	let mut s = state.borrow_mut();
+	if s.selected_chat.is_none() || !parts.conversations_parts.conversation_panel.is_shown() {
+		crate::platform::announce::announce(announcer, crate::i18n::tr("No chat is open."));
+		return;
+	}
+	if s.newer_unloaded > 0 {
+		crate::platform::announce::announce(
+			announcer,
+			crate::i18n::tr("The newest messages aren't loaded. Press End in the message list first."),
+		);
+		return;
+	}
+	let row = s
+		.display_items
+		.iter()
+		.enumerate()
+		.rev()
+		.filter(|(_, item)| match item {
+			whatsnap::DisplayItem::Single(m) => !m.is_date_divider && !m.is_unread_divider,
+			whatsnap::DisplayItem::Album { .. } => true,
+		})
+		.nth(n - 1)
+		.map(|(i, _)| i as u32);
+	let Some(row) = row else {
+		crate::platform::announce::announce(announcer, crate::i18n::tr("No message there."));
+		return;
+	};
+	let again = s.last_recent_read.is_some_and(|(last, at)| last == n && at.elapsed() < AGAIN_WITHIN);
+	if again {
+		s.last_recent_read = None;
+		drop(s);
+		crate::ui::window::show_message_text_at(&parts.frame, row, state);
+		return;
+	}
+	s.last_recent_read = Some((n, std::time::Instant::now()));
+	drop(s);
+	if let Some(text) = parts.conversations_parts.messages_list.get_string(row) {
+		crate::platform::announce::announce(announcer, &text);
+	}
+}
+
 pub(crate) fn send_message(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, text: String) {
 	if crate::ui_commands::blocking::stop_if_cant_send(state, parts) {
 		return;

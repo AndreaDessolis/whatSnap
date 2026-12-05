@@ -1,5 +1,7 @@
 /target/
 /dist/
+# Library-string catalogs build.rs writes for patois::embed_domain!().
+/locale/
 *.db
 *.db-wal
 *.db-shm

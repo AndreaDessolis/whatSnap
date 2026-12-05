@@ -10,10 +10,6 @@ use std::sync::{
 pub use backend::{translate_backend_message, translate_rich_message_text, translate_system_message};
 pub use countries::{translate_country_entry, translate_country_name};
 
-const PATOIS_FR_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_fr.mo.deflate"));
-const PATOIS_AR_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_ar.mo.deflate"));
-const PATOIS_ID_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_id.mo.deflate"));
-const PATOIS_IT_MO_DEFLATE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/patois_it.mo.deflate"));
 const WXSTD_AR_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_ar.mo"));
 const WXSTD_FR_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_fr.mo"));
 const WXSTD_ID_MO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/wxstd_id.mo"));
@@ -41,17 +37,9 @@ pub fn stock_dialog_language() -> Option<&'static str> {
 	STOCK_DIALOG_LANGUAGES.contains(&code).then_some(code)
 }
 
-patois::inventory::submit! {
-	patois::EmbeddedDomain {
-		name: "whatsnap",
-		files: &[
-			("ar", PATOIS_AR_MO_DEFLATE),
-			("fr", PATOIS_FR_MO_DEFLATE),
-			("id", PATOIS_ID_MO_DEFLATE),
-			("it", PATOIS_IT_MO_DEFLATE),
-		],
-	}
-}
+// The library strings (patois, ship-shape, wx-utils dialogs), from the
+// catalogs build.rs writes to locale/<lang>/LC_MESSAGES/whatsnap.mo.
+patois::embed_domain!();
 
 /// The language picked in Settings: `"system"`, `"en"`, or the code of a `po/<code>.po` catalog.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

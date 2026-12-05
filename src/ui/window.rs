@@ -769,6 +769,11 @@ fn show_message_text(
 	state: &std::cell::RefCell<crate::AppState>,
 ) {
 	let Some(idx) = list.get_selection() else { return };
+	show_message_text_at(parent, idx, state);
+}
+
+/// The View Message Text window for the message on row `idx`.
+pub(crate) fn show_message_text_at(parent: &Frame, idx: u32, state: &std::cell::RefCell<crate::AppState>) {
 	let text = state.borrow().display_items.get(idx as usize).map(|item| item.body_text());
 	let Some(text) = text else { return };
 	let text = text.replace("\r\n", "\n").replace('\n', "\r\n");
@@ -3136,6 +3141,11 @@ pub fn bind_input_handlers(
 		}
 	});
 
+	{
+		let step = state.borrow().settings.page_step as usize;
+		parts.conversations_parts.messages_list.set_page_step(step);
+		parts.conversations_parts.messages_select_list.set_page_step(step);
+	}
 	let tx_voice_keys = ui_tx.clone();
 	let state_voice_keys = state.clone();
 	let frame_voice_keys = parts.frame;
@@ -3164,6 +3174,8 @@ pub fn bind_input_handlers(
 				Some(UiCommand::DiscardVoiceMessage)
 			} else if keymap.is_pressed(voice::SEND, key_event) {
 				Some(UiCommand::SendVoiceMessage)
+			} else if let Some(n) = crate::keymap::READ_RECENT.iter().position(|id| keymap.is_pressed(id, key_event)) {
+				Some(UiCommand::ReadRecentMessage(n + 1))
 			} else if keymap.is_pressed(crate::keymap::ATTACH, key_event) {
 				if attach_key_btn.is_shown() && attach_key_btn.is_enabled() {
 					attach_key_btn.set_focus();
@@ -3471,6 +3483,8 @@ pub fn bind_input_handlers(
 		apply_tab_order(&s, &nav_list_restore, &frame_restore, &s.settings.tab_order());
 		crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
 		crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
+		conv_parts_restore.messages_list.set_page_step(s.settings.page_step as usize);
+		conv_parts_restore.messages_select_list.set_page_step(s.settings.page_step as usize);
 
 		let show_locked_btn = crate::ui::message_display::locked_chats_button_shown(&s);
 		if conv_parts_restore.locked_chats_btn.is_shown() != show_locked_btn {
@@ -3890,6 +3904,8 @@ pub fn bind_input_handlers(
 			}
 			crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
 			crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
+			conv_parts_save.messages_list.set_page_step(s.settings.page_step as usize);
+			conv_parts_save.messages_select_list.set_page_step(s.settings.page_step as usize);
 			let language_changed = crate::i18n::current_language() != old_language;
 			crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
 			if s.settings.theme != old_theme {
@@ -4982,13 +4998,7 @@ pub fn bind_input_handlers(
 				crate::platform::announce::announce(conv_parts_field.messages_announcer, &said);
 				event.skip(false);
 			} else if keys::is_letter(code, 'V') && key_event.control_down() {
-				let mut has_files = false;
-				if let Some(_locker) = Clipboard::get().locker() {
-					let fdo = FileDataObject::new();
-					if Clipboard::get().get_data(&fdo) && fdo.get_file_count() > 0 {
-						has_files = true;
-					}
-				}
+				let has_files = crate::ui_commands::clipboard_image::clipboard_has_attachment();
 				if has_files {
 					let _ = tx_send_field.send(UiCommand::PasteAttachment);
 					event.skip(false);
@@ -5053,6 +5063,14 @@ pub fn bind_input_handlers(
 			// clears it; the focus stays on the list.
 			if !conv_panel_hook.is_shown() && chat_list_hook.has_focus() && !chat_search_hook.get_value().is_empty() {
 				chat_search_hook.set_value("");
+				data.skip(false);
+				return;
+			}
+			// Selecting messages: Escape cancels the selection wherever the
+			// focus is (the list or the buttons of the selection bar), as
+			// the bar's Cancel button does.
+			if conv_panel_hook.is_shown() && state_hook.borrow().selection_mode {
+				let _ = tx_escape_hook.send(UiCommand::ToggleSelectionMode);
 				data.skip(false);
 				return;
 			}
@@ -5732,6 +5750,29 @@ pub fn bind_input_handlers(
 				&& let Some(idx) = conv_list_key_delete.get_selection()
 			{
 				let _ = tx_delete_call.send(UiCommand::CopyStarredMessage(idx as usize));
+				event.skip(false);
+				return;
+			}
+			// Page Up and Page Down by the number of chats chosen in Settings
+			// (a screenful, the list's own, when none is).
+			let code = key_event.get_key_code();
+			let page_up = matches!(code, Some(WXK_PAGEUP | WXK_NUMPAD_PAGEUP));
+			let page_down = matches!(code, Some(WXK_PAGEDOWN | WXK_NUMPAD_PAGEDOWN));
+			let step = state_conv_delete.borrow().settings.page_step;
+			let count = conv_list_key_delete.get_count();
+			if (page_up || page_down)
+				&& step > 0
+				&& count > 0
+				&& !key_event.control_down()
+				&& !key_event.shift_down()
+				&& !key_event.alt_down()
+			{
+				let current = conv_list_key_delete.get_selection().unwrap_or(0);
+				let target = if page_up { current.saturating_sub(step) } else { (current + step).min(count - 1) };
+				if Some(target) != conv_list_key_delete.get_selection() {
+					conv_list_key_delete.set_selection(target, true);
+					let _ = tx_delete_call.send(UiCommand::ConversationSelectionChanged(target as usize));
+				}
 				event.skip(false);
 				return;
 			}
@@ -7060,13 +7101,7 @@ pub fn bind_input_handlers(
 				copy_for_key.as_ref()();
 				event.skip(false);
 			} else if keys::is_letter(key_event.get_key_code(), 'V') && key_event.control_down() {
-				let mut has_files = false;
-				if let Some(_locker) = Clipboard::get().locker() {
-					let fdo = FileDataObject::new();
-					if Clipboard::get().get_data(&fdo) && fdo.get_file_count() > 0 {
-						has_files = true;
-					}
-				}
+				let has_files = crate::ui_commands::clipboard_image::clipboard_has_attachment();
 				if has_files {
 					let _ = tx_close_list.send(UiCommand::PasteAttachment);
 					event.skip(false);

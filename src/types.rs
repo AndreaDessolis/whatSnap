@@ -128,6 +128,8 @@ pub enum UiCommand {
 	StartRecording,
 	TogglePauseRecording,
 	ToggleVoicePreview,
+	/// Say the Nth newest message (1-based) without moving the cursor.
+	ReadRecentMessage(usize),
 	StopRecording,
 	DiscardRecording,
 	ForceSync,

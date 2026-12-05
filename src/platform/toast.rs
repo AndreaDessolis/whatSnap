@@ -231,7 +231,7 @@ mod tests {
 
 	#[test]
 	fn group_is_within_the_16_character_limit() {
-		let group = group_for("919810012345@s.whatsapp.net").to_string();
+		let group = group_for("919810012345@s.whatsapp.net").to_string_lossy();
 		assert_eq!(group.len(), 16);
 	}
 }

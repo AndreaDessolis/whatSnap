@@ -267,6 +267,9 @@ struct AppState {
 	/// With "Keep my place" on: the message each chat's cursor was on when
 	/// the chat was left, so reopening it lands there instead of the newest.
 	saved_list_positions: std::collections::HashMap<String, String>,
+	/// The last Alt+Shift+digit read: which message and when, so pressing the
+	/// same key again quickly opens that message's text.
+	last_recent_read: Option<(usize, std::time::Instant)>,
 	phone_history_pending_jid: Option<String>,
 	phone_history_deadline: Option<std::time::Instant>,
 	history_sync_last_update: Option<std::time::Instant>,
@@ -1151,6 +1154,7 @@ pub(crate) fn new_app_state(
 		newer_unloaded: 0,
 		land_on_first: false,
 		saved_list_positions: std::collections::HashMap::new(),
+		last_recent_read: None,
 		history_loading: false,
 		newer_loading: false,
 		phone_history_pending_jid: None,
@@ -1326,6 +1330,7 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		UiCommand::StopRecording => ui_commands::voice::stop_recording(state, parts),
 		UiCommand::TogglePauseRecording => ui_commands::voice::toggle_pause_recording(state, parts),
 		UiCommand::ToggleVoicePreview => ui_commands::voice::toggle_voice_preview(state, parts),
+		UiCommand::ReadRecentMessage(n) => ui_commands::messaging::read_recent_message(state, parts, n),
 		UiCommand::VoiceRecordingReady => ui_commands::voice::voice_recording_ready(state, parts),
 		UiCommand::ForceSync => ui_commands::misc::force_sync(state, parts),
 		UiCommand::SendVoiceMessage => ui_commands::voice::send_voice_message(state, parts),

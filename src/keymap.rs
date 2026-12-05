@@ -34,6 +34,21 @@ pub mod voice {
 /// Opens the menu of the `Add attachment` button, like WA Web's Alt+A.
 pub const ATTACH: &str = "attach";
 
+/// Say the Nth newest message of the open chat without moving the cursor;
+/// pressed twice quickly, open it in the View Message Text window.
+pub const READ_RECENT: [&str; 10] = [
+	"read_recent_1",
+	"read_recent_2",
+	"read_recent_3",
+	"read_recent_4",
+	"read_recent_5",
+	"read_recent_6",
+	"read_recent_7",
+	"read_recent_8",
+	"read_recent_9",
+	"read_recent_10",
+];
+
 pub mod incoming_call {
 	pub const ANSWER: &str = "call_answer";
 	pub const REJECT: &str = "call_reject";
@@ -252,6 +267,16 @@ pub const ACTIONS: &[ActionDef] = &[
 		label: "Reject Incoming Call",
 		default: "Alt+Shift+N",
 	},
+	ActionDef { id: READ_RECENT[0], menu_id: None, tab: 3, label: "Read newest message", default: "Alt+Shift+1" },
+	ActionDef { id: READ_RECENT[1], menu_id: None, tab: 3, label: "Read 2nd newest message", default: "Alt+Shift+2" },
+	ActionDef { id: READ_RECENT[2], menu_id: None, tab: 3, label: "Read 3rd newest message", default: "Alt+Shift+3" },
+	ActionDef { id: READ_RECENT[3], menu_id: None, tab: 3, label: "Read 4th newest message", default: "Alt+Shift+4" },
+	ActionDef { id: READ_RECENT[4], menu_id: None, tab: 3, label: "Read 5th newest message", default: "Alt+Shift+5" },
+	ActionDef { id: READ_RECENT[5], menu_id: None, tab: 3, label: "Read 6th newest message", default: "Alt+Shift+6" },
+	ActionDef { id: READ_RECENT[6], menu_id: None, tab: 3, label: "Read 7th newest message", default: "Alt+Shift+7" },
+	ActionDef { id: READ_RECENT[7], menu_id: None, tab: 3, label: "Read 8th newest message", default: "Alt+Shift+8" },
+	ActionDef { id: READ_RECENT[8], menu_id: None, tab: 3, label: "Read 9th newest message", default: "Alt+Shift+9" },
+	ActionDef { id: READ_RECENT[9], menu_id: None, tab: 3, label: "Read 10th newest message", default: "Alt+Shift+0" },
 	ActionDef { id: message_list::REPLY, menu_id: None, tab: 6, label: "Reply", default: "R" },
 	ActionDef { id: message_list::STATUS, menu_id: None, tab: 6, label: "Say only the status and time", default: "T" },
 	ActionDef { id: message_list::EDIT, menu_id: None, tab: 6, label: "Edit", default: "E" },

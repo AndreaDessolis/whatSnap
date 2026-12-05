@@ -57,6 +57,9 @@ pub struct Settings {
 	pub voice_autoplay_next: bool,
 	/// How far the voice message keys go back and forward, in seconds.
 	pub voice_seek_seconds: u32,
+	/// How many items Page Up and Page Down move in the chat list and the
+	/// message list; 0 is a screenful, as lists normally do.
+	pub page_step: u32,
 	/// What the window title says, see [`crate::template`].
 	pub window_title_template: String,
 	/// What each chat list row says, see [`crate::template`].
@@ -196,6 +199,7 @@ impl Default for Settings {
 			up_arrow_edits_last: true,
 			voice_autoplay_next: true,
 			voice_seek_seconds: 5,
+			page_step: 0,
 			window_title_template: crate::template::DEFAULT_WINDOW_TITLE_TEMPLATE.to_string(),
 			chat_list_template: crate::template::DEFAULT_CHAT_TEMPLATE.to_string(),
 			announce_incoming: true,

@@ -130,6 +130,7 @@ pub struct SettingsDialogParts {
 	pub voice_autoplay_next_check: CheckBox,
 	pub voice_speed_combo: ComboBox,
 	pub voice_seek_combo: ComboBox,
+	pub page_step_combo: ComboBox,
 	pub window_title_template_field: TextCtrl,
 	pub chat_list_template_field: TextCtrl,
 	pub template_preview_label: StaticText,
@@ -238,6 +239,10 @@ const VOICE_SEEK_CHOICES: [(&str, &str); 6] = [
 	("30 seconds", "30"),
 	("1 minute", "60"),
 ];
+
+const PAGE_STEPS: [u32; 5] = [0, 5, 10, 20, 50];
+const PAGE_STEP_CHOICES: [(&str, &str); 5] =
+	[("One screen", "0"), ("5 items", "5"), ("10 items", "10"), ("20 items", "20"), ("50 items", "50")];
 
 fn make_scroll_page(parent: &Notebook) -> (ScrolledWindow, Panel, BoxSizer) {
 	let scroll = ScrolledWindow::builder(parent).with_style(ScrolledWindowStyle::VScroll).build();
@@ -752,6 +757,12 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		&chats_sizer,
 		"Keep my place in the message list instead of jumping to the newest message",
 	);
+	let page_step_combo = visibility_combo(
+		&chats_panel,
+		&chats_sizer,
+		"Page Up and Page Down in the chat list and message list move by",
+		&PAGE_STEP_CHOICES,
+	);
 	let open_in_message_box_check =
 		setting_switch(&chats_panel, &chats_sizer, "Open chats in the message box instead of the message list");
 	let up_arrow_edits_check =
@@ -1154,6 +1165,7 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		voice_autoplay_next_check,
 		voice_speed_combo,
 		voice_seek_combo,
+		page_step_combo,
 		window_title_template_field,
 		chat_list_template_field,
 		template_preview_label,
@@ -1668,6 +1680,8 @@ impl SettingsDialogParts {
 		set_combo_from_value(&self.voice_speed_combo, &VOICE_SPEED_CHOICES, &speed);
 		let seek = VOICE_SEEK_SECONDS.iter().position(|&s| s == settings.voice_seek_seconds);
 		self.voice_seek_combo.set_selection(seek.unwrap_or(1) as u32);
+		let page_step = PAGE_STEPS.iter().position(|&s| s == settings.page_step);
+		self.page_step_combo.set_selection(page_step.unwrap_or(0) as u32);
 		self.window_title_template_field.set_value(&settings.window_title_template);
 		self.chat_list_template_field.set_value(&settings.chat_list_template);
 		update_template_preview(
@@ -1854,6 +1868,9 @@ impl SettingsDialogParts {
 			self.voice_seek_combo.get_selection().and_then(|i| VOICE_SEEK_SECONDS.get(i as usize).copied())
 		{
 			settings.voice_seek_seconds = seconds;
+		}
+		if let Some(step) = self.page_step_combo.get_selection().and_then(|i| PAGE_STEPS.get(i as usize).copied()) {
+			settings.page_step = step;
 		}
 		for (field, value, default) in [
 			(

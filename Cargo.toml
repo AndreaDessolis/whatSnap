@@ -24,9 +24,9 @@ serde_json = { version = "1.0.150", features = ["raw_value"] }
 # raw pixels and uses none of them; add a feature back here if something new
 # needs it.
 wxdragon = { version = "0.9.22", default-features = false }
-qrcode = { version = "0.14.1", default-features = false }
+qrcode = { version = "0.15.0", default-features = false }
 live-region = "0.3.3"
-wx-utils = { version = "0.4.2", features = ["shortcuts", "global-hotkeys"] }
+wx-utils = { version = "0.5.3", features = ["shortcuts", "global-hotkeys"] }
 key-chord = "0.2.2"
 rodio = { version = "0.22.2", default-features = false, features = ["playback"] }
 rodio-wsola = "0.2.0"
@@ -34,22 +34,24 @@ nnnoiseless = { version = "0.5.2", default-features = false }
 # The message list describes itself to screen readers (see ui/message_list.rs).
 accesskit = "0.25.1"
 # Update checks and installs from GitHub releases (see platform/update_check.rs).
-ship-shape = "0.5.0"
+ship-shape = "0.6.1"
 # Translates stock wxWidgets, wx-utils and ship-shape dialogs via embedded .mo catalogs (see build.rs).
-patois = "0.2.4"
+patois = "0.3.3"
 # Window title and chat list templates, like Fedra's (see template.rs).
 minijinja = { version = "3.0.0", default-features = false, features = ["macros"] }
+# Writes a pasted screenshot out as a PNG to send (see ui_commands/clipboard_image.rs).
+flate2 = "1.1.10"
 
 [target.'cfg(windows)'.dependencies]
 # The async result type of the WinRT calls in platform/windows_hello.rs.
-windows-future = "0.3.2"
+windows-future = "0.101.0"
 # windows-core is used directly (not just via windows::core) because the
 # #[windows::core::implement] macro expands to code that references the bare
 # `windows_core` crate name, which only resolves if it's an explicit
 # dependency here, not just re-exported through `windows`.
-windows-core = "0.62.2"
+windows-core = "0.101.0"
 accesskit_windows = "0.35.1"
-windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_Media_MediaFoundation", "Win32_Security", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_JobObjects", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_System_Recovery", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Time", "Win32_System_Variant", "Win32_System_WinRT", "Foundation", "Security_Credentials_UI","Win32_System_Diagnostics_Debug", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_Devices_FunctionDiscovery", "Win32_Networking_WinSock", "Win32_System_IO", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Data_Xml_Dom", "UI_Notifications", "Win32_UI_Notifications", "Win32_System_ProcessStatus", "Win32_System_Memory", "Graphics_Capture", "Graphics_DirectX", "Graphics_DirectX_Direct3D11", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11"] }
+windows = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Media_KernelStreaming", "Win32_Media_Multimedia", "Win32_Media_MediaFoundation", "Win32_Security", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_JobObjects", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Ole", "Win32_System_Recovery", "Win32_System_Registry", "Win32_System_Threading", "Win32_System_Time", "Win32_System_Variant", "Win32_System_WinRT", "Foundation", "Security_Credentials_UI","Win32_System_Diagnostics_Debug", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem", "Win32_Devices_FunctionDiscovery", "Win32_Networking_WinSock", "Win32_System_IO", "Win32_System_Pipes", "Win32_Storage_FileSystem", "Data_Xml_Dom", "UI_Notifications", "Win32_UI_Notifications", "Win32_System_ProcessStatus", "Win32_System_Memory", "Graphics_Capture", "Graphics_DirectX", "Graphics_DirectX_Direct3D11", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_WinRT_Graphics_Capture", "Win32_System_WinRT_Direct3D11"] }
 
 [profile.release]
 # Function names and source lines go to whatSnap.pdb beside the exe (not into

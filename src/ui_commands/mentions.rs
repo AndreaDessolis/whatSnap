@@ -44,7 +44,9 @@ const MIN_EMOJI_QUERY: usize = 2;
 
 /// The ":smi" being typed at the caret: a colon at the start or after a
 /// space, then at least two letters, digits or underscores, as WA Web asks
-/// before it suggests emoji. "Note: x" and "10:30" never count.
+/// before it suggests emoji. "Note: x" and "10:30" never count. Words may
+/// follow, one space apart (":white cane"); the suggestions close by
+/// themselves once nothing matches any more.
 pub(crate) fn find_emoji_query(text: &str, caret: usize) -> Option<(usize, String)> {
 	let chars: Vec<char> = text.chars().collect();
 	let caret = caret.min(chars.len());
@@ -56,10 +58,16 @@ pub(crate) fn find_emoji_query(text: &str, caret: usize) -> Option<(usize, Strin
 			if i > 0 && !chars[i - 1].is_whitespace() {
 				return None;
 			}
+			if chars.get(i + 1).is_none_or(|c| c.is_whitespace()) {
+				return None;
+			}
 			let query: String = chars[i + 1..caret].iter().collect();
-			return (query.chars().count() >= MIN_EMOJI_QUERY).then_some((i, query));
+			return (query.trim_end().chars().count() >= MIN_EMOJI_QUERY).then_some((i, query));
 		}
-		if !(c.is_alphanumeric() || c == '_') || caret - i > MAX_QUERY_CHARS {
+		let word_char = c.is_alphanumeric() || c == '_';
+		// One space between words; two in a row end it.
+		let single_space = c == ' ' && i > 0 && chars[i - 1] != ' ';
+		if !(word_char || single_space) || caret - i > MAX_QUERY_CHARS {
 			return None;
 		}
 	}
@@ -429,7 +437,10 @@ mod tests {
 		assert_eq!(find_emoji_query(":s", 2), None);
 		assert_eq!(find_emoji_query("Note:ab", 7), None);
 		assert_eq!(find_emoji_query("at 10:30", 8), None);
-		assert_eq!(find_emoji_query(":ab cd", 6), None);
+		assert_eq!(find_emoji_query(":white cane", 11), Some((0, "white cane".into())));
+		assert_eq!(find_emoji_query("go :white ", 10), Some((3, "white ".into())));
+		assert_eq!(find_emoji_query(":ab  cd", 7), None);
+		assert_eq!(find_emoji_query(": ab", 4), None);
 		assert_eq!(find_emoji_query("no colon", 8), None);
 	}
 

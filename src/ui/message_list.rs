@@ -49,6 +49,8 @@ struct State {
 	before: usize,
 	after: usize,
 	checkable: bool,
+	/// Rows Page Up and Page Down move; 0 is a screenful.
+	page_step: usize,
 	measured_width: i32,
 	starts: Vec<usize>,
 }
@@ -335,7 +337,8 @@ impl MessageList {
 			l.len() - 1
 		});
 		let adapter = SubclassingAdapter::new(
-			HWND(panel.get_handle().cast()),
+			// accesskit_windows has its own windows crate version, and with it its own HWND.
+			accesskit_windows::HWND(panel.get_handle().cast()),
 			Activation { shared: shared.clone() },
 			Actions { slot },
 		);
@@ -583,6 +586,11 @@ impl MessageList {
 		self.sync(&shared);
 		self.panel.refresh(false, None);
 		self.schedule_measure();
+	}
+
+	/// How many rows Page Up and Page Down move; 0 is a screenful.
+	pub fn set_page_step(&self, step: usize) {
+		self.shared().state.borrow_mut().page_step = step;
 	}
 
 	pub fn is_checked(&self, index: u32) -> bool {
@@ -1130,7 +1138,9 @@ impl MessageList {
 		let (count, current, page) = {
 			let shared = self.shared();
 			let state = shared.state.borrow();
-			(state.rows.len(), state.selected, self.visible_rows(&state).saturating_sub(1).max(1))
+			let page =
+				if state.page_step > 0 { state.page_step } else { self.visible_rows(&state).saturating_sub(1).max(1) };
+			(state.rows.len(), state.selected, page)
 		};
 		if count == 0 {
 			return false;

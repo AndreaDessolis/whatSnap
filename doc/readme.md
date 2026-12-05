@@ -203,7 +203,7 @@ The newest message is at the bottom. When you go up, whatSnap loads older messag
 | Key | Action |
 |---|---|
 | `Up Arrow` and `Down Arrow` | Move one message. |
-| `Page Up` and `Page Down` | Move one page. |
+| `Page Up` and `Page Down` | Move one page, or the number of messages chosen in `Page Up and Page Down in the chat list and message list move by` on the Chats tab of the settings. |
 | `Home` | Go to the oldest message of the chat. |
 | `End` | Go to the newest message. |
 | `Enter` | Play a voice message. On a call, call back or join the call. On a contact card, open it. On a location, open it in Google Maps. |
@@ -222,9 +222,11 @@ The newest message is at the bottom. When you go up, whatSnap loads older messag
 | `V` | Vote in a poll, or answer an event. |
 | `Delete` | Delete. |
 | `Ctrl+C` | Copy the text or the file of the message. |
-| `Ctrl+V` | Send the files that you copied. |
+| `Ctrl+V` | Send the files that you copied, or a screenshot or picture that you copied. |
 | `Ctrl+Space` | Turn selection mode on or off. |
 | `Applications key` or `Shift+F10` | Open the actions menu of the message. |
+
+Anywhere in an open chat, `Alt+Shift+1` reads the newest message, `Alt+Shift+2` the one before it, and so on up to `Alt+Shift+0` for the 10th newest, without moving the cursor in the message list. Press the same key twice quickly to open that message in the `View Message Text` dialog. If the newest messages aren't loaded because you jumped back in the chat, press `End` in the message list first.
 
 If `Typing a letter in the message list starts a message` is on in the settings, typing a letter, a digit, or a punctuation mark in the list moves you to the message box with that character. The letter keys of the list then need `Alt`: `Alt+R` replies, `Alt+F` forwards, `Alt+S` stars, `Alt+V` votes, and `Alt+J` goes back. `Alt+E`, `Alt+L` and `Alt+T` stay `Jump to Message Field` and `Read New Messages Aloud`, so to edit, go forward or hear the status from the list, give those actions other keys in `Keyboard Shortcuts...`.
 
@@ -254,7 +256,7 @@ Only numbers that the sender's phone marked as WhatsApp numbers can be messaged,
 The actions menu of a contact card has `Message Contact`, `View Contact...`, and `Download Contact...`, which saves the contact as a `.vcf` file. If whatSnap can't read a contact, it offers to download it so you can open it with another app.
 
 ### Selection Mode
-In selection mode, `Space` selects or clears a message. whatSnap says "Selection mode" when you enter it and "1 message selected", "2 messages selected" and so on each time you select or clear a message. A bar shows how many messages you selected, with `Delete` and `Cancel` buttons. To leave selection mode, press `Ctrl+Space` or `Escape`.
+In selection mode, `Space` selects or clears a message. whatSnap says "Selection mode" when you enter it and "1 message selected", "2 messages selected" and so on each time you select or clear a message. A bar shows how many messages you selected, with `Delete` and `Cancel` buttons. To leave selection mode, press `Ctrl+Space` or `Escape`. `Escape` works on the buttons of the bar too.
 
 Photos and videos sent as an album show as one item, and so do four or more captionless photos or videos from one person sent one after another within ten minutes of each other, as in WhatsApp Web. An album looks like `Album: 4 photos`, with the reactions to all of its photos. Press Enter on it, or use `Open album`, to list the items as `Photo 2 of 4`. In that list, Up and Down move between items, Enter opens the item (or downloads it), `Save as...` saves it, and Escape returns to the message list.
 
@@ -267,7 +269,7 @@ New messages in the open chat are read aloud. To stop this for all chats, turn o
 - To edit, press `E` on your message. In the message box, when it is empty, `Up Arrow` edits your last message, like WhatsApp on phones and Windows. Only your very last message can be edited this way, and only while WhatsApp still lets you edit it. To turn this off, use `Up Arrow in an empty message box edits your last message` on the Chats tab of the settings. To stop editing, press `Escape`, or use `Cancel edit`.
 - To mention someone in a group, type `@` and the first letters of their name.
 - `Alt+Shift+E` opens the emoji panel. `Alt+Shift+S` opens the stickers. In the emoji panel, `Down Arrow` in the search field goes to the results.
-- To find an emoji while you type, like WA Web, type `:` and at least two letters of its name, for example `:smi`. A list of up to 10 emoji shows below the message box. Use `Up Arrow` and `Down Arrow` to choose, and `Enter` or `Tab` to put it in. `Escape` closes the list.
+- To find an emoji while you type, like WA Web, type `:` and at least two letters of its name, for example `:smi`. You can type more than one word, with one space between them, for example `:white cane`. A list of up to 10 emoji shows below the message box. Use `Up Arrow` and `Down Arrow` to choose, and `Enter` or `Tab` to put it in. `Escape` closes the list.
 - To format text like WA Web, select it and press `Ctrl+B` for bold, `Ctrl+I` for italic, `Ctrl+Shift+X` for strikethrough, or `Ctrl+Shift+I` for inline code. Press the same keys again to take the formatting off. With nothing selected, the keys put the two marks with the cursor between them. whatSnap writes WhatsApp's own marks, like `*bold*` and `_italic_`, which everyone sees formatted.
 
 ### Spell Checking
@@ -289,7 +291,7 @@ Press `Add attachment`, or `Alt+A` like in WA Web, to open a menu:
 
 Before you send, you can add a caption and more files. To send a photo or video that can be opened only once, select `View once`.
 
-You can also paste files with `Ctrl+V` in the message box or the Messages list.
+You can also paste files with `Ctrl+V` in the message box or the Messages list. A screenshot (`Print Screen` or `Windows+Shift+S`) or a picture copied with "Copy image" pastes the same way, as a PNG named after the date and time. When you copy text that comes with a picture of itself, as Word does, `Ctrl+V` pastes the text.
 
 ### Voice Messages
 
@@ -478,6 +480,7 @@ The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Ex
 - `Hide phone numbers in groups`: when someone in a group has no saved name and no WhatsApp profile name, whatSnap says `Unknown member` instead of reading their phone number. Messages, replies, the chat list and notifications all follow it. It is off by default. People with a profile name always show that name.
 - `Typing a letter in the message list starts a message`: the letter keys of the Messages list then need `Alt`.
 - `Keep my place in the message list instead of jumping to the newest message`: when you send or delete a message, the list stays where you were. When you leave a chat and open it again, whatSnap goes back to the message you were on, unless you were on the newest message or new messages have come in since, which still take you to the first unread one. Places are remembered until whatSnap closes.
+- `Page Up and Page Down in the chat list and message list move by`: one screen (the default), or 5, 10, 20 or 50 items.
 - `Open chats in the message box instead of the message list`: off by default.
 - `Up Arrow in an empty message box edits your last message`: on by default.
 - `Replace text with emoji as you type`, and `Replace Text With Emoji: See Help...` for the full list.
@@ -674,6 +677,7 @@ You can't change these keys:
 | Voice message: faster | Messages | `]` |
 | Selection mode on or off | Messages | `Ctrl+Space` |
 | View Message Text | Messages | `Shift+Enter` |
+| Read newest message to Read 10th newest message | Conversation | `Alt+Shift+1` to `Alt+Shift+9`, and `Alt+Shift+0` for the 10th |
 
 The keys of the Messages list work only when the list has the focus. They need the exact modifiers. For example, `R` replies, but `Ctrl+R` does not.
 

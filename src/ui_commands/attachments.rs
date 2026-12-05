@@ -242,14 +242,21 @@ pub(crate) fn paste_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 		let clipboard = wxdragon::prelude::Clipboard::get();
 		let Some(_locker) = clipboard.locker() else { return };
 		let fdo = wxdragon::prelude::FileDataObject::new();
-		if !clipboard.get_data(&fdo) {
-			return;
+		if clipboard.is_format_supported(wxdragon::prelude::DataFormat::FILENAME) && clipboard.get_data(&fdo) {
+			fdo.get_files()
+		} else {
+			Vec::new()
 		}
-		fdo.get_files()
 	};
-	if paths.is_empty() {
-		return;
-	}
+	// No files: a screenshot or a copied picture, saved as a PNG to send.
+	let paths = if paths.is_empty() {
+		match crate::ui_commands::clipboard_image::save_clipboard_image() {
+			Some(path) => vec![path],
+			None => return,
+		}
+	} else {
+		paths
+	};
 	let starting_batch = state.borrow().pending_attachments.is_empty();
 	let mut chosen = whatsnap::AttachKind::Pasted;
 	if starting_batch {

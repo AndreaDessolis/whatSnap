@@ -23,7 +23,7 @@ use windows::{
 			Threading::CreateEventW,
 		},
 	},
-	core::{HRESULT, HSTRING},
+	core::HSTRING,
 };
 
 struct OwnedHandle(HANDLE);
@@ -49,7 +49,7 @@ fn io_error(e: windows::core::Error) -> io::Error {
 }
 
 fn is(e: &windows::core::Error, code: windows::Win32::Foundation::WIN32_ERROR) -> bool {
-	e.code() == HRESULT::from_win32(code.0)
+	e.code() == code.to_hresult()
 }
 
 pub(crate) struct PipeStream {
