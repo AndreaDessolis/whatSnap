@@ -473,7 +473,7 @@ func (acc *Account) handleSendSticker(conn net.Conn, raw json.RawMessage) {
 			return
 		}
 		sticker = proto.Clone(sticker).(*waE2E.StickerMessage)
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 		sticker.ContextInfo = ctxInfo
 		sticker.StickerSentTS = proto.Int64(time.Now().UnixMilli())
 		msg := &waE2E.Message{StickerMessage: sticker}

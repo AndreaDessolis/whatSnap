@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net"
+	"strings"
 	"time"
 
 	"go.mau.fi/whatsmeow"
@@ -373,11 +374,19 @@ func (acc *Account) statusMutedFor(muted map[string]bool, sender string) bool {
 	return !twin.IsEmpty() && muted[twin.ToNonAD().String()]
 }
 
-func (acc *Account) quoteStatus(ctxInfo *waE2E.ContextInfo, quotedID string) {
-	var n int
-	acc.db.QueryRow(`SELECT COUNT(*) FROM messages WHERE id = ? AND jid = 'status@broadcast'`, quotedID).Scan(&n)
-	if n > 0 {
-		ctxInfo.RemoteJID = proto.String(types.StatusBroadcastJID.String())
+// quoteRemoteChat names the chat a quote comes from when it isn't the chat
+// the reply goes to, as WA Web's ContextInfo.remoteJid does: a status, or a
+// group message answered with "Reply privately" (privateReplyToMsg sets
+// composeQuotedMsgRemoteJid to the group). A reply inside the quoted
+// message's own chat carries no remoteJid.
+func (acc *Account) quoteRemoteChat(ctxInfo *waE2E.ContextInfo, quotedID string, dest types.JID) {
+	var chat string
+	acc.db.QueryRow(`SELECT COALESCE(jid, '') FROM messages WHERE id = ?`, quotedID).Scan(&chat)
+	switch {
+	case chat == types.StatusBroadcastJID.String():
+		ctxInfo.RemoteJID = proto.String(chat)
+	case strings.HasSuffix(chat, "@"+types.GroupServer) && chat != dest.ToNonAD().String():
+		ctxInfo.RemoteJID = proto.String(chat)
 	}
 }
 

@@ -142,7 +142,7 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 		if qErr == nil {
 			finalQuotedID, quotedText, finalQuotedSender = quotedID, preview, acc.resolveQuotedSenderName(displayParticipant)
 			ctxInfo := &waE2E.ContextInfo{StanzaID: proto.String(quotedID), QuotedMessage: quotedMsg}
-			acc.quoteStatus(ctxInfo, quotedID)
+			acc.quoteRemoteChat(ctxInfo, quotedID, jid)
 			if participant != "" {
 				ctxInfo.Participant = proto.String(participant)
 			}

@@ -254,7 +254,7 @@ func (acc *Account) retryOneMessage(conn net.Conn, id string) {
 		"mediaFilename": mediaFilename, "mediaPath": mediaPath, "status": "uploading",
 	})
 
-	ctxInfo, finalQuotedID, finalQuotedText, finalQuotedSender := acc.buildAttachmentContext(quotedID, quotedSender)
+	ctxInfo, finalQuotedID, finalQuotedText, finalQuotedSender := acc.buildAttachmentContext(quotedID, quotedSender, jid)
 
 	if mediaType == "voice" {
 		duration := parseVoiceDurationSeconds(text)

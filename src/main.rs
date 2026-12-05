@@ -1310,6 +1310,7 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		UiCommand::OpenConversation(idx) => ui_commands::chat_list::open_conversation(state, parts, idx),
 		UiCommand::OpenChatByPhone(digits) => ui_commands::chat_list::open_chat_by_phone(state, parts, digits),
 		UiCommand::OpenChatByJid(jid) => ui_commands::chat_list::open_chat_by_jid(state, parts, jid),
+		UiCommand::ReplyPrivately(id) => ui_commands::messaging::reply_privately(state, parts, id),
 		UiCommand::ToggleSelectionMode => ui_commands::chat_list::toggle_selection_mode(state, parts),
 		UiCommand::SelectionAction(action) => ui_commands::selection::run(state, parts, action),
 		UiCommand::AskDeleteMessages(ids) => ui_commands::selection::delete_row(state, parts, ids),

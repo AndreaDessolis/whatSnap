@@ -615,3 +615,79 @@ pub(crate) fn react_to_message(
 		let _ = s.ws_tx.send(payload.to_string());
 	}
 }
+
+/// WA Web's canPrivateReply: someone else's message in a group, not deleted,
+/// not a system line or one we couldn't decrypt. In a community's
+/// announcement group it also hides the sender's number from non-contacts
+/// (shouldMaskPhoneNumberForChat), unless we're a community admin.
+pub(crate) fn can_reply_privately(s: &AppState, chat_jid: &str, m: &whatsnap::ChatMessage) -> bool {
+	if !chat_jid.ends_with("@g.us")
+		|| m.from_me
+		|| m.is_date_divider
+		|| m.is_deleted
+		|| m.is_system()
+		|| m.is_unreadable()
+		|| m.sender_jid.is_empty()
+		|| m.sender_jid == crate::types::META_AI_JID
+	{
+		return false;
+	}
+	if s.announcement_jids.contains(chat_jid) {
+		let community_admin = s.chat_parents.get(chat_jid).is_some_and(|parent| s.admin_group_jids.contains(parent));
+		let saved = s.all_contacts.iter().any(|c| c.jid == m.sender_jid && !c.name.is_empty());
+		if !community_admin && !saved {
+			return false;
+		}
+	}
+	true
+}
+
+/// "Reply privately", like WA Web's privateReplyToMsg: opens a chat with the
+/// group message's sender and starts a reply quoting it there. The backend
+/// marks the quote as coming from the group (ContextInfo.remoteJid).
+pub(crate) fn reply_privately(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, message_id: String) {
+	let (sender_jid, sender, preview) = {
+		let s = state.borrow();
+		let Some(chat) = s.selected_chat.clone() else { return };
+		let msg = s.display_items.iter().find_map(|item| match item {
+			whatsnap::DisplayItem::Single(m) if m.id == message_id => Some(m.clone()),
+			whatsnap::DisplayItem::Album { messages, .. } => messages.iter().find(|m| m.id == message_id).cloned(),
+			_ => None,
+		});
+		let Some(msg) = msg.filter(|m| can_reply_privately(&s, &chat, m)) else { return };
+		let sender = if !msg.sender_name.is_empty() && msg.sender_name != msg.sender_jid {
+			msg.sender_name.clone()
+		} else {
+			s.contacts
+				.get(&msg.sender_jid)
+				.cloned()
+				.unwrap_or_else(|| crate::ui::contact_picker::display_name_for_jid(&msg.sender_jid))
+		};
+		let preview = if msg.is_audio || msg.text.starts_with("[Voice Message]") {
+			crate::i18n::tr("Voice message").to_string()
+		} else if msg.text.is_empty() {
+			crate::i18n::tr("Media").to_string()
+		} else {
+			crate::ui::chat_ui::reply_snippet(&msg.text)
+		};
+		(msg.sender_jid.clone(), sender, preview)
+	};
+	crate::ui::chat_ui::open_chat_for_jid(&sender_jid, state, parts);
+	let mut s = state.borrow_mut();
+	// A locked chat asks for its code first and opens nothing yet.
+	if s.selected_chat.as_deref() != Some(sender_jid.as_str()) {
+		return;
+	}
+	s.pending_reply_id = Some(message_id);
+	s.pending_reply_sender = Some(sender_jid);
+	s.pending_reply_preview = Some(crate::i18n::tr_fmt("Replying to {}: {}", &[&sender, &preview]));
+	crate::ui::chat_ui::update_composer_buttons(&s, &parts.conversations_parts);
+	drop(s);
+	crate::platform::announce::announce(
+		parts.conversations_parts.messages_announcer,
+		&crate::i18n::tr_fmt("Replying privately to {}: {}. Type your reply and press Enter.", &[&sender, &preview]),
+	);
+	if parts.conversations_parts.message_field.is_shown() {
+		parts.conversations_parts.message_field.set_focus();
+	}
+}

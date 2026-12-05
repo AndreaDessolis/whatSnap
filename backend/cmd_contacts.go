@@ -687,7 +687,7 @@ func (acc *Account) handleSendContacts(conn net.Conn, raw json.RawMessage) {
 			names = append(names, display)
 		}
 
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 
 		var msg *waE2E.Message
 		var displayText string

@@ -4,8 +4,39 @@ import (
 	"testing"
 
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/types"
 	"google.golang.org/protobuf/proto"
 )
+
+// WA Web's privateReplyToMsg: a group message quoted in a private chat names
+// the group (ContextInfo.remoteJid); a reply inside the group doesn't, and a
+// quoted status names status@broadcast.
+func TestQuoteRemoteChatMatchesWhatsAppWeb(t *testing.T) {
+	openDisappearingTestDB(t)
+	acc.db.Exec(`INSERT INTO messages (id, jid, sender_jid, from_me, text, timestamp) VALUES ('G1', '123-456@g.us', '9@s.whatsapp.net', 0, 'hi', 1)`)
+	acc.db.Exec(`INSERT INTO messages (id, jid, sender_jid, from_me, text, timestamp) VALUES ('S1', 'status@broadcast', '9@s.whatsapp.net', 0, 'st', 1)`)
+	acc.db.Exec(`INSERT INTO messages (id, jid, sender_jid, from_me, text, timestamp) VALUES ('D1', '9@s.whatsapp.net', '9@s.whatsapp.net', 0, 'dm', 1)`)
+	person := types.NewJID("9", types.DefaultUserServer)
+	group := types.NewJID("123-456", types.GroupServer)
+
+	for _, c := range []struct {
+		quoted string
+		dest   types.JID
+		want   string
+	}{
+		{"G1", person, "123-456@g.us"},
+		{"G1", group, ""},
+		{"S1", person, "status@broadcast"},
+		{"D1", person, ""},
+		{"missing", person, ""},
+	} {
+		ctx := &waE2E.ContextInfo{}
+		acc.quoteRemoteChat(ctx, c.quoted, c.dest)
+		if ctx.GetRemoteJID() != c.want {
+			t.Errorf("quote %s sent to %s: remoteJid %q, want %q", c.quoted, c.dest, ctx.GetRemoteJID(), c.want)
+		}
+	}
+}
 
 func TestPrepareForQuoteMatchesWhatsAppWeb(t *testing.T) {
 	stored := &waE2E.Message{

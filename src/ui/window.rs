@@ -5905,6 +5905,7 @@ pub fn bind_input_handlers(
 	let open_msg_context_menu = Rc::new(move || {
 		if let Some(idx) = msgs_list_ctx.get_selection() {
 			let reply_id = 3001;
+			let reply_privately_id = 3024;
 			let edit_id = 3002;
 			let delete_id = 3003;
 			let info_id = 3004;
@@ -6096,12 +6097,30 @@ pub fn bind_input_handlers(
 				_ => Vec::new(),
 			};
 
+			let private_reply_msg_id = {
+				let s = state_ctx.borrow();
+				match display_item.as_ref() {
+					Some(whatsnap::DisplayItem::Single(m)) => Some(m),
+					Some(whatsnap::DisplayItem::Album { messages, .. }) => messages.first(),
+					None => None,
+				}
+				.filter(|m| crate::ui_commands::messaging::can_reply_privately(&s, &chat_jid, m))
+				.map(|m| m.id.clone())
+			};
+
 			let mut menu_builder = Menu::builder();
 
 			let can_reply = !is_deleted && (!is_channel_chat || can_post_in_channel);
 			if can_reply {
 				menu_builder =
 					menu_builder.append_item(reply_id, crate::i18n::tr("&Reply"), crate::i18n::tr("Reply to message"));
+			}
+			if private_reply_msg_id.is_some() {
+				menu_builder = menu_builder.append_item(
+					reply_privately_id,
+					crate::i18n::tr("Reply privatel&y"),
+					crate::i18n::tr("Reply to this message in a chat with its sender"),
+				);
 			}
 			if !is_deleted {
 				menu_builder = menu_builder.append_item(
@@ -6349,7 +6368,11 @@ pub fn bind_input_handlers(
 					) {
 					return;
 				}
-				if id == reply_id {
+				if id == reply_privately_id {
+					if let Some(msg_id) = private_reply_msg_id.clone() {
+						let _ = tx_play_media_clone.send(UiCommand::ReplyPrivately(msg_id));
+					}
+				} else if id == reply_id {
 					let mut s = state_clone.borrow_mut();
 					let is_channel = s.selected_chat.as_ref().is_some_and(|j| j.ends_with("@newsletter"));
 					if is_channel

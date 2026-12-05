@@ -88,7 +88,7 @@ func (acc *Account) handleSendPoll(conn net.Conn, raw json.RawMessage) {
 		return
 	}
 	go func() {
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 		pollCreation(msg).ContextInfo = ctxInfo
 		displayText := acc.extractTextRaw(msg)
 		id := acc.wa().GenerateMessageID()

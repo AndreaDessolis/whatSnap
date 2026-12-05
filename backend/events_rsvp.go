@@ -339,7 +339,7 @@ func (acc *Account) handleSendEvent(conn net.Conn, raw json.RawMessage) {
 		return
 	}
 	go func() {
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 		msg.EventMessage.ContextInfo = ctxInfo
 		displayText := acc.extractTextRaw(msg)
 		id := acc.wa().GenerateMessageID()

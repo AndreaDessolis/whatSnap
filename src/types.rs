@@ -445,6 +445,8 @@ pub enum UiCommand {
 	SaveMediaMessageAs(String),
 	OpenChatByPhone(String),
 	OpenChatByJid(String),
+	/// Reply to a group message (by id) in a chat with its sender.
+	ReplyPrivately(String),
 	ToggleSelectionMode,
 	/// One of the select bar's buttons.
 	SelectionAction(crate::ui_commands::selection::BarAction),

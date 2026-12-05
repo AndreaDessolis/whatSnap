@@ -7,6 +7,7 @@ import (
 	"net"
 	"sort"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"go.mau.fi/whatsmeow"
@@ -362,6 +363,8 @@ func (acc *Account) setBlocked(jid types.JID, block bool) error {
 	return nil
 }
 
+var blockNoticeSeq atomic.Uint64
+
 func (acc *Account) noteBlocklistChanges(previous, current []blockedRow) {
 	people := func(rows []blockedRow) map[types.JID][]types.JID {
 		out := make(map[types.JID][]types.JID)
@@ -385,7 +388,14 @@ func (acc *Account) noteBlocklistChanges(previous, current []blockedRow) {
 				continue
 			}
 			now := time.Now()
-			id := fmt.Sprintf("system_%s_%d_block%s", chat.User, now.UnixNano(), quietSystemSuffix)
+			// The clock can read the same twice in a row (Windows ticks are
+			// coarse), and a block right after an unblock must not overwrite
+			// its notice: the action and a counter keep each id distinct.
+			action := "unblock"
+			if blocked {
+				action = "block"
+			}
+			id := fmt.Sprintf("system_%s_%d_%d_%s%s", chat.User, now.UnixNano(), blockNoticeSeq.Add(1), action, quietSystemSuffix)
 			acc.insertQuietSystemMessage(chat.String(), id, text, now)
 			return
 		}

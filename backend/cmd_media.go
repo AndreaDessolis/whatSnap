@@ -572,7 +572,7 @@ func (acc *Account) handleSaveMediaAs(conn net.Conn, raw json.RawMessage) {
 	}()
 }
 
-func (acc *Account) buildAttachmentContext(replyToID, replySender string) (ctxInfo *waE2E.ContextInfo, quotedID, quotedText, quotedSender string) {
+func (acc *Account) buildAttachmentContext(replyToID, replySender string, dest types.JID) (ctxInfo *waE2E.ContextInfo, quotedID, quotedText, quotedSender string) {
 	if replyToID == "" {
 		return nil, "", "", ""
 	}
@@ -598,7 +598,7 @@ func (acc *Account) buildAttachmentContext(replyToID, replySender string) (ctxIn
 	}
 	participant = acc.wireParticipantFor(replyToID, participant)
 	ctxInfo = &waE2E.ContextInfo{StanzaID: proto.String(replyToID), QuotedMessage: quotedMsg}
-	acc.quoteStatus(ctxInfo, replyToID)
+	acc.quoteRemoteChat(ctxInfo, replyToID, dest)
 	if participant != "" {
 		ctxInfo.Participant = proto.String(participant)
 	}
@@ -994,7 +994,7 @@ func (acc *Account) handleSendAttachment(conn net.Conn, raw json.RawMessage) {
 			}
 		}
 
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 
 		senderJID := ""
 		if acc.wa().Store.ID != nil {
@@ -1418,7 +1418,7 @@ func (acc *Account) handleSendVoiceMessage(conn net.Conn, raw json.RawMessage) {
 			}
 		}
 
-		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender)
+		ctxInfo, quotedID, quotedText, quotedSender := acc.buildAttachmentContext(data.ReplyToID, data.ReplySender, jid)
 
 		senderJID := ""
 		if acc.wa().Store.ID != nil {
