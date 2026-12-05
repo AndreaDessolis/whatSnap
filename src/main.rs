@@ -188,6 +188,10 @@ struct AppState {
 	chat_lock_hidden: bool,
 	/// Whether a secret code is set on the phone; None until the backend says.
 	chat_lock_has_code: Option<bool>,
+	/// The open chat when the Calls tab was entered: moving through Recent
+	/// calls points `selected_chat` at each call's contact, and leaving the
+	/// tab puts the chat back.
+	chat_before_calls: Option<Option<String>>,
 	/// The search box holds the secret code, so the hidden button shows.
 	chat_lock_search_unlocked: bool,
 	/// Numbers the search box's secret code checks, so a late answer for
@@ -1002,6 +1006,7 @@ pub(crate) fn new_app_state(
 		chats_unlocked: false,
 		chat_lock_hidden: false,
 		chat_lock_has_code: None,
+		chat_before_calls: None,
 		chat_lock_search_unlocked: false,
 		chat_lock_search_seq: 0,
 		chat_lock_last_activity: std::time::Instant::now(),

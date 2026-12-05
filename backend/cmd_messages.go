@@ -710,7 +710,8 @@ func (acc *Account) handleMarkRead(raw json.RawMessage) {
 	}
 	var markedUnread bool
 	if len(data.MessageIDs) == 0 {
-		_ = acc.db.QueryRow("SELECT COALESCE(marked_unread, 0) = 1 FROM chats WHERE jid = ?", data.JID).Scan(&markedUnread)
+		markedIn, markedArgs := acc.chatJIDsIn(data.JID)
+		_ = acc.db.QueryRow("SELECT COUNT(*) > 0 FROM chats WHERE COALESCE(marked_unread, 0) = 1 AND jid IN ("+markedIn+")", markedArgs...).Scan(&markedUnread)
 
 		// The chat's unread count can't decide this: opening a chat loads its
 		// messages first, and that already sets the count to 0, so this saw
@@ -815,7 +816,8 @@ func (acc *Account) handleMarkRead(raw json.RawMessage) {
 		if len(data.MessageIDs) == 0 {
 			acc.db.Exec(`UPDATE messages SET read_at = ? WHERE jid = ? AND from_me = 0 AND COALESCE(read_at, 0) = 0`, now.Unix(), data.JID)
 		}
-		acc.db.Exec("UPDATE chats SET unread_count = 0, marked_unread = 0 WHERE jid = ?", data.JID)
+		clearIn, clearArgs := acc.chatJIDsIn(data.JID)
+		acc.db.Exec("UPDATE chats SET unread_count = 0, marked_unread = 0 WHERE jid IN ("+clearIn+")", clearArgs...)
 		acc.broadcastEvent("chat_updated", map[string]interface{}{
 			"jid":          data.JID,
 			"unread_count": 0,

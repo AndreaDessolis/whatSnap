@@ -225,38 +225,59 @@ pub fn show_text_status_composer(
 	let selected_color_idx = Rc::new(Cell::new(0usize));
 	let selected_font_idx = Rc::new(Cell::new(0usize));
 
+	// The preview's look lives here; its one paint handler reads it, so a
+	// change of text, colour or font only stores the new look and repaints.
+	let preview_look: Rc<std::cell::RefCell<Option<(Colour, Font, String)>>> = Rc::new(std::cell::RefCell::new(None));
+	{
+		let look = preview_look.clone();
+		let panel = preview_panel;
+		preview_panel.set_background_style(BackgroundStyle::Paint);
+		preview_panel.on_paint(move |_| {
+			let dc = AutoBufferedPaintDC::new(&panel);
+			let Some((c, font, text)) = look.borrow().clone() else { return };
+			let size = panel.get_client_size();
+			dc.set_brush(c, BrushStyle::Solid);
+			dc.set_pen(c, 1, PenStyle::Solid);
+			dc.draw_rounded_rectangle(0, 0, size.width, size.height, 6.0);
+			dc.set_font(&font);
+			dc.set_text_foreground(Colour::rgb(0xFF, 0xFF, 0xFF));
+			let preview_text = if text.trim().is_empty() { crate::i18n::tr("Preview") } else { text.trim() };
+			let (tw, th) = dc.get_text_extent(preview_text);
+			let x = ((size.width - tw) / 2).max(10);
+			let y = ((size.height - th) / 2).max(6);
+			dc.draw_text(preview_text, x, y);
+		});
+	}
+
 	let update_preview = {
 		let preview = preview_panel;
 		let color_idx = selected_color_idx.clone();
 		let font_idx = selected_font_idx.clone();
 		let field = text_field;
+		let look = preview_look.clone();
+		let last_font = std::cell::Cell::new(usize::MAX);
 		Rc::new(move || {
 			let idx = color_idx.get();
 			let (_, bg) = STATUS_PALETTE[idx];
 			let c = argb_colour(bg);
 			preview.set_background_color(c);
-			let dc_prev = preview;
-			dc_prev.set_background_style(BackgroundStyle::Paint);
 			let text = field.get_value();
-			let (_, _, face) = STATUS_FONTS[font_idx.get()];
-			let font =
-				Font::builder().with_point_size(14).with_face_name(face).build().unwrap_or_else(theme::Fonts::heading);
-			field.set_font(&font);
-			let f_clone = font.clone();
-			preview.on_paint(move |_| {
-				let dc = AutoBufferedPaintDC::new(&dc_prev);
-				let size = dc_prev.get_client_size();
-				dc.set_brush(c, BrushStyle::Solid);
-				dc.set_pen(c, 1, PenStyle::Solid);
-				dc.draw_rounded_rectangle(0, 0, size.width, size.height, 6.0);
-				dc.set_font(&f_clone);
-				dc.set_text_foreground(Colour::rgb(0xFF, 0xFF, 0xFF));
-				let preview_text = if text.trim().is_empty() { crate::i18n::tr("Preview") } else { text.trim() };
-				let (tw, th) = dc.get_text_extent(preview_text);
-				let x = ((size.width - tw) / 2).max(10);
-				let y = ((size.height - th) / 2).max(6);
-				dc.draw_text(preview_text, x, y);
-			});
+			let font_index = font_idx.get();
+			let font = match look.borrow().as_ref() {
+				Some((_, font, _)) if last_font.get() == font_index => font.clone(),
+				_ => {
+					let (_, _, face) = STATUS_FONTS[font_index];
+					let font = Font::builder()
+						.with_point_size(14)
+						.with_face_name(face)
+						.build()
+						.unwrap_or_else(theme::Fonts::heading);
+					field.set_font(&font);
+					last_font.set(font_index);
+					font
+				}
+			};
+			*look.borrow_mut() = Some((c, font, text));
 			preview.refresh(true, None);
 		})
 	};

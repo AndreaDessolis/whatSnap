@@ -55,6 +55,8 @@ pub fn build_attachment_dialog(parent: &impl WxWidget) -> AttachmentDialogParts 
 
 	sizer.add_sizer(&btn_sizer, 0, SizerFlag::AlignRight | SizerFlag::All, 12);
 
+	dialog.set_sizer(sizer, true);
+	dialog.layout();
 	dialog.center();
 
 	crate::ui::keys::escape_cancels_anywhere(dialog);

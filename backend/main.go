@@ -84,6 +84,9 @@ func (acc *Account) buildClient(deviceStore *store.Device) *whatsmeow.Client {
 func (acc *Account) replaceWithFreshClient() {
 	newDevice := acc.container.NewDevice()
 	acc.waClient.Store(acc.buildClient(newDevice))
+	// The old call client is tied to the old connection; without this the
+	// new one never gets call handlers and calls stay dead until a restart.
+	acc.callClient = nil
 	acc.initCallClient()
 }
 

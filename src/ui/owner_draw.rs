@@ -131,16 +131,22 @@ fn nav_look(text: &str) -> (Option<char>, &str, u32) {
 }
 
 fn nav_icon(name: &str) -> (Option<char>, &str) {
-	match name {
-		"Chats" | "Chat" => (Some(glyph::CHATS), crate::i18n::tr("Chats")),
-		"Status" => (Some(glyph::STATUS), crate::i18n::tr("Status")),
-		"Starred Messages" | "Pesan Berbintang" => (Some(glyph::STARRED), crate::i18n::tr("Starred")),
-		"Archived Chats" | "Chat Diarsipkan" => (Some(glyph::ARCHIVED), crate::i18n::tr("Archived")),
-		"Communities" | "Komunitas" => (Some(glyph::COMMUNITIES), crate::i18n::tr("Communities")),
-		"Channels" | "Saluran" => (Some(glyph::CHANNELS), crate::i18n::tr("Channels")),
-		"Calls" | "Panggilan" => (Some(glyph::CALLS), crate::i18n::tr("Calls")),
-		other => (None, other),
+	// The tab's name as shown, in English or the app's language.
+	const TABS: [(&str, char, &str); 7] = [
+		("Chats", glyph::CHATS, "Chats"),
+		("Status", glyph::STATUS, "Status"),
+		("Starred Messages", glyph::STARRED, "Starred"),
+		("Archived Chats", glyph::ARCHIVED, "Archived"),
+		("Communities", glyph::COMMUNITIES, "Communities"),
+		("Channels", glyph::CHANNELS, "Channels"),
+		("Calls", glyph::CALLS, "Calls"),
+	];
+	if name == "Chat" {
+		return (Some(glyph::CHATS), crate::i18n::tr("Chats"));
 	}
+	TABS.iter()
+		.find(|(key, _, _)| matches_label(name, key))
+		.map_or((None, name), |&(_, g, short)| (Some(g), crate::i18n::tr(short)))
 }
 
 fn matches_label(label: &str, key: &'static str) -> bool {
@@ -1109,16 +1115,37 @@ fn paint_tile(
 	gdi::text(dc, fonts.small, text, caption, rect(0, y + side + 4, width, height), DT_CENTER);
 }
 
+/// What follows the name in a group's "X is typing..." header, in English
+/// and in the app's language.
+fn group_activity_suffixes() -> Vec<String> {
+	let after = |template: &str| template.split_once("{}").map_or(String::new(), |(_, rest)| rest.to_string());
+	let mut out = Vec::new();
+	for key in ["{} is typing...", "{} is recording audio..."] {
+		out.push(after(key));
+		out.push(after(crate::i18n::tr(key)));
+	}
+	out
+}
+
+/// Whether a header status is typing, recording or online, so it is drawn
+/// in the accent colour.
+fn header_status_active(status: &str) -> bool {
+	if status.is_empty() {
+		return false;
+	}
+	let tr = crate::i18n::tr;
+	["typing...", "recording audio...", "online"].iter().any(|key| status == *key || status == tr(key))
+		|| status.eq_ignore_ascii_case("online")
+		|| group_activity_suffixes().iter().any(|suffix| !suffix.trim().is_empty() && status.ends_with(suffix.as_str()))
+}
+
 fn split_header(label: &str) -> (&str, &str) {
 	if let Some(open) = label.rfind(" (")
 		&& label.ends_with(')')
 	{
 		return (&label[..open], &label[open + 2..label.len() - 1]);
 	}
-	if (label.ends_with("is typing...")
-		|| label.ends_with("is recording audio...")
-		|| label.ends_with("sedang mengetik...")
-		|| label.ends_with("sedang merekam audio..."))
+	if group_activity_suffixes().iter().any(|suffix| !suffix.trim().is_empty() && label.ends_with(suffix.as_str()))
 		&& let Some((name, status)) = label.rsplit_once(", ")
 	{
 		return (name, status);
@@ -1172,11 +1199,7 @@ fn paint_header(
 	}
 	let (name, status) = split_header(label);
 	let x = pad + size + 12;
-	let active = status.contains("typing")
-		|| status.contains("recording")
-		|| status.contains("mengetik")
-		|| status.contains("merekam")
-		|| status.eq_ignore_ascii_case("online");
+	let active = header_status_active(status);
 	if status.is_empty() {
 		gdi::text(dc, fonts.bold, c.text, name, rect(x, 0, width - pad, height), Default::default());
 	} else {

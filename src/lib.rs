@@ -2954,7 +2954,7 @@ fn percent_decode_query(value: &str) -> String {
 
 #[cfg(test)]
 mod whatsapp_link_tests {
-	use super::{WhatsAppLink, parse_whatsapp_link};
+	use super::{ChatMessage, WhatsAppLink, parse_whatsapp_link};
 
 	fn send(phone: Option<&str>, text: &str) -> Option<WhatsAppLink> {
 		Some(WhatsAppLink::Send { phone: phone.map(str::to_string), text: text.to_string() })

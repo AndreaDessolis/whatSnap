@@ -21,6 +21,10 @@ type ExportChatData struct {
 }
 
 func (acc *Account) downloadMediaForExportSync(messageID string) (path string, ok bool) {
+	// View once media is never exported, opened or not, as on the phone.
+	if acc.viewOnceState(messageID) != 0 {
+		return "", false
+	}
 	var cached string
 	acc.db.QueryRow("SELECT COALESCE(media_path, '') FROM messages WHERE id = ?", messageID).Scan(&cached)
 	if cached != "" {

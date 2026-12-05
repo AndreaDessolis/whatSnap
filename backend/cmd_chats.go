@@ -86,6 +86,17 @@ func (acc *Account) chatJIDList(jid string) []string {
 	return list
 }
 
+// chatJIDsIn is an IN list of every address a chat has, for the chats
+// table (unlike chatJIDInClause, which is for messages).
+func (acc *Account) chatJIDsIn(jid string) (string, []any) {
+	jids := acc.chatJIDList(jid)
+	args := make([]any, len(jids))
+	for i, j := range jids {
+		args[i] = j
+	}
+	return strings.Repeat(", ?", len(args))[2:], args
+}
+
 // chatJIDInClause is the IN list for a chat's messages: the chat itself plus
 // any twin address that really holds messages. Twins without messages are
 // left out so the usual one-address chat keeps its index-ordered read.
@@ -449,7 +460,10 @@ func (acc *Account) handleGetMessages(conn net.Conn, raw json.RawMessage) {
 		loadMore := data.Offset > 0 || before != nil
 		if !loadMore {
 			inClause, jidArgs := acc.chatJIDInClause(data.JID)
-			acc.db.Exec("UPDATE chats SET unread_count = 0 WHERE jid IN ("+inClause+")", jidArgs...)
+			// A chat marked unread keeps its mark (and count) here: mark_read,
+			// which the app sends right after, has to see it to clear the
+			// mark on the phone too, as WA Web's markChatRead does.
+			acc.db.Exec("UPDATE chats SET unread_count = 0 WHERE jid IN ("+inClause+") AND COALESCE(marked_unread, 0) = 0", jidArgs...)
 			acc.broadcastChats()
 		}
 
@@ -621,11 +635,51 @@ func escapeLike(s string) string {
 	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
 
+// lockedChatAddresses is every address of every locked chat: a chat can
+// hold messages under both its phone number and its LID, and only one of
+// them may carry the lock row.
+func (acc *Account) lockedChatAddresses() []any {
+	var locked []string
+	rows, err := acc.db.Query("SELECT jid FROM chats WHERE COALESCE(is_locked, 0) = 1")
+	if err != nil {
+		return nil
+	}
+	for rows.Next() {
+		var jid string
+		if rows.Scan(&jid) == nil {
+			locked = append(locked, jid)
+		}
+	}
+	rows.Close()
+	seen := map[string]bool{}
+	var out []any
+	for _, jid := range locked {
+		for _, j := range acc.chatJIDList(jid) {
+			if j != "" && !seen[j] {
+				seen[j] = true
+				out = append(out, j)
+			}
+		}
+	}
+	return out
+}
+
+// notLockedCond is a WHERE condition leaving out messages of locked chats.
+func notLockedCond(locked []any) string {
+	if len(locked) == 0 {
+		return ""
+	}
+	return " AND jid NOT IN (" + strings.Repeat(", ?", len(locked))[2:] + ")"
+}
+
 func (acc *Account) handleGetStarredMessages(conn net.Conn) {
 	go func() {
+		// WA Web keeps locked chats' messages out of Starred until the
+		// locked chats are opened.
+		locked := acc.lockedChatAddresses()
 		rows, err := acc.db.Query(`SELECT id, jid, COALESCE(text,''), timestamp, from_me, COALESCE(sender_jid,''),
 				COALESCE(media_type,''), COALESCE(quoted_text,'')
-			FROM messages WHERE starred = 1 AND COALESCE(is_deleted, 0) = 0 ORDER BY timestamp DESC LIMIT 500`)
+			FROM messages WHERE starred = 1 AND COALESCE(is_deleted, 0) = 0`+notLockedCond(locked)+` ORDER BY timestamp DESC LIMIT 500`, locked...)
 		results := []map[string]interface{}{}
 		if err == nil {
 			defer rows.Close()
@@ -688,13 +742,15 @@ func (acc *Account) handleSearchMessages(conn net.Conn, raw json.RawMessage) {
 				wordArgs[i] = "%" + escapeLike(word) + "%"
 			}
 			wordsLike := strings.Join(conds, " AND ")
+			locked := acc.lockedChatAddresses()
+			args := append(append(wordArgs, locked...), globalSearchPageSize+1, offset)
 			rows, err = acc.db.Query(`SELECT id, jid, COALESCE(text,''), timestamp, from_me, COALESCE(sender_jid,''),
 				COALESCE(status,''), COALESCE(media_type,''), COALESCE(media_mimetype,''), COALESCE(media_filename,''), COALESCE(media_path,''),
 				COALESCE(quoted_id,''), COALESCE(quoted_text,''), COALESCE(quoted_sender,''), COALESCE(is_edited,0), COALESCE(is_deleted,0),
 				COALESCE(sent_at,0), COALESCE(delivered_at,0), COALESCE(read_at,0), COALESCE(played_at,0), COALESCE(edited_at,0), COALESCE(starred,0) FROM messages
 				WHERE `+wordsLike+` AND COALESCE(is_deleted, 0) = 0 AND COALESCE(media_type, '') NOT IN ('system', 'call')
-				AND jid NOT IN (SELECT jid FROM chats WHERE COALESCE(is_locked, 0) = 1)
-				ORDER BY timestamp DESC LIMIT ? OFFSET ?`, append(wordArgs, globalSearchPageSize+1, offset)...)
+				`+notLockedCond(locked)+`
+				ORDER BY timestamp DESC LIMIT ? OFFSET ?`, args...)
 		}
 		results := []map[string]interface{}{}
 		hasMore := false

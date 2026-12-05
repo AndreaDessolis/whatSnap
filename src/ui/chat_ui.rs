@@ -451,6 +451,8 @@ pub(crate) fn open_chat_for_jid(jid: &str, state: &Rc<RefCell<AppState>>, parts:
 		}
 	}
 	let mut s = state.borrow_mut();
+	// A chat really opened: leaving the Calls tab keeps this one.
+	s.chat_before_calls = None;
 	// An in-progress edit is tied to the message (and chat) it was started
 	// from - switching away must drop that link rather than leaving
 	// `editing_message_id` pointing at a message that isn't even on screen

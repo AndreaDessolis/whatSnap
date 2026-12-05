@@ -306,6 +306,15 @@ func (acc *Account) handleSetAbout(raw json.RawMessage) {
 			duration = *data.Duration
 		}
 		input := types.SetStatusInput{Text: &data.Text, Duration: jsontime.SInt(duration)}
+		// WA Web's createTextStatusObjectForUpdateRequest: an empty About is
+		// sent as text null, and with no text (and no emoji) the duration
+		// must be 0. The server answers anything else with a 400.
+		cleared := strings.TrimSpace(data.Text) == ""
+		if cleared {
+			data.Text = ""
+			duration = 0
+			input = types.SetStatusInput{Duration: jsontime.SInt(0)}
+		}
 		err := acc.wa().SetStatusMessage(context.Background(), input)
 		if err != nil && duration == -1 {
 			log.Printf("Setting a permanent About failed (%v), retrying with a 24h expiry", err)
@@ -314,14 +323,17 @@ func (acc *Account) handleSetAbout(raw json.RawMessage) {
 			err = acc.wa().SetStatusMessage(context.Background(), input)
 		}
 		if err != nil {
-			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
+			log.Printf("Setting the About failed: %v", err)
+			acc.broadcastEvent("error", map[string]string{"message": "Couldn't change your About: " + err.Error()})
 			acc.broadcastOwnProfile()
 			return
 		}
 		if acc.wa().Store.ID != nil {
 			if st, gerr := acc.wa().GetTextStatus(context.Background(), acc.wa().Store.ID.ToNonAD()); gerr == nil && st != nil {
 				log.Printf("About updated, server reports expiry %ds (-1 = never expires)", st.EphemeralDurationSec)
-				if st.EphemeralDurationSec > 0 {
+				if cleared {
+					duration = -1
+				} else if st.EphemeralDurationSec > 0 {
 					duration = st.EphemeralDurationSec
 				} else if st.EphemeralDurationSec == -1 {
 					duration = -1

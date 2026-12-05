@@ -23,6 +23,16 @@ pub(crate) fn nav_selected(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 	if idx != 0 && state.borrow().chats_unlocked {
 		close_locked_chats(state, parts);
 	}
+	{
+		let mut s = state.borrow_mut();
+		if idx == 6 && s.active_tab != 6 {
+			s.chat_before_calls = Some(s.selected_chat.clone());
+		} else if idx != 6
+			&& let Some(chat) = s.chat_before_calls.take()
+		{
+			s.selected_chat = chat;
+		}
+	}
 	parts.conversations_parts.calls_btn_panel.show(idx == 6);
 	parts.conversations_parts.create_call_link_btn.show(idx == 6);
 	parts.conversations_parts.join_call_link_btn.show(idx == 6);
@@ -1087,6 +1097,11 @@ pub(crate) fn mark_read(
 
 pub(crate) fn close_conversation(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
 	let mut s = state.borrow_mut();
+	if s.active_tab != 6 {
+		s.chat_before_calls = None;
+	} else if s.chat_before_calls.is_some() {
+		s.chat_before_calls = Some(None);
+	}
 	if s.editing_message_id.take().is_some() {
 		s.editing_message_original_text = None;
 		parts.conversations_parts.cancel_edit_btn.show(false);
@@ -1199,8 +1214,15 @@ pub(crate) fn choose_disappearing_timer(state: &Rc<RefCell<AppState>>, parts: &R
 }
 
 pub(crate) fn toggle_lock_chat(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, jid: String, lock: bool) {
-	if lock && state.borrow().chat_lock_has_code == Some(false) {
+	// Like WA Web on a linked device, a chat can only be locked or unlocked
+	// once the phone's secret code has synced here; until then nothing
+	// changes, not even for a moment.
+	if state.borrow().chat_lock_has_code != Some(true) {
 		show_secret_code_required(parts);
+		let locked = state.borrow().is_chat_locked(&jid);
+		for o in [&parts.conversation_data_dialog.overview, &parts.group_data_dialog.overview] {
+			o.lock_chk.set_value(locked);
+		}
 		return;
 	}
 	let (chat_name, should_close_conv) = {

@@ -350,6 +350,30 @@ fn member_menu_position(list: &ListBox, idx: u32) -> Option<Point> {
 	None
 }
 
+/// The list row under a point in the list's client area, if any.
+fn list_row_at(list: &ListBox, pos: Point) -> Option<u32> {
+	#[cfg(windows)]
+	{
+		use windows::Win32::{
+			Foundation::{HWND, LPARAM},
+			UI::WindowsAndMessaging::{LB_ITEMFROMPOINT, SendMessageW},
+		};
+		if pos.x < 0 || pos.y < 0 {
+			return None;
+		}
+		let packed = ((pos.y as u32 & 0xFFFF) << 16) | (pos.x as u32 & 0xFFFF);
+		let hit =
+			unsafe { SendMessageW(HWND(list.get_handle()), LB_ITEMFROMPOINT, None, Some(LPARAM(packed as isize))) };
+		let (row, outside) = (hit.0 as u32 & 0xFFFF, (hit.0 as u32 >> 16) & 0xFFFF);
+		if outside == 0 && row < list.get_count() {
+			return Some(row);
+		}
+	}
+	#[cfg(not(windows))]
+	let _ = (list, pos);
+	None
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum LoginView {
 	Phone,
@@ -897,7 +921,7 @@ fn conversation_item_applies(s: &crate::AppState, jid: &str, id: i32) -> bool {
 		MENU_ID_BLOCK_CHAT => is_person,
 		MENU_ID_VOICE_CALL | MENU_ID_VIDEO_CALL => crate::ui_commands::calls::can_call(s, jid),
 		MENU_ID_PINNED_MESSAGES => !is_broadcast,
-		MENU_ID_DISAPPEARING | MENU_ID_STAR_MESSAGE => !is_channel,
+		MENU_ID_DISAPPEARING | MENU_ID_STAR_MESSAGE | MENU_ID_LOCK_CHAT | MENU_ID_ARCHIVE_CHAT => !is_channel,
 		MENU_ID_REPORT_CHAT | MENU_ID_CHAT_PRIVACY | MENU_ID_ANNOUNCE_STATUS => !is_channel && !is_broadcast,
 		_ => true,
 	}
@@ -1035,26 +1059,27 @@ fn fit_view_menu(s: &crate::AppState, menu_bar: &MenuBar) {
 		})
 		.collect();
 	entries.push(MenuEntry::Line);
+	// Tab ids, not positions: see settings::TAB_NAMES.
 	let search_base = match s.active_tab {
 		0 => tr("Search &Chats"),
-		1 => tr("Search &Calls"),
-		2 => tr("Search &Status"),
-		3 => tr("Search &Starred Messages"),
-		4 => tr("Search &Archived Chats"),
-		5 => tr("Search Comm&unities"),
-		6 => tr("Search C&hannels"),
+		1 => tr("Search &Status"),
+		2 => tr("Search &Starred Messages"),
+		3 => tr("Search &Archived Chats"),
+		4 => tr("Search Comm&unities"),
+		5 => tr("Search C&hannels"),
+		6 => tr("Search &Calls"),
 		_ => tr("&Search"),
 	};
 	let search_help = match s.active_tab {
-		1 => tr("Filter calls by contact name"),
-		2 => tr("Filter status updates by contact name"),
-		6 => tr("Filter channels by name"),
+		1 => tr("Filter status updates by contact name"),
+		5 => tr("Filter channels by name"),
+		6 => tr("Filter calls by contact name"),
 		_ => tr("Search chats and messages"),
 	};
 	entries.push(item(MENU_ID_SEARCH_GLOBAL, label_with_shortcut(s, search_base, "search"), search_help));
 	if s.active_tab == 0 {
 		entries.push(item(MENU_ID_MANAGE_LISTS, tr("Manage &Lists..."), tr("Make, rename or delete your chat lists")));
-	} else if s.active_tab == 6 {
+	} else if s.active_tab == 5 {
 		entries.push(item(
 			MENU_ID_FIND_CHANNELS,
 			tr("Explore &Channels..."),
@@ -5199,7 +5224,7 @@ pub fn bind_input_handlers(
 	let tx_status_menu = ui_tx.clone();
 	let last_queued_menu =
 		Rc::new(std::cell::Cell::new(std::time::Instant::now() - std::time::Duration::from_secs(10)));
-	let open_chat_context_menu = Rc::new(move || {
+	let open_chat_context_menu = Rc::new(move |from_keyboard: bool| {
 		if let Some(idx) = convs_list_ctx.get_selection() {
 			let queued = match state_chat_ctx.borrow().active_tab {
 				1 => Some(UiCommand::ShowStatusMenu(idx as usize)),
@@ -5235,6 +5260,7 @@ pub fn bind_input_handlers(
 			let contact_info_id = 4040;
 			let notify_settings_id = 4041;
 			let channel_info_id = 4042;
+			let group_info_id = 4043;
 
 			let s = state_chat_ctx.borrow();
 			// Headings, contacts and messages found by a search aren't chats,
@@ -5252,6 +5278,9 @@ pub fn bind_input_handlers(
 				let is_unread = unread_count > 0;
 				let is_group = jid.ends_with("@g.us");
 				let chat_name = s.contacts.get(&jid).cloned().unwrap_or_else(|| jid.clone());
+				// Leave is for groups we're still in; a community is left from
+				// its own info, as in WA Web.
+				let can_leave = is_group && !s.community_jids.contains(&jid) && !s.not_member_jids.contains(&jid);
 				let archived_level = s.settings.archived_alert(&jid);
 				drop(s);
 
@@ -5270,6 +5299,12 @@ pub fn bind_input_handlers(
 						crate::i18n::tr("C&hannel info"),
 						crate::i18n::tr("See this channel's details without opening it"),
 					);
+				} else if is_group {
+					menu_builder = menu_builder.append_item(
+						group_info_id,
+						crate::i18n::tr("&Group info"),
+						crate::i18n::tr("See this group's info, members and settings"),
+					);
 				}
 
 				let pin_label = crate::i18n::tr(if is_pinned { "Un&pin chat" } else { "&Pin chat" });
@@ -5282,10 +5317,14 @@ pub fn bind_input_handlers(
 				if show_pin {
 					menu_builder = menu_builder.append_item(pin_id, pin_label, crate::i18n::tr("Pin or unpin chat"));
 				}
-				menu_builder = menu_builder
-					.append_item(archive_id, archive_label, crate::i18n::tr("Archive or unarchive chat"))
-					.append_item(lock_id, lock_label, crate::i18n::tr("Lock or unlock chat"))
-					.append_item(read_id, read_label, crate::i18n::tr("Mark chat as read or unread"));
+				// A channel can't be archived or locked in WA Web.
+				if !is_channel {
+					menu_builder = menu_builder
+						.append_item(archive_id, archive_label, crate::i18n::tr("Archive or unarchive chat"))
+						.append_item(lock_id, lock_label, crate::i18n::tr("Lock or unlock chat"));
+				}
+				menu_builder =
+					menu_builder.append_item(read_id, read_label, crate::i18n::tr("Mark chat as read or unread"));
 				if !jid.ends_with("@broadcast") {
 					let favorite_label =
 						crate::i18n::tr(if is_favorite { "Remove from fa&vorites" } else { "Add to fa&vorites" });
@@ -5312,18 +5351,20 @@ pub fn bind_input_handlers(
 						crate::i18n::tr("Export &text only (Markdown)..."),
 						crate::i18n::tr("Export just the message text as a Markdown file, no media"),
 					);
-				if is_group {
+				if can_leave {
 					menu_builder = menu_builder.append_item(
 						leave_group_id,
 						crate::i18n::tr("Leave &group..."),
 						crate::i18n::tr("Leave this group"),
 					);
 				}
-				menu_builder = menu_builder.append_item(
-					clear_id,
-					crate::i18n::tr("Clea&r chat..."),
-					crate::i18n::tr("Delete this chat's messages, keeping the chat itself"),
-				);
+				if !is_channel {
+					menu_builder = menu_builder.append_item(
+						clear_id,
+						crate::i18n::tr("Clea&r chat..."),
+						crate::i18n::tr("Delete this chat's messages, keeping the chat itself"),
+					);
+				}
 				if !jid.ends_with("@newsletter") && !jid.ends_with("@broadcast") {
 					let what = crate::i18n::tr(if is_group {
 						"Report this group to WhatsApp"
@@ -5355,7 +5396,11 @@ pub fn bind_input_handlers(
 
 				let mut popup_menu = menu_builder.build();
 
-				let mute_pos = usize::from(is_person || is_channel) + usize::from(show_pin) + 3;
+				// After the info item, Pin, and Archive / Lock (not for a channel)
+				// and Mark as read.
+				let mute_pos = usize::from(is_person || is_channel || is_group)
+					+ usize::from(show_pin)
+					+ if is_channel { 1 } else { 3 };
 				if is_muted || !crate::ui_commands::chat_list::has_mute_durations(&jid) {
 					let label = crate::i18n::tr(if is_muted { "&Unmute notifications" } else { "&Mute notifications" });
 					popup_menu.insert(
@@ -5460,6 +5505,9 @@ pub fn bind_input_handlers(
 						let _ = ui_tx_clone.send(UiCommand::ShowContactInfo(jid_clone.clone()));
 					} else if id == channel_info_id {
 						let _ = ui_tx_clone.send(UiCommand::ShowChannelInfo(jid_clone.clone()));
+					} else if id == group_info_id {
+						let _ = ui_tx_clone.send(UiCommand::OpenChatByJid(jid_clone.clone()));
+						let _ = ui_tx_clone.send(UiCommand::ShowConversationData);
 					} else if id == notify_settings_id {
 						let _ = ui_tx_clone.send(UiCommand::ShowChatNotify { jid: jid_clone.clone() });
 					} else if id == pin_id {
@@ -5584,7 +5632,10 @@ pub fn bind_input_handlers(
 					}
 				});
 
-				convs_list_ctx.popup_menu(&mut popup_menu, None);
+				// From the keyboard the menu opens at the chat, not wherever the
+				// mouse happens to be.
+				let at = if from_keyboard { member_menu_position(&convs_list_ctx, idx) } else { None };
+				convs_list_ctx.popup_menu(&mut popup_menu, at);
 				popup_menu.destroy_menu();
 				guard_ctx.set(true);
 			}
@@ -5633,7 +5684,7 @@ pub fn bind_input_handlers(
 				return;
 			}
 			if keys::is_context_menu_key(key_event) {
-				open_chat_menu_key.as_ref()();
+				open_chat_menu_key.as_ref()(true);
 				event.skip(false);
 				return;
 			}
@@ -5689,7 +5740,22 @@ pub fn bind_input_handlers(
 
 	let open_chat_menu_cb = open_chat_context_menu.clone();
 	parts.conversations_parts.conversations_list.bind_internal(EventType::CONTEXT_MENU, move |_event| {
-		open_chat_menu_cb.as_ref()();
+		open_chat_menu_cb.as_ref()(false);
+	});
+	// A right-click first selects the chat under the mouse, so its menu is
+	// for that chat and not the one selected before.
+	let conv_list_rdown = parts.conversations_parts.conversations_list;
+	let tx_rdown = ui_tx.clone();
+	parts.conversations_parts.conversations_list.on_mouse_right_down(move |event| {
+		if let WindowEventData::MouseButton(ref mouse) = event
+			&& let Some(pos) = mouse.get_position()
+			&& let Some(idx) = list_row_at(&conv_list_rdown, pos)
+			&& conv_list_rdown.get_selection() != Some(idx)
+		{
+			conv_list_rdown.set_selection(idx, true);
+			let _ = tx_rdown.send(UiCommand::ConversationSelectionChanged(idx as usize));
+		}
+		event.skip(true);
 	});
 
 	let tx_play_media = ui_tx.clone();
