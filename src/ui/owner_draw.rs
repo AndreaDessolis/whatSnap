@@ -1120,7 +1120,7 @@ fn paint_tile(
 fn group_activity_suffixes() -> Vec<String> {
 	let after = |template: &str| template.split_once("{}").map_or(String::new(), |(_, rest)| rest.to_string());
 	let mut out = Vec::new();
-	for key in ["{} is typing...", "{} is recording audio..."] {
+	for key in ["{} is typing...", "{} people are typing...", "{} is recording audio..."] {
 		out.push(after(key));
 		out.push(after(crate::i18n::tr(key)));
 	}
@@ -1247,6 +1247,7 @@ mod tests {
 		assert_eq!(split_header("Mum (online)"), ("Mum", "online"));
 		assert_eq!(split_header("Mum (last seen today at 10:02)"), ("Mum", "last seen today at 10:02"));
 		assert_eq!(split_header("Family, Dad is typing..."), ("Family", "Dad is typing..."));
+		assert_eq!(split_header("Family, 3 people are typing..."), ("Family", "3 people are typing..."));
 		assert_eq!(split_header("Family"), ("Family", ""));
 	}
 }

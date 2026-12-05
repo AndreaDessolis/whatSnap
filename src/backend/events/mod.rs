@@ -54,31 +54,25 @@ use crate::{
 	},
 };
 
+/// The conversation header: a 1:1 chat's typing/recording or presence, or a
+/// group's name followed by who is typing or recording in it.
 pub(crate) fn format_conv_data_label(
 	chat_jid: &str,
 	chat_name: &str,
-	sender_name: &str,
+	group_activity: Option<&str>,
 	is_typing: bool,
 	is_recording: bool,
 	presence_label: Option<&str>,
 ) -> String {
-	if is_recording || is_typing {
-		let is_group = chat_jid.ends_with("@g.us");
-		if is_group {
-			let status = if is_recording {
-				crate::i18n::tr_fmt("{} is recording audio...", &[&sender_name])
-			} else {
-				crate::i18n::tr_fmt("{} is typing...", &[&sender_name])
-			};
-			format!("{chat_name}, {status}")
-		} else {
-			let status =
-				if is_recording { crate::i18n::tr("recording audio...") } else { crate::i18n::tr("typing...") };
-			format!("{chat_name} ({status})")
+	if chat_jid.ends_with("@g.us") {
+		if let Some(activity) = group_activity.filter(|a| !a.is_empty()) {
+			return format!("{chat_name}, {activity}");
 		}
-	} else {
-		presence_label.filter(|l| !l.is_empty()).map(|l| l.to_string()).unwrap_or_else(|| chat_name.to_string())
+	} else if is_recording || is_typing {
+		let status = if is_recording { crate::i18n::tr("recording audio...") } else { crate::i18n::tr("typing...") };
+		return format!("{chat_name} ({status})");
 	}
+	presence_label.filter(|l| !l.is_empty()).map(|l| l.to_string()).unwrap_or_else(|| chat_name.to_string())
 }
 
 /// A message from a "starred_messages" or "search_results" event, as the
@@ -413,7 +407,7 @@ mod conversation_messages_tests {
 		let label_online = format_conv_data_label(
 			"919876543210@s.whatsapp.net",
 			"Aman Kumar",
-			"Aman Kumar",
+			None,
 			true,
 			false,
 			Some("Aman Kumar (online)"),
@@ -423,7 +417,7 @@ mod conversation_messages_tests {
 		let label_last_seen = format_conv_data_label(
 			"919876543210@s.whatsapp.net",
 			"Aman Kumar",
-			"Aman Kumar",
+			None,
 			true,
 			false,
 			Some("Aman Kumar (last seen today at 6:19 AM)"),
@@ -436,7 +430,7 @@ mod conversation_messages_tests {
 		let label = format_conv_data_label(
 			"919876543210@s.whatsapp.net",
 			"Aman Kumar",
-			"Aman Kumar",
+			None,
 			false,
 			true,
 			Some("Aman Kumar (online)"),
@@ -449,7 +443,7 @@ mod conversation_messages_tests {
 		let label_online = format_conv_data_label(
 			"919876543210@s.whatsapp.net",
 			"Aman Kumar",
-			"Aman Kumar",
+			None,
 			false,
 			false,
 			Some("Aman Kumar (online)"),
@@ -459,7 +453,7 @@ mod conversation_messages_tests {
 		let label_last_seen = format_conv_data_label(
 			"919876543210@s.whatsapp.net",
 			"Aman Kumar",
-			"Aman Kumar",
+			None,
 			false,
 			false,
 			Some("Aman Kumar (last seen today at 6:19 AM)"),
@@ -467,25 +461,39 @@ mod conversation_messages_tests {
 		assert_eq!(label_last_seen, "Aman Kumar (last seen today at 6:19 AM)");
 
 		let label_no_presence =
-			format_conv_data_label("919876543210@s.whatsapp.net", "Aman Kumar", "Aman Kumar", false, false, None);
+			format_conv_data_label("919876543210@s.whatsapp.net", "Aman Kumar", None, false, false, None);
 		assert_eq!(label_no_presence, "Aman Kumar");
 	}
 
 	#[test]
 	fn group_chat_typing_appends_sender() {
-		let label = format_conv_data_label("123456789@g.us", "Family Group", "Aman Kumar", true, false, None);
+		let label = format_conv_data_label(
+			"123456789@g.us",
+			"Family Group",
+			Some("Aman Kumar is typing..."),
+			true,
+			false,
+			None,
+		);
 		assert_eq!(label, "Family Group, Aman Kumar is typing...");
 	}
 
 	#[test]
 	fn group_chat_recording_appends_sender() {
-		let label = format_conv_data_label("123456789@g.us", "Family Group", "Aman Kumar", false, true, None);
+		let label = format_conv_data_label(
+			"123456789@g.us",
+			"Family Group",
+			Some("Aman Kumar is recording audio..."),
+			false,
+			true,
+			None,
+		);
 		assert_eq!(label, "Family Group, Aman Kumar is recording audio...");
 	}
 
 	#[test]
 	fn group_chat_idle_shows_group_name() {
-		let label = format_conv_data_label("123456789@g.us", "Family Group", "", false, false, None);
+		let label = format_conv_data_label("123456789@g.us", "Family Group", None, true, false, None);
 		assert_eq!(label, "Family Group");
 	}
 }

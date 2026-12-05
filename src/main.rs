@@ -372,6 +372,9 @@ struct AppState {
 	// so a screen reader hears "X is typing" once per state change instead of on
 	// every composing stanza WhatsApp resends while the sender keeps typing.
 	typing_announce_state: std::collections::HashMap<String, u8>,
+	/// Who is typing or recording in each group, oldest first, so the header
+	/// and chat list can name them like WA Web.
+	typing_members: std::collections::HashMap<String, Vec<ui::chat_ui::TypingMember>>,
 	active_call_audio: Option<calls::audio::CallAudioState>,
 	active_call_video_send: Option<calls::video_send::CallVideoSendState>,
 	call_video_port: Option<u16>,
@@ -794,48 +797,25 @@ fn main() {
 			};
 			let now = std::time::Instant::now();
 			let timeout = std::time::Duration::from_secs(30);
-			let expired: Vec<String> = s
+			let mut expired: Vec<String> = s
 				.typing_timestamps
 				.iter()
-				.filter(|(_, ts)| now.duration_since(**ts) >= timeout)
+				.filter(|(jid, ts)| !jid.ends_with("@g.us") && now.duration_since(**ts) >= timeout)
 				.map(|(jid, _)| jid.clone())
 				.collect();
-			if expired.is_empty() {
-				return;
-			}
-			let selected = s.selected_chat.clone();
 			for jid in &expired {
 				s.typing_timestamps.remove(jid);
 				s.typing_announce_state.remove(jid);
 			}
-			if let Some(ref sel_jid) = selected
-				&& expired.iter().any(|j| j == sel_jid)
+			expired.extend(ui::chat_ui::prune_typing_members(&mut s));
+			if expired.is_empty() {
+				return;
+			}
+			crate::ui::chat_rows::refresh();
+			if let Some(sel_jid) = s.selected_chat.clone()
+				&& expired.contains(&sel_jid)
 			{
-				let norm_jid = if let Some((user, server)) = sel_jid.split_once('@') {
-					let base = user.split('.').next().unwrap_or(user).split(':').next().unwrap_or(user);
-					format!("{}@{}", base, server)
-				} else {
-					sel_jid.clone()
-				};
-				let chat_name = s
-					.contacts
-					.get(sel_jid)
-					.or_else(|| s.contacts.get(&norm_jid))
-					.cloned()
-					.unwrap_or_else(|| ui::contact_picker::display_name_for_jid(sel_jid));
-				let presence_label = s
-					.presence_labels
-					.get(sel_jid.as_str())
-					.or_else(|| s.presence_labels.get(&norm_jid))
-					.map(|l| l.as_str());
-				let label = backend::events::format_conv_data_label(
-					sel_jid,
-					&chat_name,
-					&chat_name,
-					false,
-					false,
-					presence_label,
-				);
+				let label = ui::chat_ui::chat_status_label(&s, &sel_jid);
 				parts_typing_timer.conversations_parts.conv_data_btn.set_label(&label);
 			}
 
@@ -1057,6 +1037,7 @@ pub(crate) fn new_app_state(
 		presence_labels: std::collections::HashMap::new(),
 		typing_timestamps: std::collections::HashMap::new(),
 		typing_announce_state: std::collections::HashMap::new(),
+		typing_members: std::collections::HashMap::new(),
 		active_call_audio: None,
 		active_call_video_send: None,
 		call_video_port: None,

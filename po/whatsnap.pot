@@ -8480,6 +8480,9 @@ msgstr ""
 msgid "{} is typing..."
 msgstr ""
 
+msgid "{} people are typing..."
+msgstr ""
+
 msgid "{} isn't on WhatsApp"
 msgstr ""
 

@@ -5116,6 +5116,9 @@ msgstr "{} enregistre un audio..."
 msgid "{} is typing..."
 msgstr "{} écrit..."
 
+msgid "{} people are typing..."
+msgstr "{} personnes écrivent..."
+
 msgid "{} (last seen {})"
 msgstr "{} (vu {})"
 

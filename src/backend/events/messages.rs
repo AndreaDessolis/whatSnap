@@ -1199,50 +1199,74 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				}
 				let is_typing = data.get("typing").and_then(|t| t.as_bool()).unwrap_or(false);
 				let is_recording = data.get("recording").and_then(|r| r.as_bool()).unwrap_or(false);
+				let new_kind: u8 = if is_recording {
+					2
+				} else if is_typing {
+					1
+				} else {
+					0
+				};
+				let is_group = chat_jid.ends_with("@g.us") && sender_jid != chat_jid;
 
-				let state_changed = {
+				let (state_changed, sender_name) = {
 					let mut s = state.borrow_mut();
-					if is_typing || is_recording {
-						s.typing_timestamps.insert(chat_jid.to_string(), std::time::Instant::now());
+					let sender_name = s
+						.contacts
+						.get(sender_jid)
+						.cloned()
+						.or_else(|| {
+							data.get("sender_name")
+								.and_then(|n| n.as_str())
+								.filter(|n| !n.is_empty())
+								.map(str::to_string)
+						})
+						.unwrap_or_else(|| display_name_for_jid(sender_jid));
+					let prev_kind = if is_group {
+						let member = crate::ui::chat_ui::TypingMember {
+							jid: sender_jid.to_string(),
+							name: sender_name.clone(),
+							kind: new_kind,
+							at: std::time::Instant::now(),
+						};
+						crate::ui::chat_ui::note_typing_member(&mut s, chat_jid, member)
 					} else {
-						s.typing_timestamps.remove(chat_jid);
-					}
-					let new_kind: u8 = if is_recording {
-						2
-					} else if is_typing {
-						1
-					} else {
-						0
+						if new_kind != 0 {
+							s.typing_timestamps.insert(chat_jid.to_string(), std::time::Instant::now());
+						} else {
+							s.typing_timestamps.remove(chat_jid);
+						}
+						let prev_kind = s.typing_announce_state.get(chat_jid).copied().unwrap_or(0);
+						if new_kind == 0 {
+							s.typing_announce_state.remove(chat_jid);
+						} else {
+							s.typing_announce_state.insert(chat_jid.to_string(), new_kind);
+						}
+						prev_kind
 					};
-					let prev_kind = s.typing_announce_state.get(chat_jid).copied().unwrap_or(0);
-					if new_kind == 0 {
-						s.typing_announce_state.remove(chat_jid);
-					} else {
-						s.typing_announce_state.insert(chat_jid.to_string(), new_kind);
-					}
-					new_kind != prev_kind
+					(new_kind != prev_kind, sender_name)
 				};
 				if state_changed {
 					crate::ui::chat_rows::refresh();
 				}
 
 				let s = state.borrow();
-				if Some(chat_jid.to_string()) == s.selected_chat {
-					let sender_name =
-						s.contacts.get(sender_jid).cloned().unwrap_or_else(|| display_name_for_jid(sender_jid));
-					if !sender_name.is_empty() {
-						let announcement = if is_recording && s.settings.announce_recording {
-							Some(crate::i18n::tr_fmt("{} is recording audio...", &[&sender_name]))
-						} else if is_typing && s.settings.announce_typing {
-							Some(crate::i18n::tr_fmt("{} is typing...", &[&sender_name]))
-						} else {
-							None
-						};
-						if let Some(ann) = announcement
-							&& state_changed
-						{
-							crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &ann);
-						}
+				if Some(chat_jid.to_string()) == s.selected_chat && !sender_name.is_empty() {
+					let announcement = if is_recording && s.settings.announce_recording {
+						Some(crate::i18n::tr_fmt("{} is recording audio...", &[&sender_name]))
+					} else if is_typing && s.settings.announce_typing {
+						Some(crate::i18n::tr_fmt("{} is typing...", &[&sender_name]))
+					} else {
+						None
+					};
+					if let Some(ann) = announcement
+						&& state_changed
+					{
+						crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &ann);
+					}
+					if is_group {
+						let label = crate::ui::chat_ui::chat_status_label(&s, chat_jid);
+						parts.conversations_parts.conv_data_btn.set_label(&label);
+					} else {
 						let norm_chat_jid = if let Some((user, server)) = chat_jid.split_once('@') {
 							let base = user.split('.').next().unwrap_or(user).split(':').next().unwrap_or(user);
 							format!("{}@{}", base, server)
@@ -1260,14 +1284,8 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							.get(chat_jid)
 							.or_else(|| s.presence_labels.get(&norm_chat_jid))
 							.map(|l| l.as_str());
-						let btn_label = format_conv_data_label(
-							chat_jid,
-							&chat_name,
-							&sender_name,
-							is_typing,
-							is_recording,
-							presence_label,
-						);
+						let btn_label =
+							format_conv_data_label(chat_jid, &chat_name, None, is_typing, is_recording, presence_label);
 						parts.conversations_parts.conv_data_btn.set_label(&btn_label);
 					}
 				}

@@ -9198,6 +9198,9 @@ msgstr "يقوم {} بمشاركة الفيديو"
 msgid "{} is typing..."
 msgstr "{} يكتب..."
 
+msgid "{} people are typing..."
+msgstr "{} أشخاص يكتبون..."
+
 msgid "{} isn't on WhatsApp"
 msgstr "{} غير موجود على واتساب"
 

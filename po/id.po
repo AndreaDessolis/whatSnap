@@ -5116,6 +5116,9 @@ msgstr "{} sedang merekam audio..."
 msgid "{} is typing..."
 msgstr "{} sedang mengetik..."
 
+msgid "{} people are typing..."
+msgstr "{} orang sedang mengetik..."
+
 msgid "{} (last seen {})"
 msgstr "{} (terakhir dilihat {})"
 

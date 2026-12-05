@@ -1817,11 +1817,18 @@ pub fn bind_input_handlers(
 				let mut art = art.clone();
 				// Someone typing, as WhatsApp shows it in place of the last
 				// message (a typing that never got its "stopped" fades out).
-				let fresh = s.typing_timestamps.get(jid).is_some_and(|t| t.elapsed().as_secs() < 25);
-				art.typing = match s.typing_announce_state.get(jid) {
-					Some(2) if fresh => Some(crate::i18n::tr("recording audio…")),
-					Some(_) if fresh => Some(crate::i18n::tr("typing…")),
-					_ => None,
+				let fresh = s
+					.typing_timestamps
+					.get(jid)
+					.is_some_and(|t| t.elapsed().as_secs() < crate::ui::chat_ui::TYPING_SHOWN_SECS);
+				art.typing = if jid.ends_with("@g.us") {
+					crate::ui::chat_ui::group_activity_status(&s, jid)
+				} else {
+					match s.typing_announce_state.get(jid) {
+						Some(2) if fresh => Some(crate::i18n::tr("recording audio…").to_string()),
+						Some(_) if fresh => Some(crate::i18n::tr("typing…").to_string()),
+						_ => None,
+					}
 				};
 				// An unsent draft, in place of the last message; typing wins.
 				if art.typing.is_none()

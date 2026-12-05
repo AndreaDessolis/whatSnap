@@ -58,7 +58,7 @@ pub(crate) struct RowArt {
 	pub icon: Option<char>,
 	pub preview: String,
 	pub ticks: Option<super::message_art::Ticks>,
-	pub typing: Option<&'static str>,
+	pub typing: Option<String>,
 	pub ring: Option<bool>,
 	/// Status rings: (updates, unseen); (0, 0) draws one plain ring.
 	pub segments: (u16, u16),
@@ -697,7 +697,7 @@ fn paint_row(dc: HDC, width: i32, height: i32, art: &RowArt, fonts: &Fonts, mut 
 		}
 	}
 
-	if let Some(typing) = art.typing {
+	if let Some(typing) = art.typing.as_deref() {
 		gdi::text(dc, fonts.body, c.accent, typing, rect(left, line2.0, line_right, line2.1), Default::default());
 		if let Some(divider) = c.divider {
 			gdi::fill(dc, rect(left, height - 1, width, height), divider);

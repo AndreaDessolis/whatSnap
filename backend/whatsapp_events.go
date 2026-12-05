@@ -2159,14 +2159,19 @@ func (acc *Account) eventHandler(evt interface{}) {
 
 		chatJID, senderJID := acc.resolveSourcePN(v.MessageSource)
 
-		acc.broadcastEvent("typing", map[string]interface{}{
+		event := map[string]interface{}{
 			"chat_jid":   chatJID.String(),
 			"sender_jid": senderJID.String(),
 			"state":      string(v.State),
 			"media":      string(v.Media),
 			"typing":     isTyping,
 			"recording":  isRecording,
-		})
+		}
+		// A group names who is typing; the UI may not know unsaved members.
+		if v.IsGroup && isComposing {
+			event["sender_name"] = acc.resolveDisplayName(senderJID)
+		}
+		acc.broadcastEvent("typing", event)
 	case *events.Presence:
 		lastSeenUnix := int64(0)
 		if !v.LastSeen.IsZero() {

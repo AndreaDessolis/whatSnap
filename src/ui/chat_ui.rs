@@ -385,6 +385,81 @@ pub(crate) fn clear_pending_reply(s: &mut AppState, parts: &WindowParts) {
 	update_composer_buttons(s, &parts.conversations_parts);
 }
 
+/// How long a received typing or recording state shows without a fresh
+/// stanza (WAWebChangePresenceHandlerAction).
+pub(crate) const TYPING_SHOWN_SECS: u64 = 25;
+
+/// One person typing or recording in a group.
+#[derive(Clone, Debug)]
+pub(crate) struct TypingMember {
+	pub jid: String,
+	pub name: String,
+	/// 1 = typing, 2 = recording audio.
+	pub kind: u8,
+	pub at: std::time::Instant,
+}
+
+/// Records a group member's chatstate (kind 0 = stopped) and keeps the chat's
+/// own typing state in step with the newest member. Returns the member's
+/// previous kind.
+pub(crate) fn note_typing_member(s: &mut AppState, chat_jid: &str, member: TypingMember) -> u8 {
+	let members = s.typing_members.entry(chat_jid.to_string()).or_default();
+	let previous = members.iter().position(|m| m.jid == member.jid).map(|i| members.remove(i).kind).unwrap_or(0);
+	if member.kind != 0 {
+		members.push(member);
+	}
+	sync_group_typing(s, chat_jid);
+	previous
+}
+
+/// Drops members whose state went stale. Returns the groups that changed.
+pub(crate) fn prune_typing_members(s: &mut AppState) -> Vec<String> {
+	let mut changed = Vec::new();
+	for (chat, members) in s.typing_members.iter_mut() {
+		let before = members.len();
+		members.retain(|m| m.at.elapsed().as_secs() < TYPING_SHOWN_SECS);
+		if members.len() != before {
+			changed.push(chat.clone());
+		}
+	}
+	for chat in &changed {
+		sync_group_typing(s, chat);
+	}
+	changed
+}
+
+fn sync_group_typing(s: &mut AppState, chat_jid: &str) {
+	match s.typing_members.get(chat_jid).and_then(|m| m.last()).map(|m| (m.at, m.kind)) {
+		Some((at, kind)) => {
+			s.typing_timestamps.insert(chat_jid.to_string(), at);
+			s.typing_announce_state.insert(chat_jid.to_string(), kind);
+		}
+		None => {
+			s.typing_members.remove(chat_jid);
+			s.typing_timestamps.remove(chat_jid);
+			s.typing_announce_state.remove(chat_jid);
+		}
+	}
+}
+
+/// What a group shows while people in it type or record, as WA Web words it
+/// (WAWebPresenceModel): the newest state wins; one typist is named, more are
+/// counted; a recording names the latest person recording.
+pub(crate) fn group_activity_status(s: &AppState, chat_jid: &str) -> Option<String> {
+	let members: Vec<&TypingMember> =
+		s.typing_members.get(chat_jid)?.iter().filter(|m| m.at.elapsed().as_secs() < TYPING_SHOWN_SECS).collect();
+	let newest = members.last()?;
+	if newest.kind == 2 {
+		return Some(crate::i18n::tr_fmt("{} is recording audio...", &[&newest.name]));
+	}
+	let typists: Vec<&&TypingMember> = members.iter().filter(|m| m.kind == 1).collect();
+	match typists.len() {
+		0 => None,
+		1 => Some(crate::i18n::tr_fmt("{} is typing...", &[&typists[0].name])),
+		n => Some(crate::i18n::tr_fmt("{} people are typing...", &[&n])),
+	}
+}
+
 pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 	let norm_jid = if let Some((user, server)) = jid.split_once('@') {
 		let base = user.split('.').next().unwrap_or(user).split(':').next().unwrap_or(user);
@@ -405,8 +480,9 @@ pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 	} else {
 		0
 	};
+	let group_activity = if jid.ends_with("@g.us") { group_activity_status(s, jid) } else { None };
 	if jid.ends_with("@g.us")
-		&& kind == 0
+		&& group_activity.is_none()
 		&& presence_label.is_none_or(|l| l.is_empty())
 		&& let Some(members) = s.group_header_members.get(jid).filter(|m| !m.is_empty())
 	{
@@ -436,7 +512,14 @@ pub(crate) fn chat_status_label(s: &AppState, jid: &str) -> String {
 			return format!("{name} ({})", crate::i18n::tr("online"));
 		}
 	}
-	crate::backend::events::format_conv_data_label(jid, &name, &name, kind == 1, kind == 2, presence_label)
+	crate::backend::events::format_conv_data_label(
+		jid,
+		&name,
+		group_activity.as_deref(),
+		kind == 1,
+		kind == 2,
+		presence_label,
+	)
 }
 
 /// A locked chat while the locked chats are hidden, with "Notify About
