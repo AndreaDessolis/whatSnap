@@ -46,6 +46,9 @@ const (
 	primaryFeatureUsernameReservationOnly = "username_reservation_only_mode"
 	primaryFeatureUsernameAccountLinking  = "username_account_linking_enabled"
 	primaryFeaturesKey                    = "primary_features"
+	// usernameCreateRefusedKey notes that WhatsApp refused (403) creating a
+	// username while the phone's feature list was unknown.
+	usernameCreateRefusedKey = "username_create_refused"
 )
 
 const (
@@ -421,6 +424,7 @@ func (acc *Account) storePrimaryFeatures(evt *events.PrimaryFeatures) {
 		log.Printf("Couldn't store the phone's feature list: %v", err)
 		return
 	}
+	acc.db.Exec(`DELETE FROM app_settings WHERE key = ?`, usernameCreateRefusedKey)
 	features, _ := acc.primaryFeatures()
 	log.Printf("Phone features: %d synced, username_supported=%v", len(evt.Flags), features[primaryFeatureUsernameSupported])
 	if features[primaryFeatureUsernameSupported] {
@@ -436,7 +440,9 @@ func (acc *Account) storePrimaryFeatures(evt *events.PrimaryFeatures) {
 func (acc *Account) usernameCreationAllowed() (allowed, readOnlyLinked bool) {
 	features, known := acc.primaryFeatures()
 	if !known {
-		return true, false
+		var refused string
+		acc.db.QueryRow(`SELECT CAST(value AS TEXT) FROM app_settings WHERE key = ?`, usernameCreateRefusedKey).Scan(&refused)
+		return refused == "", false
 	}
 	linked := features[primaryFeatureUsernameAccountLinking]
 	return features[primaryFeatureUsernameSupported] && !features[primaryFeatureUsernameReservationOnly] && !linked, linked
@@ -648,8 +654,19 @@ func (acc *Account) handleSetUsername(conn net.Conn, raw json.RawMessage) {
 		defer cancel()
 		reserved := previous.State == string(whatsmeow.UsernameStateReserved)
 		if err := acc.wa().SetUsername(ctx, name, reserved, acc.usernameSession()); err != nil {
-			log.Printf("Setting username failed (code %d): %v", whatsmeow.UsernameErrorCode(err), err)
+			code := whatsmeow.UsernameErrorCode(err)
+			log.Printf("Setting username failed (code %d): %v", code, err)
 			result["error"] = usernameErrorText(err)
+			if code == 403 && previous.Username == "" {
+				if _, known := acc.primaryFeatures(); !known {
+					// WA Web only offers creating one when the phone says
+					// usernames are supported; we offered it not knowing.
+					acc.db.Exec(`INSERT INTO app_settings (key, value) VALUES (?, '1') ON CONFLICT(key) DO UPDATE SET value=excluded.value`, usernameCreateRefusedKey)
+					result["error"] = "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
+					result["refused"] = true
+					acc.broadcastOwnUsername()
+				}
+			}
 			return
 		}
 		info := ownUsernameInfo{Username: name, Key: previous.Key}

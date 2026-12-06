@@ -113,7 +113,7 @@ static RICH_PREFIX_TEXTS: [&str; 11] = [
 ];
 
 /// Error and status messages said exactly like this.
-static BACKEND_TEXTS: [&str; 118] = [
+static BACKEND_TEXTS: [&str; 119] = [
 	"Disconnected: Logged out from primary device.",
 	"Logged out from primary device.",
 	"Disconnected: Connection lost. Attempting to reconnect...",
@@ -232,6 +232,7 @@ static BACKEND_TEXTS: [&str; 118] = [
 	"Couldn't play the sticker's sound.",
 	"Couldn't download the sticker's sound.",
 	"Only text can be scheduled on this account.",
+	"WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone.",
 ];
 
 /// "Something failed: {}" errors, the reason kept as it is.

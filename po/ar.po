@@ -10141,3 +10141,195 @@ msgstr ""
 msgid "{} reset the chat theme"
 msgstr ""
 
+msgid "&Change emoji..."
+msgstr ""
+
+msgid "&Emojis:"
+msgstr ""
+
+msgid "&Filter by reaction:"
+msgstr ""
+
+msgid "&People:"
+msgstr ""
+
+msgid "&Reactions..."
+msgstr ""
+
+msgid "&Reactions:"
+msgstr ""
+
+msgid "&Remove my reaction"
+msgstr ""
+
+msgid "&Remove reaction"
+msgstr ""
+
+msgid "&Reset to defaults"
+msgstr ""
+
+msgid "&Search emoji:"
+msgstr ""
+
+msgid ", and 1 more reaction"
+msgstr ""
+
+msgid ", and {} more reactions"
+msgstr ""
+
+msgid ", reactions: {}"
+msgstr ""
+
+msgid "1 matching emoji."
+msgstr ""
+
+msgid "1 person reacted with {}"
+msgstr ""
+
+msgid "All ({})"
+msgstr ""
+
+msgid "All reactions ({}):"
+msgstr ""
+
+msgid "Always read every person and emoji"
+msgstr ""
+
+msgid "Always read summary counts"
+msgstr ""
+
+msgid "Announce incoming reactions in the open chat"
+msgstr ""
+
+msgid "C&hange reaction"
+msgstr ""
+
+msgid "C&lear"
+msgstr ""
+
+msgid "Can't react to this message."
+msgstr ""
+
+msgid "Choose emoji for Ctrl+{}"
+msgstr ""
+
+msgid "Cleared Ctrl+{}."
+msgstr ""
+
+msgid "Click to reconnect."
+msgstr ""
+
+msgid "Computer not connected"
+msgstr ""
+
+msgid "Ctrl+1 to Ctrl+0 are on, but all 10 quick reaction keys are empty."
+msgstr ""
+
+msgid "Ctrl+{} has no quick reaction."
+msgstr ""
+
+msgid "Ctrl+{} set to {}."
+msgstr ""
+
+msgid "Ctrl+{}: (empty)"
+msgstr ""
+
+msgid "Ctrl+{}: {}"
+msgstr ""
+
+msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)"
+msgstr ""
+
+msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)..."
+msgstr ""
+
+msgid "Delete to remove"
+msgstr ""
+
+msgid "How reactions are read in chats"
+msgstr ""
+
+msgid "Link preview:"
+msgstr ""
+
+msgid "Link preview: {}Remove"
+msgstr ""
+
+msgid "Make sure your computer has an active Internet connection."
+msgstr ""
+
+msgid "No emojis matching \"{}\"."
+msgstr ""
+
+msgid "No reactions yet."
+msgstr ""
+
+msgid "People:"
+msgstr ""
+
+msgid "Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions"
+msgstr ""
+
+msgid "Quick reactions, used with Ctrl+1 to Ctrl+0 on a message:"
+msgstr ""
+
+msgid "R&eact"
+msgstr ""
+
+msgid "Re&act / Reactions..."
+msgstr ""
+
+msgid "Re&act..."
+msgstr ""
+
+msgid "React to message or see who reacted"
+msgstr ""
+
+msgid "Reaction removed. No reactions remaining."
+msgstr ""
+
+msgid "Reset quick reaction keys to defaults."
+msgstr ""
+
+msgid "See who reacted to this message"
+msgstr ""
+
+msgid "Show a View reactions button after messages in Tab order"
+msgstr ""
+
+msgid "Summary when 4 or more (Recommended)"
+msgstr ""
+
+msgid "View reactions"
+msgstr ""
+
+msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
+msgstr ""
+
+msgid "Who reacted"
+msgstr ""
+
+msgid "Who reacted ({})"
+msgstr ""
+
+msgid "recent"
+msgstr ""
+
+msgid "your reaction"
+msgstr ""
+
+msgid "{} ({}):"
+msgstr ""
+
+msgid "{} matching emojis."
+msgstr ""
+
+msgid "{} people reacted with {}"
+msgstr ""
+
+msgid "{} reactions across {} emojis"
+msgstr ""
+
+msgid "{} {} including you"
+msgstr ""
+
