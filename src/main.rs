@@ -889,6 +889,9 @@ fn main() {
 		// (or its WAL sidecar) last changed size. `db_growth_status_shown`
 		// tracks whether *we* put that fallback text up, so clearing it
 		// never clobbers some unrelated status message we don't own.
+		thread_local! {
+			static LAST_LIST_DAY: std::cell::Cell<Option<whatsnap::local_time::Date>> = const { std::cell::Cell::new(None) };
+		}
 		let history_sync_timer = Timer::new(&frame);
 		let state_history_sync_timer = state.clone();
 		let parts_history_sync_timer = parts_clone.clone();
@@ -897,6 +900,14 @@ fn main() {
 				Ok(s) => s,
 				Err(_) => return,
 			};
+
+			// Chat list times say "Today"/"Yesterday"/a weekday, so they go
+			// stale at midnight (or when the clock or time zone changes) with
+			// no new message to rebuild them.
+			let today = whatsnap::local_time::LocalTime::now().date();
+			if LAST_LIST_DAY.with(|d| d.replace(Some(today))).is_some_and(|d| d != today) {
+				let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
+			}
 
 			let now = std::time::Instant::now();
 			let active_db = platform::accounts::db_path(&s.accounts.borrow().registry.active);
