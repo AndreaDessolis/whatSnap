@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"log"
 	"net"
 	"time"
 
@@ -126,78 +127,98 @@ func (acc *Account) handleSendGroupHistory(conn net.Conn, raw json.RawMessage) {
 	if err != nil {
 		return
 	}
-	fail := func(message string) {
-		acc.sendEvent(conn, "group_history_result", map[string]interface{}{"jid": data.JID, "ok": false, "message": message})
-	}
 	go func() {
-		ctx := context.Background()
-		info, err := acc.wa().GetGroupInfo(ctx, group)
-		if err != nil {
-			fail("Couldn't load the group: " + err.Error())
+		count, problem := acc.shareGroupHistory(context.Background(), group, func(p types.GroupParticipant) bool {
+			return p.JID.String() == data.Participant
+		})
+		if problem != "" {
+			acc.sendEvent(conn, "group_history_result", map[string]interface{}{"jid": data.JID, "ok": false, "message": problem})
 			return
 		}
-		viewerAdmin := false
-		var member *types.GroupParticipant
-		for i, p := range info.Participants {
-			if acc.isParticipantMe(p) {
-				viewerAdmin = p.IsAdmin || p.IsSuperAdmin
-			}
-			if p.JID.String() == data.Participant {
-				member = &info.Participants[i]
-			}
-		}
-		if member == nil {
-			fail("They aren't in this group anymore.")
-			return
-		}
-		if !groupCanShareHistory(info, viewerAdmin) || !acc.groupHistoryMemberEligible(group, *member) {
-			fail("Message history can't be sent to them anymore. It's only for people who joined in the last 30 days and haven't had it yet.")
-			return
-		}
-		rows := acc.groupHistoryMessages(group, member.JoinTime)
-		if len(rows) == 0 {
-			fail("There are no messages from before they joined to send.")
-			return
-		}
-		me := acc.wa().Store.GetLID().ToNonAD()
-		if me.IsEmpty() {
-			me = acc.wa().Store.GetJID().ToNonAD()
-		}
-		infos := make([]*waWeb.WebMessageInfo, 0, len(rows))
-		for _, r := range rows {
-			msg := &waE2E.Message{}
-			if proto.Unmarshal(r.raw, msg) != nil {
-				continue
-			}
-			participant := r.wireSender
-			if participant == "" {
-				participant = r.sender
-			}
-			if r.fromMe {
-				participant = me.String()
-			}
-			infos = append(infos, &waWeb.WebMessageInfo{
-				Key: &waCommon.MessageKey{
-					RemoteJID:   proto.String(group.String()),
-					FromMe:      proto.Bool(r.fromMe),
-					ID:          proto.String(r.id),
-					Participant: proto.String(participant),
-				},
-				Message:          msg,
-				MessageTimestamp: proto.Uint64(uint64(r.timestamp)),
-			})
-		}
-		receiver := member.JID
-		if !member.LID.IsEmpty() {
-			receiver = member.LID
-		}
-		if err := acc.wa().SendGroupHistory(ctx, group, []types.JID{receiver}, nil, infos); err != nil {
-			fail("Couldn't send the message history: " + err.Error())
-			return
-		}
-		acc.sentGroupHistory.Store(group.String()+"|"+member.JID.String(), true)
-		acc.sendEvent(conn, "group_history_result", map[string]interface{}{"jid": data.JID, "ok": true, "count": len(infos)})
+		acc.sendEvent(conn, "group_history_result", map[string]interface{}{"jid": data.JID, "ok": true, "count": count})
 	}()
+}
+
+// shareGroupHistory sends the group's recent messages to the member match
+// picks, as WA Web's "Send message history". It returns how many were sent,
+// or why none could be.
+func (acc *Account) shareGroupHistory(ctx context.Context, group types.JID, match func(types.GroupParticipant) bool) (int, string) {
+	info, err := acc.wa().GetGroupInfo(ctx, group)
+	if err != nil {
+		return 0, "Couldn't load the group: " + err.Error()
+	}
+	viewerAdmin := false
+	var member *types.GroupParticipant
+	for i, p := range info.Participants {
+		if acc.isParticipantMe(p) {
+			viewerAdmin = p.IsAdmin || p.IsSuperAdmin
+		}
+		if match(p) {
+			member = &info.Participants[i]
+		}
+	}
+	if member == nil {
+		return 0, "They aren't in this group anymore."
+	}
+	if !groupCanShareHistory(info, viewerAdmin) || !acc.groupHistoryMemberEligible(group, *member) {
+		return 0, "Message history can't be sent to them anymore. It's only for people who joined in the last 30 days and haven't had it yet."
+	}
+	rows := acc.groupHistoryMessages(group, member.JoinTime)
+	if len(rows) == 0 {
+		return 0, "There are no messages from before they joined to send."
+	}
+	me := acc.wa().Store.GetLID().ToNonAD()
+	if me.IsEmpty() {
+		me = acc.wa().Store.GetJID().ToNonAD()
+	}
+	infos := make([]*waWeb.WebMessageInfo, 0, len(rows))
+	for _, r := range rows {
+		msg := &waE2E.Message{}
+		if proto.Unmarshal(r.raw, msg) != nil {
+			continue
+		}
+		participant := r.wireSender
+		if participant == "" {
+			participant = r.sender
+		}
+		if r.fromMe {
+			participant = me.String()
+		}
+		infos = append(infos, &waWeb.WebMessageInfo{
+			Key: &waCommon.MessageKey{
+				RemoteJID:   proto.String(group.String()),
+				FromMe:      proto.Bool(r.fromMe),
+				ID:          proto.String(r.id),
+				Participant: proto.String(participant),
+			},
+			Message:          msg,
+			MessageTimestamp: proto.Uint64(uint64(r.timestamp)),
+		})
+	}
+	receiver := member.JID
+	if !member.LID.IsEmpty() {
+		receiver = member.LID
+	}
+	if err := acc.wa().SendGroupHistory(ctx, group, []types.JID{receiver}, nil, infos); err != nil {
+		return 0, "Couldn't send the message history: " + err.Error()
+	}
+	acc.sentGroupHistory.Store(group.String()+"|"+member.JID.String(), true)
+	return len(infos), ""
+}
+
+// shareGroupHistoryWithAdded sends history to people just added or
+// approved, for WA Web's add-and-share flows; failures are only logged.
+func (acc *Account) shareGroupHistoryWithAdded(group types.JID, people []types.JID) {
+	for _, person := range people {
+		count, problem := acc.shareGroupHistory(context.Background(), group, func(p types.GroupParticipant) bool {
+			return p.JID.User == person.User || p.LID.User == person.User || p.PhoneNumber.User == person.User
+		})
+		if problem != "" {
+			log.Printf("Group history for %s in %s not sent: %s", person, group, problem)
+			continue
+		}
+		log.Printf("Group history: sent %d messages to %s in %s", count, person, group)
+	}
 }
 
 func (acc *Account) handleGetSecurityCode(conn net.Conn, raw json.RawMessage) {

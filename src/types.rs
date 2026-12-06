@@ -20,6 +20,8 @@ pub struct EarlyFlags {
 	pub poll_hide_voters: bool,
 	pub poll_edit: bool,
 	pub sound_stickers: bool,
+	/// Offer sending recent messages when adding someone from a contact card.
+	pub history_from_contact: bool,
 }
 
 impl Default for EarlyFlags {
@@ -33,6 +35,7 @@ impl Default for EarlyFlags {
 			poll_hide_voters: false,
 			poll_edit: false,
 			sound_stickers: false,
+			history_from_contact: false,
 		}
 	}
 }

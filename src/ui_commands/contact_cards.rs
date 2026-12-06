@@ -284,10 +284,21 @@ fn add_to_group(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, group: &
 	if confirm.show_modal() != wxdragon::id::ID_YES {
 		return;
 	}
+	let share_history = state.borrow().early.history_from_contact && {
+		let ask = MessageDialog::builder(
+			&parts.frame,
+			&crate::i18n::tr_fmt("Also send {} the group's recent messages?", &[&name]),
+			crate::i18n::tr("Message history"),
+		)
+		.with_style(MessageDialogStyle::YesNo | MessageDialogStyle::IconQuestion)
+		.build();
+		ask.set_yes_no_labels(crate::i18n::tr("Send history"), crate::i18n::tr("Not now"));
+		ask.show_modal() == wxdragon::id::ID_YES
+	};
 	send(
 		state,
 		"update_group_participants",
-		serde_json::json!({ "jid": group, "participants": [person], "action": "add" }),
+		serde_json::json!({ "jid": group, "participants": [person], "action": "add", "share_history": share_history }),
 	);
 	announce(parts, &crate::i18n::tr_fmt("Adding {}...", &[&name]));
 }

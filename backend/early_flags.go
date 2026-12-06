@@ -23,7 +23,26 @@ const (
 	flagChannelStatusView            = 23995 // channel_status_consumption
 	flagChannelStatusCreate          = 23994 // channel_status_creation
 	flagChatThemes                   = 26629 // wa_web_chat_themes
+	flagGroupHistorySend             = 15313 // group_history_send
+	flagGroupHistoryFromContact      = 35555 // group_history_send_adding_from_contact_message
+	flagGroupHistoryFromMention      = 35554 // group_history_send_adding_from_mention
+	flagGroupHistoryAdminApproval    = 35556 // group_history_send_admin_approval
+	flagGroupHistoryAdminDefaultOn   = 36500 // group_history_send_admin_set_default_on
 )
+
+// groupHistoryAddShareOn: WA Web offers sharing history when adding someone
+// from a contact card or a mention.
+func (acc *Account) groupHistoryAddShareOn() bool {
+	return acc.serverFlagOn(flagGroupHistorySend) &&
+		(acc.serverFlagOn(flagGroupHistoryFromContact) || acc.serverFlagOn(flagGroupHistoryFromMention))
+}
+
+// groupHistoryApprovalShareOn: approving a join request shares history, on
+// by default for admins (group_history_send_admin_set_default_on).
+func (acc *Account) groupHistoryApprovalShareOn() bool {
+	return acc.serverFlagOn(flagGroupHistorySend) && acc.serverFlagOn(flagGroupHistoryAdminApproval) &&
+		acc.serverFlagOn(flagGroupHistoryAdminDefaultOn)
+}
 
 // serverFlagOn reads a bool server flag, false when the server didn't send it.
 func (acc *Account) serverFlagOn(code int) bool {
@@ -50,13 +69,14 @@ func (acc *Account) pinsForeverEnabled() bool {
 // WA Web's own gates for them read.
 func (acc *Account) earlyFeatureFlags() map[string]interface{} {
 	return map[string]interface{}{
-		"pinMax":         acc.maxPinsPerChat(),
-		"pinForever":     acc.pinsForeverEnabled(),
-		"pinNo30Days":    acc.pinsForeverEnabled() && acc.serverFlagOn(flagPinRemove30Days),
-		"mentionAll":     acc.serverFlagOn(flagMentionEveryoneReceiver),
-		"pollEndTime":    acc.serverFlagOn(flagPollEndTimeSender),
-		"pollHideVoters": acc.serverFlagOn(flagPollHideVotersSender),
-		"pollEdit":       acc.serverFlagOn(flagPollCreatorEdit),
-		"soundStickers":  acc.serverFlagOn(flagSoundStickers) && acc.serverFlagOn(flagSoundStickerPlayback),
+		"pinMax":             acc.maxPinsPerChat(),
+		"pinForever":         acc.pinsForeverEnabled(),
+		"pinNo30Days":        acc.pinsForeverEnabled() && acc.serverFlagOn(flagPinRemove30Days),
+		"mentionAll":         acc.serverFlagOn(flagMentionEveryoneReceiver),
+		"pollEndTime":        acc.serverFlagOn(flagPollEndTimeSender),
+		"pollHideVoters":     acc.serverFlagOn(flagPollHideVotersSender),
+		"pollEdit":           acc.serverFlagOn(flagPollCreatorEdit),
+		"historyFromContact": acc.serverFlagOn(flagGroupHistorySend) && acc.serverFlagOn(flagGroupHistoryFromContact),
+		"soundStickers":      acc.serverFlagOn(flagSoundStickers) && acc.serverFlagOn(flagSoundStickerPlayback),
 	}
 }

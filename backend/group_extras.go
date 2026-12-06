@@ -79,11 +79,19 @@ func (acc *Account) handleAnswerJoinRequests(conn net.Conn, raw json.RawMessage)
 			return
 		}
 		failed := 0
+		var approved []types.JID
 		for _, r := range results {
 			if r.Error != 0 {
 				failed++
+			} else if data.Approve {
+				approved = append(approved, r.JID)
 			}
 		}
+		defer func() {
+			if len(approved) > 0 && acc.groupHistoryApprovalShareOn() {
+				acc.shareGroupHistoryWithAdded(jid, approved)
+			}
+		}()
 		acc.sendEvent(conn, "join_requests_answered", map[string]interface{}{
 			"jid": data.JID, "approve": data.Approve, "count": len(people) - failed, "failed": failed,
 		})

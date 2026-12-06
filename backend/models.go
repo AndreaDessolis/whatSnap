@@ -184,6 +184,9 @@ type UpdateGroupParticipantsData struct {
 	JID          string   `json:"jid"`
 	Participants []string `json:"participants"`
 	Action       string   `json:"action"`
+	// ShareHistory sends the new members recent messages after the add
+	// (WA Web's add from a contact card or a mention).
+	ShareHistory bool `json:"share_history"`
 }
 
 type SetGroupNameData struct {

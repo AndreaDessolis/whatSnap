@@ -284,8 +284,10 @@ func (acc *Account) handleUpdateGroupParticipants(raw json.RawMessage) {
 		}
 		var failed []string
 		var pendingInvite bool
+		var added []types.JID
 		for _, p := range results {
 			if p.Error == 0 {
+				added = append(added, p.JID)
 				continue
 			}
 			if data.Action == "add" && p.AddRequest != nil {
@@ -301,6 +303,9 @@ func (acc *Account) handleUpdateGroupParticipants(raw json.RawMessage) {
 			acc.broadcastEvent("error", map[string]string{"message": "Couldn't update participant(s): " + strings.Join(failed, ", ")})
 		}
 		acc.broadcastEvent("group_updated", map[string]interface{}{"jid": data.JID})
+		if data.Action == "add" && data.ShareHistory && len(added) > 0 && acc.groupHistoryAddShareOn() {
+			acc.shareGroupHistoryWithAdded(jid, added)
+		}
 	}()
 }
 
