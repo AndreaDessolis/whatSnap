@@ -50,8 +50,13 @@ func (acc *Account) pinsForeverEnabled() bool {
 // WA Web's own gates for them read.
 func (acc *Account) earlyFeatureFlags() map[string]interface{} {
 	return map[string]interface{}{
-		"pinMax":      acc.maxPinsPerChat(),
-		"pinForever":  acc.pinsForeverEnabled(),
-		"pinNo30Days": acc.pinsForeverEnabled() && acc.serverFlagOn(flagPinRemove30Days),
+		"pinMax":         acc.maxPinsPerChat(),
+		"pinForever":     acc.pinsForeverEnabled(),
+		"pinNo30Days":    acc.pinsForeverEnabled() && acc.serverFlagOn(flagPinRemove30Days),
+		"mentionAll":     acc.serverFlagOn(flagMentionEveryoneReceiver),
+		"pollEndTime":    acc.serverFlagOn(flagPollEndTimeSender),
+		"pollHideVoters": acc.serverFlagOn(flagPollHideVotersSender),
+		"pollEdit":       acc.serverFlagOn(flagPollCreatorEdit),
+		"soundStickers":  acc.serverFlagOn(flagSoundStickers) && acc.serverFlagOn(flagSoundStickerPlayback),
 	}
 }

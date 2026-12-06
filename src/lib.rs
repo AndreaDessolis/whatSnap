@@ -247,7 +247,10 @@ pub fn friendly_preview_text(text: &str) -> String {
 	}
 	if let Some(rest) = text.strip_prefix("[Sticker]") {
 		let rest = rest.trim();
-		let sticker = i18n::tr("Sticker");
+		let (sticker, rest) = match rest.strip_prefix(SOUND_STICKER_MARK) {
+			Some(after) => (i18n::tr("Sound sticker"), after.trim()),
+			None => (i18n::tr("Sticker"), rest),
+		};
 		return if rest.is_empty() { sticker.to_string() } else { format!("{sticker}: {rest}") };
 	}
 	if let Some(rest) = text.strip_prefix("[Quiz]") {
@@ -1289,6 +1292,9 @@ impl AttachKind {
 pub const POLL_MAX_QUESTION_CHARS: usize = 255;
 pub const POLL_MAX_OPTION_CHARS: usize = 100;
 pub const POLL_MAX_OPTIONS: usize = 12;
+
+/// Follows "[Sticker]" in a sound sticker's text (the backend's soundStickerMark).
+pub const SOUND_STICKER_MARK: &str = "(sound)";
 
 pub fn validate_poll(question: &str, options_text: &str) -> Result<Vec<String>, &'static str> {
 	let question = question.trim();

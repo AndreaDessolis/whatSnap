@@ -19,6 +19,7 @@ pub struct EarlyFlags {
 	pub poll_end_time: bool,
 	pub poll_hide_voters: bool,
 	pub poll_edit: bool,
+	pub sound_stickers: bool,
 }
 
 impl Default for EarlyFlags {
@@ -31,6 +32,7 @@ impl Default for EarlyFlags {
 			poll_end_time: false,
 			poll_hide_voters: false,
 			poll_edit: false,
+			sound_stickers: false,
 		}
 	}
 }

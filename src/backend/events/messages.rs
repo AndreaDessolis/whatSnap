@@ -1474,6 +1474,16 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				crate::ui::thumbnails::on_waveforms(data);
 			}
 		}
+		"sound_sticker" => {
+			if let Some(data) = val.get("data") {
+				let path = data.get("path").and_then(|v| v.as_str()).unwrap_or("");
+				let loops = data.get("loops").and_then(|v| v.as_u64()).unwrap_or(3) as u32;
+				if !path.is_empty() {
+					let device = state.borrow().settings.output_device_name.clone();
+					crate::audio::play_sound_sticker(path, loops, device);
+				}
+			}
+		}
 		"poll_details" => {
 			if let Some(data) = val.get("data") {
 				crate::ui_commands::polls::show_poll_vote_dialog(state, parts, data);

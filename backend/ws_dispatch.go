@@ -553,6 +553,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleSendContacts(conn, cmd.Data)
 	case "send_poll":
 		acc.handleSendPoll(conn, cmd.Data)
+	case "play_sound_sticker":
+		acc.handlePlaySoundSticker(conn, cmd.Data)
 	case "get_poll":
 		acc.handleGetPoll(conn, cmd.Data)
 	case "send_poll_vote":

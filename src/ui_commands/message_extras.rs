@@ -17,6 +17,7 @@ const VIEW_CONTACT: i32 = 3406;
 const MESSAGE_CONTACT: i32 = 3407;
 const DOWNLOAD_CONTACT: i32 = 3408;
 const EDIT_POLL: i32 = 3409;
+const PLAY_SOUND: i32 = 3410;
 
 /// WA Web's pin lengths; 0 is "Never" (pinned_messages_infinite_sender_enabled).
 const PIN_CHOICES: &[(&str, u32)] =
@@ -126,6 +127,16 @@ pub(crate) fn append_message_actions(
 			);
 		}
 	}
+	if s.early.sound_stickers
+		&& m.text.strip_prefix("[Sticker]").is_some_and(|r| r.trim_start().starts_with(whatsnap::SOUND_STICKER_MARK))
+	{
+		menu.append(
+			PLAY_SOUND,
+			crate::i18n::tr("Play &sound"),
+			crate::i18n::tr("Play this sound sticker's sound"),
+			ItemKind::Normal,
+		);
+	}
 	if m.media_type == "sticker" {
 		if m.sticker_favorite {
 			menu.append(
@@ -190,6 +201,7 @@ pub(crate) fn handle_message_action(
 			data["keep"] = (id == KEEP).into();
 			send(state, "keep_message", data);
 		}
+		PLAY_SOUND => send(state, "play_sound_sticker", serde_json::json!({ "message_id": msg.id })),
 		EDIT_POLL => {
 			let current = poll_question(&msg.text);
 			let dialog = TextEntryDialog::builder(

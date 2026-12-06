@@ -189,11 +189,15 @@ func stickerText(sticker *waE2E.StickerMessage) string {
 	if sticker == nil {
 		return "[Sticker]"
 	}
+	prefix := "[Sticker]"
+	if sticker.GetAudioMessage() != nil {
+		prefix = "[Sticker] " + soundStickerMark
+	}
 	desc := stickerDescription(sticker)
 	if desc == "Sticker" {
-		return "[Sticker]"
+		return prefix
 	}
-	return "[Sticker] " + desc
+	return prefix + " " + desc
 }
 
 func stickerHash(sticker *waE2E.StickerMessage) string {

@@ -154,6 +154,20 @@ pub(crate) fn play_message_tone(tone: u8, file: &str, sounds_enabled: bool, outp
 	}
 }
 
+/// Plays a sound sticker's audio `loops` times, as WA Web does when one is
+/// opened; playing another stops it.
+pub(crate) fn play_sound_sticker(path: &str, loops: u32, output_device_name: Option<String>) {
+	let path = path.to_string();
+	play_preview(output_device_name, move |sink| {
+		for _ in 0..loops.clamp(1, 10) {
+			match sound_file::open(&path) {
+				Some(sound) => sink.append(sound),
+				None => break,
+			}
+		}
+	});
+}
+
 /// Plays a tone picked in a tone list, stopping the one picked before.
 pub(crate) fn preview_message_tone(tone: u8, file: &str, output_device_name: Option<String>) {
 	match message_tone(tone, file) {

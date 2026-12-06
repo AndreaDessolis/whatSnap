@@ -224,6 +224,10 @@ func unwrapMessage(msg *waE2E.Message) *waE2E.Message {
 			msg = msg.GetPollCreationMessageV4().GetMessage()
 			continue
 		}
+		if msg.GetAudioStickerMessage() != nil && msg.GetAudioStickerMessage().GetMessage() != nil {
+			msg = msg.GetAudioStickerMessage().GetMessage()
+			continue
+		}
 		if msg.GetLottieStickerMessage() != nil && msg.GetLottieStickerMessage().GetMessage() != nil {
 			msg = msg.GetLottieStickerMessage().GetMessage()
 			continue
