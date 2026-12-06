@@ -9745,3 +9745,138 @@ msgstr ""
 msgid "{} set the username @{}"
 msgstr ""
 
+msgid "&Ends:"
+msgstr ""
+
+msgid "Also send {} the group's recent messages?"
+msgstr ""
+
+msgid "Change this poll's question for everyone"
+msgstr ""
+
+msgid "Couldn't download the sticker's sound."
+msgstr ""
+
+msgid "Couldn't play the sticker's sound."
+msgstr ""
+
+msgid "Don't end"
+msgstr ""
+
+msgid "Edit poll &question..."
+msgstr ""
+
+msgid "Edit poll question"
+msgstr ""
+
+msgid "Everyone (@all)"
+msgstr ""
+
+msgid "Hide voter names"
+msgstr ""
+
+msgid "In 1 hour"
+msgstr ""
+
+msgid "In 24 hours"
+msgstr ""
+
+msgid "In 3 days"
+msgstr ""
+
+msgid "In 7 days"
+msgstr ""
+
+msgid "In 8 hours"
+msgstr ""
+
+msgid "Message history"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Mute @a&ll mentions"
+msgstr ""
+
+msgid "Never expires"
+msgstr ""
+
+msgid "New question:"
+msgstr ""
+
+msgid "Not now"
+msgstr ""
+
+msgid "Only text can be scheduled on this account."
+msgstr ""
+
+msgid "Only the person who made a poll can edit it."
+msgstr ""
+
+msgid "Play &sound"
+msgstr ""
+
+msgid "Play this sound sticker's sound"
+msgstr ""
+
+msgid "Polls can only be edited for 15 minutes after they're sent."
+msgstr ""
+
+msgid "Sc&hedule..."
+msgstr ""
+
+msgid "Schedule photo or video"
+msgstr ""
+
+msgid "Scheduling..."
+msgstr ""
+
+msgid "Send history"
+msgstr ""
+
+msgid "Sound sticker"
+msgstr ""
+
+msgid "Sound stickers can't be played on this account yet."
+msgstr ""
+
+msgid "The poll needs a question."
+msgstr ""
+
+msgid "The poll question is too long."
+msgstr ""
+
+msgid "This poll can't be edited here."
+msgstr ""
+
+msgid "This poll has ended, so it can't be edited."
+msgstr ""
+
+msgid "This poll has ended."
+msgstr ""
+
+msgid "This sticker has no sound."
+msgstr ""
+
+msgid "Unmute @a&ll mentions"
+msgstr ""
+
+msgid "WhatsApp hasn't turned on editing polls for your account."
+msgstr ""
+
+msgid "Whether messages that mention everyone with @all still notify you in this muted group"
+msgstr ""
+
+msgid "You changed the chat theme"
+msgstr ""
+
+msgid "You reset the chat theme"
+msgstr ""
+
+msgid "{} changed the chat theme"
+msgstr ""
+
+msgid "{} reset the chat theme"
+msgstr ""
+

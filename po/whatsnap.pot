@@ -245,6 +245,9 @@ msgstr ""
 msgid "&End Call"
 msgstr ""
 
+msgid "&Ends:"
+msgstr ""
+
 msgid "&Event"
 msgstr ""
 
@@ -773,10 +776,16 @@ msgstr ""
 msgid "24 Hours"
 msgstr ""
 
+msgid "24 hours"
+msgstr ""
+
 msgid "24-hour (14:30)"
 msgstr ""
 
 msgid "30 Minutes"
+msgstr ""
+
+msgid "30 days"
 msgstr ""
 
 msgid "30 seconds"
@@ -801,6 +810,9 @@ msgid "50 items"
 msgstr ""
 
 msgid "7 Days"
+msgstr ""
+
+msgid "7 days"
 msgstr ""
 
 msgid "8 Hours"
@@ -1029,6 +1041,9 @@ msgid "Already blocked"
 msgstr ""
 
 msgid "Also save to my phone's WhatsApp contacts"
+msgstr ""
+
+msgid "Also send {} the group's recent messages?"
 msgstr ""
 
 msgid "Always show the Locked Chats button, even when locked chats are hidden on the phone"
@@ -1644,6 +1659,9 @@ msgid "Change the channel's name and description"
 msgstr ""
 
 msgid "Change the tag shown next to your name in this group"
+msgstr ""
+
+msgid "Change this poll's question for everyone"
 msgstr ""
 
 msgid "Changing the channel picture..."
@@ -2300,6 +2318,9 @@ msgstr ""
 msgid "Couldn't delete the status: {}"
 msgstr ""
 
+msgid "Couldn't download the sticker's sound."
+msgstr ""
+
 msgid "Couldn't find message"
 msgstr ""
 
@@ -2403,6 +2424,9 @@ msgid "Couldn't open this invite link: {}"
 msgstr ""
 
 msgid "Couldn't pin: {}"
+msgstr ""
+
+msgid "Couldn't play the sticker's sound."
 msgstr ""
 
 msgid "Couldn't react to the status: {}"
@@ -2828,6 +2852,9 @@ msgstr ""
 msgid "Don't allow messages forwarded many times"
 msgstr ""
 
+msgid "Don't end"
+msgstr ""
+
 msgid "Don't let in"
 msgstr ""
 
@@ -2922,6 +2949,12 @@ msgid "Edit member &tag"
 msgstr ""
 
 msgid "Edit message"
+msgstr ""
+
+msgid "Edit poll &question..."
+msgstr ""
+
+msgid "Edit poll question"
 msgstr ""
 
 msgid "Edited "
@@ -3042,6 +3075,9 @@ msgid "Events can't be posted in channels."
 msgstr ""
 
 msgid "Everyone"
+msgstr ""
+
+msgid "Everyone (@all)"
 msgstr ""
 
 msgid "Exit fullscreen"
@@ -3476,6 +3512,9 @@ msgstr ""
 msgid "Hide phone numbers in groups: show Unknown member for people with no saved name or profile name"
 msgstr ""
 
+msgid "Hide voter names"
+msgstr ""
+
 msgid "High Contrast was turned on or off in Windows. Restart whatSnap now so its colours follow?"
 msgstr ""
 
@@ -3510,6 +3549,21 @@ msgid "Iceland"
 msgstr ""
 
 msgid "Ignore"
+msgstr ""
+
+msgid "In 1 hour"
+msgstr ""
+
+msgid "In 24 hours"
+msgstr ""
+
+msgid "In 3 days"
+msgstr ""
+
+msgid "In 7 days"
+msgstr ""
+
+msgid "In 8 hours"
 msgstr ""
 
 msgid "In group call with"
@@ -4181,6 +4235,9 @@ msgstr ""
 msgid "Message from {} ({})"
 msgstr ""
 
+msgid "Message history"
+msgstr ""
+
 msgid "Message history sent to {}: {}."
 msgstr ""
 
@@ -4340,7 +4397,13 @@ msgstr ""
 msgid "Mozambique"
 msgstr ""
 
+msgid "Music"
+msgstr ""
+
 msgid "Mute"
+msgstr ""
+
+msgid "Mute @a&ll mentions"
 msgstr ""
 
 msgid "Mute microphone"
@@ -4430,6 +4493,9 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
+msgid "Never expires"
+msgstr ""
+
 msgid "Never mark this word again"
 msgstr ""
 
@@ -4479,6 +4545,9 @@ msgid "New participants will wait until you let them in."
 msgstr ""
 
 msgid "New people now wait for you to let them in."
+msgstr ""
+
+msgid "New question:"
 msgstr ""
 
 msgid "New reaction"
@@ -4694,6 +4763,9 @@ msgstr ""
 msgid "Not in your contacts"
 msgstr ""
 
+msgid "Not now"
+msgstr ""
+
 msgid "Not on WhatsApp or query failed"
 msgstr ""
 
@@ -4791,6 +4863,12 @@ msgid "Only contacts can be blocked."
 msgstr ""
 
 msgid "Only group admins can see this group's invite link."
+msgstr ""
+
+msgid "Only text can be scheduled on this account."
+msgstr ""
+
+msgid "Only the person who made a poll can edit it."
 msgstr ""
 
 msgid "Only this channel's admins can post in it."
@@ -5123,6 +5201,9 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
+msgid "Play &sound"
+msgstr ""
+
 msgid "Play next status update automatically"
 msgstr ""
 
@@ -5136,6 +5217,9 @@ msgid "Play the message sound but show no notification"
 msgstr ""
 
 msgid "Play the next voice message automatically"
+msgstr ""
+
+msgid "Play this sound sticker's sound"
 msgstr ""
 
 msgid "Play voice message"
@@ -5166,6 +5250,9 @@ msgid "Poland"
 msgstr ""
 
 msgid "Poll"
+msgstr ""
+
+msgid "Polls can only be edited for 15 minutes after they're sent."
 msgstr ""
 
 msgid "Polo Blue"
@@ -5909,6 +5996,9 @@ msgstr ""
 msgid "Sc&hedule Message..."
 msgstr ""
 
+msgid "Sc&hedule..."
+msgstr ""
+
 msgid "Sc&heduled messages..."
 msgstr ""
 
@@ -5916,6 +6006,9 @@ msgid "Scan this QR Code with WhatsApp:"
 msgstr ""
 
 msgid "Schedule message"
+msgstr ""
+
+msgid "Schedule photo or video"
 msgstr ""
 
 msgid "Scheduled Messa&ges..."
@@ -5940,6 +6033,9 @@ msgid "Scheduled messages: none"
 msgstr ""
 
 msgid "Scheduling message..."
+msgstr ""
+
+msgid "Scheduling..."
 msgstr ""
 
 msgid "Scorpion"
@@ -6201,6 +6297,9 @@ msgid "Send audio files to play in the chat"
 msgstr ""
 
 msgid "Send call link"
+msgstr ""
+
+msgid "Send history"
 msgstr ""
 
 msgid "Send invite link"
@@ -6480,6 +6579,12 @@ msgid "Sound on"
 msgstr ""
 
 msgid "Sound only, no notification"
+msgstr ""
+
+msgid "Sound sticker"
+msgstr ""
+
+msgid "Sound stickers can't be played on this account yet."
 msgstr ""
 
 msgid "South Africa"
@@ -6908,6 +7013,12 @@ msgstr ""
 msgid "The pairing code expired. Ask for a new one to try again."
 msgstr ""
 
+msgid "The poll needs a question."
+msgstr ""
+
+msgid "The poll question is too long."
+msgstr ""
+
 msgid "The question is too long. Polls allow up to 255 characters."
 msgstr ""
 
@@ -7055,13 +7166,25 @@ msgstr ""
 msgid "This photo couldn't be shown."
 msgstr ""
 
+msgid "This poll can't be edited here."
+msgstr ""
+
 msgid "This poll can't be opened here."
+msgstr ""
+
+msgid "This poll has ended, so it can't be edited."
+msgstr ""
+
+msgid "This poll has ended."
 msgstr ""
 
 msgid "This poll hasn't finished loading from the channel."
 msgstr ""
 
 msgid "This post hasn't finished loading from the channel."
+msgstr ""
+
+msgid "This sticker has no sound."
 msgstr ""
 
 msgid "This username is available."
@@ -7299,6 +7422,9 @@ msgid "Unlocked chat {}."
 msgstr ""
 
 msgid "Unmute"
+msgstr ""
+
+msgid "Unmute @a&ll mentions"
 msgstr ""
 
 msgid "Unmute microphone"
@@ -7700,6 +7826,9 @@ msgstr ""
 msgid "WhatsApp hasn't shared this person's phone number, so they can't be saved as a contact."
 msgstr ""
 
+msgid "WhatsApp hasn't turned on editing polls for your account."
+msgstr ""
+
 msgid "WhatsApp hasn't turned on pinning channel posts for your account yet."
 msgstr ""
 
@@ -7725,6 +7854,9 @@ msgid "When a message comes in"
 msgstr ""
 
 msgid "When someone calls"
+msgstr ""
+
+msgid "Whether messages that mention everyone with @all still notify you in this muted group"
 msgstr ""
 
 msgid "Which answer is correct?"
@@ -7836,6 +7968,9 @@ msgid "You can't send messages to this group because you're no longer a member."
 msgstr ""
 
 msgid "You cannot send messages to this chat."
+msgstr ""
+
+msgid "You changed the chat theme"
 msgstr ""
 
 msgid "You changed the group description"
@@ -7956,6 +8091,9 @@ msgid "You removed {}"
 msgstr ""
 
 msgid "You removed {} as group admin"
+msgstr ""
+
+msgid "You reset the chat theme"
 msgstr ""
 
 msgid "You reset this group's invite link"
@@ -8576,6 +8714,9 @@ msgstr ""
 msgid "{} bytes"
 msgstr ""
 
+msgid "{} changed the chat theme"
+msgstr ""
+
 msgid "{} changed the group description"
 msgstr ""
 
@@ -8862,6 +9003,9 @@ msgid "{} removed {}"
 msgstr ""
 
 msgid "{} removed {} as group admin"
+msgstr ""
+
+msgid "{} reset the chat theme"
 msgstr ""
 
 msgid "{} reset this group's invite link"

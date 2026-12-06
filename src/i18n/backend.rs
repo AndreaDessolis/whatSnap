@@ -20,7 +20,7 @@ static SYSTEM_TEXTS: [&str; 9] = [
 
 /// "{name} did something" notices, as (when WhatsApp names you, when it names
 /// someone else). Checked in order, by the text after "{}".
-static WHO_DID_TEXTS: [(&str, &str); 26] = [
+static WHO_DID_TEXTS: [(&str, &str); 28] = [
 	("You deleted this group's icon", "{} deleted this group's icon"),
 	("You changed this group's icon", "{} changed this group's icon"),
 	("You turned off disappearing messages.", "{} turned off disappearing messages."),
@@ -65,6 +65,8 @@ static WHO_DID_TEXTS: [(&str, &str); 26] = [
 	("You removed options from a poll", "{} removed options from a poll"),
 	("You removed an option that was added to a poll", "{} removed an option that was added to a poll"),
 	("You shared recent message history", "{} shared recent message history"),
+	("You changed the chat theme", "{} changed the chat theme"),
+	("You reset the chat theme", "{} reset the chat theme"),
 ];
 
 /// "{name} ..." notices that never start with "You".
@@ -111,7 +113,7 @@ static RICH_PREFIX_TEXTS: [&str; 11] = [
 ];
 
 /// Error and status messages said exactly like this.
-static BACKEND_TEXTS: [&str; 105] = [
+static BACKEND_TEXTS: [&str; 118] = [
 	"Disconnected: Logged out from primary device.",
 	"Logged out from primary device.",
 	"Disconnected: Connection lost. Attempting to reconnect...",
@@ -217,6 +219,19 @@ static BACKEND_TEXTS: [&str; 105] = [
 	"Too many attempts. Try again later.",
 	"This account can't be reached with their key right now. Please try again later or contact them by phone number.",
 	"Couldn't check this username. Try again.",
+	"This poll has ended.",
+	"WhatsApp hasn't turned on editing polls for your account.",
+	"Only the person who made a poll can edit it.",
+	"The poll needs a question.",
+	"The poll question is too long.",
+	"This poll has ended, so it can't be edited.",
+	"Polls can only be edited for 15 minutes after they're sent.",
+	"This poll can't be edited here.",
+	"This sticker has no sound.",
+	"Sound stickers can't be played on this account yet.",
+	"Couldn't play the sticker's sound.",
+	"Couldn't download the sticker's sound.",
+	"Only text can be scheduled on this account.",
 ];
 
 /// "Something failed: {}" errors, the reason kept as it is.

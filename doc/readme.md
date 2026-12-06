@@ -22,7 +22,8 @@ You use whatSnap at your own risk. If you can't afford to lose your WhatsApp acc
   - Replies, forwarding, editing, deleting, reactions, and stars.
   - Photos, videos, audio files, documents, contacts (open a contact someone sends you to message or save them), stickers, and sending view once media. Like WhatsApp Web, view once messages you receive can only be opened on your phone.
   - Voice messages, which you can pause while you record. whatSnap can remove background noise from them.
-  - Polls, quizzes, and events.
+  - Polls, quizzes, and events. Polls can end at a set time, hide who voted, and have their question edited, when WhatsApp turns these on for your account.
+  - Sound stickers, shared songs, and the recent messages a member shares with you when they add you to a group.
   - Mentions, link previews, and disappearing messages.
   - Replies from Meta AI. whatSnap shows them as plain text without markdown symbols, and announces a reply once Meta AI finishes writing it.
 - Voice and video calls, in one to one chats and in groups:
@@ -62,6 +63,17 @@ whatSnap installs an update only when its signature is correct. A portable copy 
 
 ## Server flags
 WhatsApp turns new features on account by account, using feature flags its server sends to each linked device. To see them, use `Help -> Export Server Flags...` and choose where to save the text file. The file lists the flags that differ from WhatsApp Web's defaults first, so features your account got early stand out. Then come flags WhatsApp Web doesn't know yet, then the ones that match the defaults.
+
+whatSnap follows these flags like WhatsApp Web does. When WhatsApp turns them on for your account, you get:
+
+- Up to 4 pinned messages in a chat instead of 3, and a `Never expires` choice when you pin.
+- `@all` in groups, to mention everyone. Type `@` and pick `Everyone (@all)`. In a big group only admins can do this. In a muted group, `Mute @all mentions` in the chat list's context menu stops `@all` from alerting you.
+- Member tags next to the sender's name in groups, for example `Ana (Organizer)`.
+- Poll end times and hidden voter names. See Polls below.
+- Sound stickers. A sound sticker reads as `Sound sticker`, and `Play sound` in its actions menu plays its sound three times, as WhatsApp does.
+- Scheduling photos and videos. See Scheduled Messages below.
+- Status updates from the channels you follow, in the Status section.
+- Chat themes. A chat's theme from WhatsApp colours your own messages and the chat background. Screen readers read the chat the same as before.
 
 ## Linking Your Phone
 The first time you start whatSnap, it asks you to link your phone. There are two ways:
@@ -237,7 +249,7 @@ While a voice message plays, `Left Arrow` and `J` go back 5 seconds, and `Right 
 
 To stop a voice message, press `Shift+Space`. The next time you play it, it starts from the beginning. When you close the chat or open another chat, the voice message stops too.
 
-The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Reply privately`, `Forward...`, `Edit`, `Delete`, `React...`, `Reactions...`, `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, `Open in maps`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. `Reactions...` lists who reacted and with what, with the count of each emoji first. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
+The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Reply privately`, `Forward...`, `Edit`, `Delete`, `React...`, `Reactions...`, `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, `Open in maps`, `Play sound`, `Edit poll question...`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. `Reactions...` lists who reacted and with what, with the count of each emoji first. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
 
 ### Locations
 A location shows its place name and address when it has them. Press `Enter` on it, or use `Open in maps` in its actions menu, to open it in Google Maps, like WhatsApp Web. Like WhatsApp Web, a live location can only be followed on your phone; whatSnap opens the place where the sharing started.
@@ -252,7 +264,7 @@ A contact with just a name and one number is a single line. Otherwise the list s
 - `Copy` copies the selected number, address, or name.
 - `Save Contact` opens the contact form with the name and number filled in, so you can save the person to your contacts. If they are already saved, the button is `Edit Contact`. It needs a WhatsApp number in the contact.
 - `View Business` is there for a business contact. It opens the chat and the business info.
-- `Add to Group` is there in a group where you are an admin and the person isn't a member yet. It asks before it adds them.
+- `Add to Group` is there in a group where you are an admin and the person isn't a member yet. It asks before it adds them. When WhatsApp turns this on for your account, it then asks whether to also send them the group's recent messages.
 
 Only numbers that the sender's phone marked as WhatsApp numbers can be messaged, as in WhatsApp Web. Other numbers are only listed.
 
@@ -293,7 +305,15 @@ Press `Add attachment`, or `Alt+A` like in WA Web, to open a menu:
 - `Event`
 - `Sticker`
 
-Before you send, you can add a caption and more files. To send a photo or video that can be opened only once, select `View once`.
+Before you send, you can add a caption and more files. To send a photo or video that can be opened only once, select `View once`. With one photo or video, `Schedule...` sends it later instead, when WhatsApp lets your account schedule photos and videos.
+
+### Polls
+`Add attachment -> Poll` opens the `Create poll` dialog. Type the question and the options, one per line. `Allow multiple answers` is on by default. `Quiz` makes a quiz with one correct answer. When WhatsApp turns them on for your account, two more choices appear, except in channels and quizzes:
+
+- `Hide voter names`: people see the vote counts but not who voted.
+- `Ends:` stops the poll from taking votes after 1 hour, 8 hours, 24 hours, 3 days, or 7 days. In a chat with disappearing messages, the poll has to end before it disappears.
+
+When a poll has ended, `V` says "This poll has ended." Polls that other people send say when they end, and options that other people add to a poll are listed with who added them. For 15 minutes after you send a poll, `Edit poll question...` in its actions menu changes the question for everyone, when WhatsApp lets your account edit polls.
 
 You can also paste files with `Ctrl+V` in the message box or the Messages list. A screenshot (`Print Screen` or `Windows+Shift+S`) or a picture copied with "Copy image" pastes the same way, as a PNG named after the date and time. When you copy text that comes with a picture of itself, as Word does, `Ctrl+V` pastes the text.
 
@@ -335,7 +355,8 @@ Like in WhatsApp Web, you can write a message now and have WhatsApp send it late
 - `Conversation -> Scheduled Messages...` (`Ctrl+Shift+K`) lists the chat's scheduled messages, with when each one will be sent. Select one and use `Send now`, `Delete` (or the `Delete` key) to unschedule it, or `Copy text`. A message that failed to send says `Did not send`.
 - A chat can have up to 30 scheduled messages waiting. In groups, people who join after you schedule a message will not get it.
 - Messages that other people schedule show up in the chat when WhatsApp sends them.
-- whatSnap schedules text messages only. If WhatsApp hasn't turned scheduling on for your account, whatSnap says so, and hides the menu items when WhatsApp says the feature is off.
+- If WhatsApp lets your account schedule photos and videos, attach one photo or video and press `Schedule...` in the attachment dialog. The caption is optional.
+- If WhatsApp hasn't turned scheduling on for your account, whatSnap says so, and hides the menu items when WhatsApp says the feature is off.
 
 ### Overview Tab
 Contact Info (`Alt+I` in a one-to-one chat) and Group Info both open on an `Overview` tab, the first tab, like the info page of WhatsApp Web. In a group it starts with the `Group name` and `Group description` fields, a `Save name and description` button, and the `Change group photo...` and `Remove group photo...` buttons. If only admins can edit the group info and you are not an admin, the two fields are read only and the buttons are hidden. Then comes a short summary of the chat and only the items that fit this chat:
@@ -408,6 +429,8 @@ Press `Enter` on a row to open the status viewer. The viewer starts at the first
 | `Escape` | Close the viewer. |
 
 In the viewer, you can like, reply, react, open the chat, and mute the person. `Like` sends a green heart that only the person who posted the update sees, the same as the like button of WhatsApp Web. The other emoji send a reply to the person's chat. For your own updates, you can see who viewed them and delete them. The context menu of a row has the same actions. On `My status`, if you have more than one update, `Viewed by...` and `Delete...` ask which update you mean.
+
+When WhatsApp turns on channel status for your account, the status updates of the channels you follow come after the people, one row for each channel, with `(channel)` after its name. They show their text and captions.
 
 To post a status, use `Post Status Update...` and choose text, photo or video, or voice, or use `Post Photo/Video Status...`. A voice status is recorded in its own window: press `Record`, speak for up to 30 seconds, press `Stop`, pick a background colour if you like, then `Post Status` (or `Ctrl+Enter`). WhatsApp Web can't post voice statuses, so whatSnap sends them the way the phone does.
 

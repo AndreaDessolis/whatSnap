@@ -731,7 +731,7 @@ func (acc *Account) scheduleUploadedMedia(conn net.Conn, id string, jid types.JI
 		log.Printf("Couldn't store scheduled media %s: %v", resp.ID, err)
 	}
 	acc.noteScheduledCreated(jid.String(), resp.ID)
-	acc.scheduledResult(conn, jid.String(), "schedule", nil, "Scheduled for "+scheduledWhen(at, time.Now())+".")
+	acc.scheduledResult(conn, jid.String(), "schedule", nil, "Photo or video scheduled for "+scheduledWhen(at, time.Now())+".")
 	acc.scheduledChanged(jid.String())
 }
 
