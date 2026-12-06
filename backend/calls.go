@@ -50,7 +50,14 @@ func newCallDiagnosticsOptions() []meowcaller.Option {
 
 	logPath := filepath.Join(logsDir(), "call.log")
 	if f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
-		opts = append(opts, meowcaller.WithLogger(zerolog.New(f).With().Timestamp().Logger()))
+		// Per-packet trace lines filled the 10 MB call.log in under an hour, so
+		// by the time a group call problem was reported its roster and invite
+		// lines had rotated away. Trace only with --verbose-logging.
+		level := zerolog.DebugLevel
+		if *verboseLogFlag {
+			level = zerolog.TraceLevel
+		}
+		opts = append(opts, meowcaller.WithLogger(zerolog.New(f).Level(level).With().Timestamp().Logger()))
 	} else {
 		log.Println("Failed to open call log file:", err)
 	}
