@@ -253,6 +253,11 @@ pub fn friendly_preview_text(text: &str) -> String {
 		};
 		return if rest.is_empty() { sticker.to_string() } else { format!("{sticker}: {rest}") };
 	}
+	if let Some(rest) = text.strip_prefix("[Music]") {
+		let rest = rest.trim();
+		let music = i18n::tr("Music");
+		return if rest.is_empty() { music.to_string() } else { format!("{music}: {rest}") };
+	}
 	if let Some(rest) = text.strip_prefix("[Quiz]") {
 		let rest = rest.trim();
 		let quiz = i18n::tr("Quiz");

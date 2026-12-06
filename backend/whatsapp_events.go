@@ -376,6 +376,9 @@ func (acc *Account) extractTextRaw(msg *waE2E.Message) string {
 	if sticker := msg.GetStickerMessage(); sticker != nil {
 		return stickerText(sticker)
 	}
+	if music := msg.GetMusicMessage(); music != nil {
+		return musicText(music)
+	}
 	if msg.GetReactionMessage() != nil {
 		return "[Reaction]"
 	}
