@@ -483,6 +483,14 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				}
 				return true;
 			}
+			if name == "chatThemeID" {
+				let mut s = state.borrow_mut();
+				s.default_chat_theme = value.as_str().unwrap_or("").to_string();
+				if crate::ui::theme::apply_open_chat_theme(&s) {
+					parts.conversations_parts.messages_list.refresh(false, None);
+				}
+				return true;
+			}
 			let mut values = serde_json::Map::new();
 			values.insert(name.to_string(), value);
 			take_synced_values(state, parts, &values);

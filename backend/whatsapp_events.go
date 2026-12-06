@@ -1782,6 +1782,11 @@ func (acc *Account) eventHandler(evt interface{}) {
 			return
 		}
 
+		if pm := unwrappedMsg.GetProtocolMessage(); pm != nil && pm.GetType() == waE2E.ProtocolMessage_CHAT_THEME_SETTING {
+			chat, _ := acc.resolveLIDChat(v)
+			acc.applyChatTheme(chat, v.Info.Sender, v.Info.IsFromMe, pm.GetChatThemeSetting(), v.Info.ID, v.Info.Timestamp)
+			return
+		}
 		if notice := unwrappedMsg.GetMessageHistoryNotice(); notice != nil {
 			chat, _ := acc.resolveLIDChat(v)
 			text := acc.messageHistoryNoticeText(notice, v.Info.Sender)

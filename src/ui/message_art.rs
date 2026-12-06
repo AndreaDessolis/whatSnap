@@ -888,7 +888,7 @@ fn colours(background: Colour, foreground: Colour, selected: bool, focused: bool
 		muted: Palette::TEXT_MUTED(),
 		accent: Palette::ACCENT(),
 		read: Palette::READ(),
-		mine: Palette::BUBBLE_MINE(),
+		mine: theme::bubble_mine(),
 		theirs: Palette::BUBBLE_THEIRS(),
 		quote_mine: Palette::QUOTE_MINE(),
 		quote_theirs: Palette::QUOTE_THEIRS(),

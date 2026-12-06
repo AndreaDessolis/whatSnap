@@ -129,7 +129,10 @@ type ChatListEntry struct {
 	UnreadMentions       int
 	Pinned               bool
 	Muted                bool
-	MentionAllMuted      bool `json:",omitempty"`
+	MentionAllMuted      bool   `json:",omitempty"`
+	ChatTheme            string `json:",omitempty"`
+	WallpaperLight       uint32 `json:",omitempty"`
+	WallpaperDark        uint32 `json:",omitempty"`
 	PreviewSnippet       string
 	Archived             bool
 	PreviewSender        string
@@ -177,6 +180,25 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 			}
 		}
 		muteRows.Close()
+	}
+
+	type chatTheme struct {
+		id          string
+		light, dark uint32
+	}
+	themes := map[string]chatTheme{}
+	if acc.serverFlagOn(flagChatThemes) {
+		if themeRows, themeErr := acc.db.Query(`SELECT jid, COALESCE(chat_theme, ''), COALESCE(chat_wallpaper_light, 0), COALESCE(chat_wallpaper_dark, 0) FROM chats
+			WHERE COALESCE(chat_theme, '') != '' OR COALESCE(chat_wallpaper_light, 0) != 0`); themeErr == nil {
+			for themeRows.Next() {
+				var tj string
+				var t chatTheme
+				if themeRows.Scan(&tj, &t.id, &t.light, &t.dark) == nil {
+					themes[tj] = t
+				}
+			}
+			themeRows.Close()
+		}
 	}
 
 	senderNames := map[string]string{}
@@ -313,6 +335,9 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 			Pinned:               pinned == 1,
 			Muted:                muted == 1,
 			MentionAllMuted:      muted == 1 && mentionAllMuted[jid],
+			ChatTheme:            themes[jid].id,
+			WallpaperLight:       themes[jid].light,
+			WallpaperDark:        themes[jid].dark,
 			PreviewSnippet:       p,
 			Archived:             archived == 1,
 			PreviewSender:        ps,

@@ -577,6 +577,7 @@ pub(crate) fn open_chat_for_jid(jid: &str, state: &Rc<RefCell<AppState>>, parts:
 		crate::ui_commands::voice::stop_voice_message(&mut s, parts);
 	}
 	s.selected_chat = Some(jid.to_string());
+	crate::ui::theme::apply_open_chat_theme(&s);
 	crate::ui::window::refresh_menu_bar(&s, &parts.frame);
 	// The chat left behind may now show its draft, and this one no longer.
 	crate::ui::message_display::refresh_chat_rows(&mut s, parts);

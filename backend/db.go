@@ -261,6 +261,7 @@ func (acc *Account) migrateDB() error {
 	acc.db.Exec(`CREATE INDEX IF NOT EXISTS idx_messages_quoted_id ON messages(quoted_id)`)
 	acc.migrateRowVersions()
 
+	acc.ensureChatThemeColumns()
 	if err := acc.ensurePollExtras(); err != nil {
 		return err
 	}

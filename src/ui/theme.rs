@@ -454,3 +454,84 @@ pub fn style_muted_label(label: &StaticText) {
 	}
 	label.set_foreground_color(Palette::TEXT_MUTED());
 }
+
+/// WhatsApp's chat themes (WAWebChatThemeEnums) as the tint of your own
+/// bubbles, light and dark. WA Web's real colours live in its stylesheet,
+/// which isn't in the bundles we read, so these are close stand-ins.
+const CHAT_THEMES: &[(&str, u32, u32)] = &[
+	("WhatsApp-Green", 0xD9FDD3, 0x005C4B),
+	("Pearl-Indigo", 0xE1E4FF, 0x3B3F8F),
+	("Tyrian-Purple", 0xF2DDF7, 0x5B2A6B),
+	("Sunset-Orange", 0xFFE3D1, 0x7A3B14),
+	("Merino-Teal", 0xD6F3EE, 0x0F5550),
+	("Royal-Blue", 0xDCE8FF, 0x1F4799),
+	("Dark-Cerulean", 0xD7EAF7, 0x13476B),
+	("Charcoal-Green", 0xDDE8DF, 0x2E4A3A),
+	("Persian-Plum", 0xF5DCE3, 0x6B2338),
+	("Dune-Mono", 0xECE7DF, 0x4A4540),
+	("Default-Blue", 0xDCEBFF, 0x1D4E89),
+	("Default-Mono", 0xEDEDED, 0x3A3A3A),
+	("Sky-Blue", 0xD9F1FF, 0x1B5778),
+	("Brown", 0xEEDFD3, 0x5A3F2E),
+	("Cream", 0xFFF6DC, 0x5E5233),
+	("Emerald", 0xD4F5E2, 0x0E5B3A),
+	("Lemon", 0xFBF8C9, 0x5C5714),
+	("Lime", 0xE8F8C8, 0x3F5A12),
+	("Pink", 0xFFDDEB, 0x7A2850),
+	("Red", 0xFFDADA, 0x7F2020),
+	("Sunrise-Orange", 0xFFE6CC, 0x7F4513),
+	("Warm-Yellow", 0xFFF0C2, 0x6B5313),
+];
+
+fn hex(c: u32) -> Colour {
+	Colour::rgb((c >> 16) as u8, (c >> 8) as u8, c as u8)
+}
+
+#[derive(Clone, Copy, Default)]
+struct ChatTint {
+	mine: Option<(u32, u32)>,
+	wallpaper: Option<(u32, u32)>,
+}
+
+thread_local! {
+	static CHAT_TINT: std::cell::Cell<ChatTint> = std::cell::Cell::new(ChatTint::default());
+}
+
+/// Sets the open chat's theme: a scheme ID such as "Pearl-Indigo@Tonal"
+/// ("" for none) and its solid wallpaper as ARGB (0 for none).
+pub fn set_chat_theme(scheme: &str, wallpaper_light: u32, wallpaper_dark: u32) {
+	let base = scheme.split('@').next().unwrap_or("");
+	let mine = CHAT_THEMES.iter().find(|(id, _, _)| *id == base).map(|&(_, light, dark)| (light, dark));
+	let wallpaper = (wallpaper_light != 0 || wallpaper_dark != 0).then(|| {
+		(wallpaper_light & 0xFF_FFFF, if wallpaper_dark != 0 { wallpaper_dark } else { wallpaper_light } & 0xFF_FFFF)
+	});
+	CHAT_TINT.with(|t| t.set(ChatTint { mine, wallpaper }));
+}
+
+/// Your bubbles' colour in the open chat.
+pub fn bubble_mine() -> Colour {
+	match CHAT_TINT.with(|t| t.get()).mine {
+		Some((light, dark)) => hex(if is_dark() { dark } else { light }),
+		None => Palette::BUBBLE_MINE(),
+	}
+}
+
+/// The open chat's solid wallpaper, if it has one.
+pub fn chat_wallpaper() -> Option<Colour> {
+	CHAT_TINT.with(|t| t.get()).wallpaper.map(|(light, dark)| hex(if is_dark() { dark } else { light }))
+}
+
+/// Applies the open chat's theme (its own, else the synced default, only
+/// while WhatsApp has chat themes on for this account); true when the tint
+/// changed and the message list needs repainting.
+pub(crate) fn apply_open_chat_theme(s: &crate::AppState) -> bool {
+	let before = CHAT_TINT.with(|t| t.get());
+	let (scheme, light, dark) = match s.selected_chat.as_ref().and_then(|jid| s.chat_themes.get(jid)) {
+		Some((scheme, light, dark)) => (scheme.as_str(), *light, *dark),
+		None if s.early.chat_themes => (s.default_chat_theme.as_str(), 0, 0),
+		None => ("", 0, 0),
+	};
+	set_chat_theme(scheme, light, dark);
+	let after = CHAT_TINT.with(|t| t.get());
+	before.mine != after.mine || before.wallpaper != after.wallpaper
+}

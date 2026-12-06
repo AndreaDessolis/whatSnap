@@ -1215,7 +1215,12 @@ impl MessageList {
 			let size = self.panel.get_client_size();
 			(size.width, size.height)
 		};
-		let background = self.panel.get_background_color();
+		let mut background = self.panel.get_background_color();
+		if super::theme::use_custom_colours()
+			&& let Some(wallpaper) = super::theme::chat_wallpaper()
+		{
+			background = wallpaper;
+		}
 		let foreground = self.panel.get_foreground_color();
 		dc.set_brush(background, BrushStyle::Solid);
 		dc.set_pen(background, 1, PenStyle::Solid);

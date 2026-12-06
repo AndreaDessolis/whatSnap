@@ -18,6 +18,12 @@ pub(super) struct ChatRow<'a> {
 	pub(super) muted: bool,
 	#[serde(rename = "MentionAllMuted", default)]
 	pub(super) mention_all_muted: bool,
+	#[serde(rename = "ChatTheme", default)]
+	pub(super) chat_theme: String,
+	#[serde(rename = "WallpaperLight", default)]
+	pub(super) wallpaper_light: u32,
+	#[serde(rename = "WallpaperDark", default)]
+	pub(super) wallpaper_dark: u32,
 	#[serde(rename = "Archived", default)]
 	pub(super) archived: bool,
 	#[serde(rename = "IsLocked", default)]
@@ -111,6 +117,7 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	let mut pinned_jids = std::collections::HashSet::new();
 	let mut muted_jids = std::collections::HashSet::new();
 	let mut mention_all_muted_jids = std::collections::HashSet::new();
+	let mut chat_themes = std::collections::HashMap::new();
 	let mut admin_group_jids = std::collections::HashSet::new();
 	let mut admins_only_jids = std::collections::HashSet::new();
 	let mut not_member_jids = std::collections::HashSet::new();
@@ -140,6 +147,10 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 			let muted = chat.muted;
 			if chat.mention_all_muted {
 				mention_all_muted_jids.insert(chat.jid.to_string());
+			}
+			if !chat.chat_theme.is_empty() || chat.wallpaper_light != 0 || chat.wallpaper_dark != 0 {
+				chat_themes
+					.insert(chat.jid.to_string(), (chat.chat_theme.clone(), chat.wallpaper_light, chat.wallpaper_dark));
 			}
 			let archived = chat.archived;
 			let is_locked = chat.is_locked;
@@ -354,6 +365,12 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	s.pinned_jids = pinned_jids;
 	s.muted_jids = muted_jids;
 	s.mention_all_muted_jids = mention_all_muted_jids;
+	if s.chat_themes != chat_themes {
+		s.chat_themes = chat_themes;
+		if crate::ui::theme::apply_open_chat_theme(&s) {
+			parts.conversations_parts.messages_list.refresh(false, None);
+		}
+	}
 	s.admin_group_jids = admin_group_jids;
 	s.admins_only_jids = admins_only_jids;
 	s.not_member_jids = not_member_jids;

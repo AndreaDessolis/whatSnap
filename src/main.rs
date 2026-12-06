@@ -216,6 +216,10 @@ struct AppState {
 	muted_jids: std::collections::HashSet<String>,
 	/// Muted groups whose "@all" mentions are muted too.
 	mention_all_muted_jids: std::collections::HashSet<String>,
+	/// Each chat's theme from WhatsApp: (scheme ID, wallpaper light ARGB, dark ARGB).
+	chat_themes: std::collections::HashMap<String, (String, u32, u32)>,
+	/// The theme for chats without their own (the synced chatThemeID).
+	default_chat_theme: String,
 	group_quiet_until: std::collections::HashMap<String, std::time::Instant>,
 	blocked_jids: std::collections::HashSet<String>,
 	blocked_entries: Vec<crate::ui::dialogs::blocked_contacts::BlockedEntry>,
@@ -1025,6 +1029,8 @@ pub(crate) fn new_app_state(
 		pinned_jids: std::collections::HashSet::new(),
 		muted_jids: std::collections::HashSet::new(),
 		mention_all_muted_jids: std::collections::HashSet::new(),
+		chat_themes: std::collections::HashMap::new(),
+		default_chat_theme: String::new(),
 		group_quiet_until: std::collections::HashMap::new(),
 		blocked_jids: std::collections::HashSet::new(),
 		blocked_entries: Vec::new(),

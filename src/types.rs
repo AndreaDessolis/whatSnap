@@ -24,6 +24,8 @@ pub struct EarlyFlags {
 	pub history_from_contact: bool,
 	/// Photos and videos can be scheduled too.
 	pub scheduled_media: bool,
+	/// WhatsApp's chat themes (wa_web_chat_themes).
+	pub chat_themes: bool,
 }
 
 impl Default for EarlyFlags {
@@ -39,6 +41,7 @@ impl Default for EarlyFlags {
 			sound_stickers: false,
 			history_from_contact: false,
 			scheduled_media: false,
+			chat_themes: false,
 		}
 	}
 }
