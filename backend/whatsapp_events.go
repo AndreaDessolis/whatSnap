@@ -1789,7 +1789,8 @@ func (acc *Account) eventHandler(evt interface{}) {
 			return
 		}
 
-		if unwrappedMsg.GetMessageHistoryBundle() != nil {
+		if bundle := unwrappedMsg.GetMessageHistoryBundle(); bundle != nil {
+			acc.receiveGroupHistory(v, bundle)
 			return
 		}
 
