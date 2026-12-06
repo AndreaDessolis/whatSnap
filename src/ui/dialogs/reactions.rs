@@ -59,8 +59,13 @@ pub fn digit_slot_from_key(code: Option<i32>) -> Option<usize> {
 	}
 }
 
-fn decorate_emoji_label(emoji: &str, prefix: Option<&str>, suffix: Option<&str>, mine: Option<&str>) -> String {
-	let base = emoji_panel::format_emoji_label(emoji);
+fn decorate_emoji_label(
+	emoji: &str,
+	base: String,
+	prefix: Option<&str>,
+	suffix: Option<&str>,
+	mine: Option<&str>,
+) -> String {
 	let mut out = match prefix {
 		Some(p) if !p.is_empty() => format!("{p}: {base}"),
 		_ => base,
@@ -75,38 +80,42 @@ fn decorate_emoji_label(emoji: &str, prefix: Option<&str>, suffix: Option<&str>,
 }
 
 fn build_default_rows(presets: &[String], recents: &[String], mine: Option<&str>) -> Vec<EmojiRow> {
-	let mut rows = Vec::new();
-	let mut seen = Vec::<String>::new();
+	let mut picked: Vec<(&str, Option<usize>)> = Vec::new();
 	for (slot, emoji) in presets.iter().enumerate().take(10) {
 		let emoji = emoji.trim();
-		if emoji.is_empty() {
-			continue;
+		if !emoji.is_empty() {
+			picked.push((emoji, Some(slot)));
 		}
-		seen.push(emoji.to_string());
-		rows.push(EmojiRow {
-			emoji: emoji.to_string(),
-			label: decorate_emoji_label(emoji, Some(slot_key_label(slot)), None, mine),
-		});
 	}
-	let recent_tag = crate::i18n::tr("recent");
 	for emoji in recents {
 		let emoji = emoji.trim();
-		if emoji.is_empty() || seen.iter().any(|s| same_emoji(s, emoji)) {
-			continue;
+		if !emoji.is_empty() && !picked.iter().any(|(seen, _)| same_emoji(seen, emoji)) {
+			picked.push((emoji, None));
 		}
-		seen.push(emoji.to_string());
-		rows.push(EmojiRow {
-			emoji: emoji.to_string(),
-			label: decorate_emoji_label(emoji, None, Some(recent_tag), mine),
-		});
 	}
-	rows
+	let names: Vec<&str> = picked.iter().map(|(emoji, _)| *emoji).collect();
+	let labels = emoji_panel::emoji_labels(&names);
+	let recent_tag = crate::i18n::tr("recent");
+	picked
+		.into_iter()
+		.zip(labels)
+		.map(|((emoji, slot), base)| {
+			let label = match slot {
+				Some(slot) => decorate_emoji_label(emoji, base, Some(slot_key_label(slot)), None, mine),
+				None => decorate_emoji_label(emoji, base, None, Some(recent_tag), mine),
+			};
+			EmojiRow { emoji: emoji.to_string(), label }
+		})
+		.collect()
 }
 
 fn build_search_rows(query: &str, mine: Option<&str>) -> Vec<EmojiRow> {
 	emoji_panel::suggest(query, 80)
 		.into_iter()
-		.map(|(emoji, _)| EmojiRow { emoji: emoji.to_string(), label: decorate_emoji_label(emoji, None, None, mine) })
+		.map(|(emoji, name)| EmojiRow {
+			emoji: emoji.to_string(),
+			label: decorate_emoji_label(emoji, format!("{emoji} {name}"), None, None, mine),
+		})
 		.collect()
 }
 
@@ -241,7 +250,7 @@ fn reactions_summary_text(groups: &[whatsnap::ReactionGroup], total: usize) -> S
 	if total == 0 {
 		crate::i18n::tr("No reactions yet.").to_string()
 	} else if groups.len() == 1 {
-		let emoji = emoji_panel::format_emoji_label(&groups[0].emoji);
+		let emoji = emoji_panel::emoji_label(&groups[0].emoji);
 		if total == 1 {
 			crate::i18n::tr_fmt("1 person reacted with {}", &[&emoji])
 		} else {
@@ -264,7 +273,7 @@ fn sync_viewer_filter_combo(
 	combo.append(&crate::i18n::tr_fmt("All ({})", &[&total]));
 	keys.push(None);
 	for group in groups {
-		let label = format!("{} ({})", emoji_panel::format_emoji_label(&group.emoji), group.count);
+		let label = format!("{} ({})", emoji_panel::emoji_label(&group.emoji), group.count);
 		combo.append(&label);
 		keys.push(Some(group.emoji.clone()));
 	}
@@ -385,6 +394,8 @@ pub fn show_reaction_panel(
 	current_my_reaction: Option<&str>,
 	on_apply_reaction: impl Fn(String) + 'static,
 ) {
+	let mut reactions = reactions;
+	reactions.retain(|r| !r.emoji.is_empty());
 	let has_reactions_initially = !is_channel && !reactions.is_empty();
 	let show_tabs = can_react && has_reactions_initially;
 	let show_viewer_initially = has_reactions_initially && (!can_react || open_viewer || initial_filter.is_some());
@@ -537,7 +548,7 @@ pub fn show_reaction_panel(
 				{
 					continue;
 				}
-				let emoji_lbl = emoji_panel::format_emoji_label(&g.emoji);
+				let emoji_lbl = emoji_panel::emoji_label(&g.emoji);
 				for p in &g.reactors {
 					let time_suffix =
 						whatsnap::reaction_time_label(p.timestamp).map(|t| format!(" · {t}")).unwrap_or_default();
@@ -563,7 +574,7 @@ pub fn show_reaction_panel(
 			let section_title = if total == 0 {
 				crate::i18n::tr("People:").to_string()
 			} else if let Some(emoji) = filter.as_deref() {
-				crate::i18n::tr_fmt("{} ({}):", &[&emoji_panel::format_emoji_label(emoji), &labels.len()])
+				crate::i18n::tr_fmt("{} ({}):", &[&emoji_panel::emoji_label(emoji), &labels.len()])
 			} else {
 				crate::i18n::tr_fmt("All reactions ({}):", &[&labels.len()])
 			};
@@ -790,6 +801,37 @@ pub fn show_reaction_panel(
 		});
 	}
 
+	if let (Some(nb), Some(r_ui), Some(v_ui)) = (notebook_opt, react_ui, viewer_ui) {
+		let switching = Rc::new(std::cell::Cell::new(None::<bool>));
+		let switching_start = switching.clone();
+		nb.on_page_changing(move |_| {
+			if switching_start.get().is_none() {
+				dialog.freeze();
+				switching_start.set(Some(nb.has_focus()));
+			}
+		});
+		nb.on_page_changed(move |event| {
+			let Some(tabs_had_focus) = switching.take() else { return };
+			let page = event.get_selection().unwrap_or(0);
+			if page == 0 {
+				if let Some(rp) = react_panel.as_ref() {
+					rp.layout();
+				}
+			} else if let Some(vp) = viewer_panel.as_ref() {
+				vp.layout();
+			}
+			dialog.thaw();
+			if tabs_had_focus {
+				return;
+			}
+			if page == 0 {
+				r_ui.emoji_list.set_focus();
+			} else {
+				v_ui.people_list.set_focus();
+			}
+		});
+	}
+
 	close_btn.on_click(move |_| {
 		guard_enter_release();
 		dialog.end_modal(ID_CANCEL);
@@ -920,7 +962,7 @@ pub fn show_emoji_picker_dialog(parent: &impl WxWidget, title: &str, current: &s
 
 /// Dialog for customizing the 10 quick-reaction number keys (1–9, 0) in Settings -> Chats.
 pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> Option<Vec<String>> {
-	let dialog = Dialog::builder(parent, crate::i18n::tr("Customize Quick Reaction Keys (1–0)"))
+	let dialog = Dialog::builder(parent, crate::i18n::tr("Customize Quick Reactions (Ctrl+1 to Ctrl+0)"))
 		.with_size(460, 440)
 		.with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
 		.build();
@@ -931,7 +973,7 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 	let sizer = BoxSizer::builder(Orientation::Vertical).build();
 
 	let hint = StaticText::builder(&panel)
-		.with_label(crate::i18n::tr("Choose which emoji each number key (1 through 0) applies to a focused message:"))
+		.with_label(crate::i18n::tr("Quick reactions, used with Ctrl+1 to Ctrl+0 on a message:"))
 		.build();
 	theme::style_muted_label(&hint);
 	hint.wrap(420);
@@ -997,9 +1039,9 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 					let key = slot_key_label(i);
 					let trimmed = emoji.trim();
 					if trimmed.is_empty() {
-						crate::i18n::tr_fmt("Key {}: (empty)", &[&key])
+						crate::i18n::tr_fmt("Ctrl+{}: (empty)", &[&key])
 					} else {
-						crate::i18n::tr_fmt("Key {}: {}", &[&key, &emoji_panel::format_emoji_label(trimmed)])
+						crate::i18n::tr_fmt("Ctrl+{}: {}", &[&key, &emoji_panel::emoji_label(trimmed)])
 					}
 				})
 				.collect();
@@ -1027,7 +1069,7 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 			let idx = sel as usize;
 			let cur_emoji = current.borrow().get(idx).cloned().unwrap_or_default();
 			let key_lbl = slot_key_label(idx);
-			let title = crate::i18n::tr_fmt("Choose emoji for key {}", &[&key_lbl]);
+			let title = crate::i18n::tr_fmt("Choose emoji for Ctrl+{}", &[&key_lbl]);
 			if let Some(picked) = show_emoji_picker_dialog(&dlg_ref, &title, &cur_emoji) {
 				if let Some(slot) = current.borrow_mut().get_mut(idx) {
 					*slot = picked.clone();
@@ -1035,7 +1077,7 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 				refresh(Some(sel));
 				crate::platform::announce::announce(
 					announcer,
-					&crate::i18n::tr_fmt("Key {} set to {}.", &[&key_lbl, &emoji_panel::format_emoji_label(&picked)]),
+					&crate::i18n::tr_fmt("Ctrl+{} set to {}.", &[&key_lbl, &emoji_panel::emoji_label(&picked)]),
 				);
 			}
 		})
@@ -1057,7 +1099,7 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 				refresh_clr(Some(sel));
 				crate::platform::announce::announce(
 					announcer,
-					&crate::i18n::tr_fmt("Cleared key {}.", &[&slot_key_label(idx)]),
+					&crate::i18n::tr_fmt("Cleared Ctrl+{}.", &[&slot_key_label(idx)]),
 				);
 			}
 		})

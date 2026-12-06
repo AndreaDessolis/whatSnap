@@ -855,26 +855,15 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	let quick_number_reactions_check = setting_switch(
 		&chats_panel,
 		&chats_sizer,
-		"Press 1–0 on a focused message to react quickly",
+		"Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions",
 	);
-	let reaction_tab_order_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Show reaction counts after messages in Tab order",
-	);
-	let announce_open_chat_reactions_check = setting_switch(
-		&chats_panel,
-		&chats_sizer,
-		"Announce incoming reactions in the open chat",
-	);
-	let reaction_speech_style_combo = visibility_combo(
-		&chats_panel,
-		&chats_sizer,
-		"How reactions are read in chats",
-		&REACTION_SPEECH_CHOICES,
-	);
-	let customize_reaction_keys_btn =
-		setting_button(&chats_panel, "Customize Quick Reaction Keys (1–0)...");
+	let reaction_tab_order_check =
+		setting_switch(&chats_panel, &chats_sizer, "Show a View reactions button after messages in Tab order");
+	let announce_open_chat_reactions_check =
+		setting_switch(&chats_panel, &chats_sizer, "Announce incoming reactions in the open chat");
+	let reaction_speech_style_combo =
+		visibility_combo(&chats_panel, &chats_sizer, "How reactions are read in chats", &REACTION_SPEECH_CHOICES);
+	let customize_reaction_keys_btn = setting_button(&chats_panel, "Customize Quick Reactions (Ctrl+1 to Ctrl+0)...");
 	chats_sizer.add(&customize_reaction_keys_btn, 0, SizerFlag::Left | SizerFlag::Top, 10);
 	let reaction_status_label = StaticText::builder(&chats_panel).with_label("").build();
 	theme::style_muted_label(&reaction_status_label);
@@ -1422,7 +1411,6 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		group_sounds_check,
 		call_ringtone_check,
 		spell_check_check,
-		type_to_compose_check,
 		quick_number_reactions_check,
 	] {
 		toggle.on_toggled(move |_| parts.sync_dependent_states());
@@ -1462,21 +1450,11 @@ pub fn set_combo_from_value(combo: &ComboBox, choices: &[(&str, &str)], value: &
 	combo.set_selection(idx as u32);
 }
 
-fn reaction_status_summary(type_to_compose: bool, quick_keys_on: bool, presets: &[String]) -> Option<String> {
+fn reaction_status_summary(quick_keys_on: bool, presets: &[String]) -> Option<String> {
 	let normalized = crate::settings::normalized_reaction_presets(presets);
 	let assigned = normalized.iter().filter(|emoji| !emoji.trim().is_empty()).count();
-	if type_to_compose {
-		Some(
-			crate::i18n::tr(
-				"Direct 1–0 keys on messages are paused while 'Type to compose' is enabled (1–0 still works in the Reactions panel).",
-			)
-			.to_string(),
-		)
-	} else if quick_keys_on && assigned == 0 {
-		Some(crate::i18n::tr("Direct 1–0 keys are enabled, but all 10 emoji slots are empty.").to_string())
-	} else {
-		None
-	}
+	(quick_keys_on && assigned == 0)
+		.then(|| crate::i18n::tr("Ctrl+1 to Ctrl+0 are on, but all 10 quick reaction keys are empty.").to_string())
 }
 
 pub fn shown_value<'a>(choices: &[(&'a str, &'a str)], value: &str) -> &'a str {
@@ -1506,10 +1484,8 @@ impl SettingsDialogParts {
 		let spell_on = self.spell_check_check.is_checked();
 		self.spell_announce_check.enable(spell_on);
 		self.spell_language_combo.enable(spell_on);
-		let type_compose = self.type_to_compose_check.is_checked();
-		self.quick_number_reactions_check.enable(!type_compose);
 		let quick_on = self.quick_number_reactions_check.is_checked();
-		let summary = PENDING_REACTION_PRESETS.with(|p| reaction_status_summary(type_compose, quick_on, &p.borrow()));
+		let summary = PENDING_REACTION_PRESETS.with(|p| reaction_status_summary(quick_on, &p.borrow()));
 		if let Some(msg) = summary {
 			self.reaction_status_label.set_label(&msg);
 			self.reaction_status_label.wrap(480);
@@ -2085,11 +2061,12 @@ impl SettingsDialogParts {
 		settings.quick_number_reactions = self.quick_number_reactions_check.is_checked();
 		settings.reaction_tab_order = self.reaction_tab_order_check.is_checked();
 		settings.announce_open_chat_reactions = self.announce_open_chat_reactions_check.is_checked();
-		settings.reaction_speech_style = match combo_value(&self.reaction_speech_style_combo, &REACTION_SPEECH_CHOICES).as_str() {
-			"summary" => whatsnap::ReactionSpeechStyle::Summary,
-			"detailed" => whatsnap::ReactionSpeechStyle::Detailed,
-			_ => whatsnap::ReactionSpeechStyle::Auto,
-		};
+		settings.reaction_speech_style =
+			match combo_value(&self.reaction_speech_style_combo, &REACTION_SPEECH_CHOICES).as_str() {
+				"summary" => whatsnap::ReactionSpeechStyle::Summary,
+				"detailed" => whatsnap::ReactionSpeechStyle::Detailed,
+				_ => whatsnap::ReactionSpeechStyle::Auto,
+			};
 		settings.reaction_presets = PENDING_REACTION_PRESETS.with(|p| p.borrow().clone());
 		settings.spell_check = self.spell_check_check.is_checked();
 		settings.spell_check_announce = self.spell_announce_check.is_checked();

@@ -1711,10 +1711,8 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				let emoji = data.get("emoji").and_then(|e| e.as_str()).unwrap_or("");
 				let reactor_name_val = data.get("reactor_name").and_then(|n| n.as_str()).unwrap_or("");
 				let event_ts = data.get("timestamp").and_then(|v| v.as_i64()).filter(|&t| t > 0).unwrap_or_else(|| {
-					std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.unwrap_or_default()
-						.as_secs() as i64
+					std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs()
+						as i64
 				});
 
 				let norm_jid_react = |jid: &str| -> String {

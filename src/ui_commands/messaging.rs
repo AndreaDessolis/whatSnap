@@ -600,7 +600,6 @@ pub(crate) fn react_to_message(
 	if !emoji.is_empty() {
 		s.settings.record_recent_reaction(&emoji);
 		s.settings.save();
-		crate::ui::emoji_panel::record_recent_emoji(&emoji);
 	}
 	let said = if emoji.is_empty() {
 		crate::i18n::tr("Reaction removed.").to_string()
@@ -633,13 +632,7 @@ pub(crate) fn open_reactions_panel(
 		let item = s.display_items.get(idx as usize);
 		let target = item.and_then(|it| it.react_target());
 		let reactions = if is_channel { Vec::new() } else { item.map(|it| it.all_reactions()).unwrap_or_default() };
-		(
-			is_channel,
-			target,
-			reactions,
-			s.settings.reaction_presets_10(),
-			s.settings.recent_reaction_emojis.clone(),
-		)
+		(is_channel, target, reactions, s.settings.reaction_presets_10(), s.settings.recent_reaction_emojis.clone())
 	};
 	if target.is_none() && reactions.is_empty() {
 		return;
@@ -812,7 +805,7 @@ pub(crate) fn quick_react_slot(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 		let key = if slot == 9 { "0".to_string() } else { (slot + 1).to_string() };
 		crate::platform::announce::announce(
 			parts.conversations_parts.messages_announcer,
-			&crate::i18n::tr_fmt("Quick reaction key {} is empty.", &[&key]),
+			&crate::i18n::tr_fmt("Ctrl+{} has no quick reaction.", &[&key]),
 		);
 		return;
 	};

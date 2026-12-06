@@ -3509,7 +3509,6 @@ pub fn bind_input_handlers(
 		crate::ui::spell_check::configure(s.settings.spell_check, &s.settings.spell_language);
 		whatsnap::set_clock_24h(s.settings.clock_24h);
 		whatsnap::set_reaction_speech_style(s.settings.reaction_speech_style);
-		crate::ui::emoji_panel::seed_recent_emojis(&s.settings.recent_reaction_emojis);
 		apply_tab_order(&s, &nav_list_restore, &frame_restore, &s.settings.tab_order());
 		crate::calls::audio::set_call_raw_audio(s.settings.call_raw_audio);
 		crate::calls::audio::set_call_stereo_send(s.settings.call_stereo);
@@ -3922,10 +3921,16 @@ pub fn bind_input_handlers(
 				&& !s.display_items.is_empty()
 			{
 				let is_group = s.selected_chat.as_deref().is_some_and(|j| j.ends_with("@g.us"));
-				let keys: Vec<&str> = s.display_items.iter().map(|d| d.id()).collect();
 				let texts: Vec<String> = s.display_items.iter().map(|d| d.format_display(is_group)).collect();
+				let keys: Vec<String> = s
+					.display_items
+					.iter()
+					.zip(&texts)
+					.map(|(item, text)| crate::backend::events::message_row_key(item, text))
+					.collect();
+				let key_refs: Vec<&str> = keys.iter().map(String::as_str).collect();
 				let text_refs: Vec<&str> = texts.iter().map(String::as_str).collect();
-				conv_parts_save.messages_list.set_keyed_items(&keys, &text_refs);
+				conv_parts_save.messages_list.set_keyed_items(&key_refs, &text_refs);
 			}
 			if s.settings.reaction_tab_order != old_reaction_tab
 				&& crate::ui::message_display::update_action_buttons(&s, &conv_parts_save)
@@ -6151,9 +6156,7 @@ pub fn bind_input_handlers(
 				_ => Vec::new(),
 			};
 			let has_who_reacted = !is_channel_chat
-				&& display_item
-					.as_ref()
-					.is_some_and(|item| item.all_reactions().iter().any(|r| !r.emoji.is_empty()));
+				&& display_item.as_ref().is_some_and(|item| item.all_reactions().iter().any(|r| !r.emoji.is_empty()));
 			let can_react_item = display_item.as_ref().is_some_and(|it| it.react_target().is_some());
 
 			let private_reply_msg_id = {
@@ -6183,17 +6186,11 @@ pub fn bind_input_handlers(
 			}
 			if can_react_item || has_who_reacted {
 				let (label, help) = if can_react_item && has_who_reacted {
-					(
-						crate::i18n::tr("Re&act / Reactions..."),
-						crate::i18n::tr("React to message or see who reacted"),
-					)
+					(crate::i18n::tr("Re&act / Reactions..."), crate::i18n::tr("React to message or see who reacted"))
 				} else if can_react_item {
 					(crate::i18n::tr("Re&act..."), crate::i18n::tr("React to message"))
 				} else {
-					(
-						crate::i18n::tr("&Reactions..."),
-						crate::i18n::tr("See who reacted to this message"),
-					)
+					(crate::i18n::tr("&Reactions..."), crate::i18n::tr("See who reacted to this message"))
 				};
 				menu_builder = menu_builder.append_item(react_dialog_id, label, help);
 			}
@@ -6777,10 +6774,8 @@ pub fn bind_input_handlers(
 						let _ = tx_play_media_clone.send(UiCommand::OpenChatByPhone(digits.clone()));
 					}
 				} else if id == react_dialog_id {
-					let _ = tx_play_media_clone.send(UiCommand::OpenReactions {
-						filter_emoji: None,
-						open_viewer: false,
-					});
+					let _ =
+						tx_play_media_clone.send(UiCommand::OpenReactions { filter_emoji: None, open_viewer: false });
 				}
 			});
 
@@ -7194,10 +7189,7 @@ pub fn bind_input_handlers(
 				}
 				event.skip(false);
 			} else if pressed(message_list::REACT) {
-				let _ = tx_close_list.send(UiCommand::OpenReactions {
-					filter_emoji: None,
-					open_viewer: false,
-				});
+				let _ = tx_close_list.send(UiCommand::OpenReactions { filter_emoji: None, open_viewer: false });
 				event.skip(false);
 			} else if pressed(message_list::VOTE) {
 				if let Some(idx) = msgs_list_play.get_selection() {
@@ -7488,10 +7480,9 @@ pub fn bind_input_handlers(
 			} else if keys::is_context_menu_key(key_event) {
 				open_menu_key.as_ref()();
 				event.skip(false);
-			} else if !key_event.control_down()
+			} else if key_event.control_down()
 				&& !key_event.alt_down()
 				&& !key_event.shift_down()
-				&& !type_to_compose
 				&& state_play.borrow().settings.quick_number_reactions
 				&& let Some(slot) = crate::ui::dialogs::reactions::digit_slot_from_key(code)
 			{
@@ -8022,13 +8013,10 @@ pub fn bind_input_handlers(
 		});
 	}
 
-	for (index, btn) in parts.conversations_parts.reaction_ctrls.into_iter().enumerate() {
-		let tx_react_btn = ui_tx.clone();
-		btn.on_click(move |_| {
-			let Some(filter_emoji) = crate::ui::message_display::shown_reaction_filter(index) else { return };
-			let _ = tx_react_btn.send(UiCommand::OpenReactions { filter_emoji, open_viewer: true });
-		});
-	}
+	let tx_view_reactions = ui_tx.clone();
+	parts.conversations_parts.view_reactions_btn.on_click(move |_| {
+		let _ = tx_view_reactions.send(UiCommand::OpenReactions { filter_emoji: None, open_viewer: true });
+	});
 
 	let tx_save_as = ui_tx.clone();
 	parts.conversations_parts.action_save_as_btn.on_click(move |_| {

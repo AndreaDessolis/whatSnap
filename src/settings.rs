@@ -142,11 +142,11 @@ pub struct Settings {
 	pub reaction_presets: Vec<String>,
 	/// Recently used/searched reaction emojis, newest first.
 	pub recent_reaction_emojis: Vec<String>,
-	/// Pressing 1–0 on a focused message reacts directly with that slot.
+	/// Ctrl+1 to Ctrl+0 on a message reacts directly with that slot.
 	pub quick_number_reactions: bool,
 	/// How reactions are spoken in the message list (auto summary in busy groups).
 	pub reaction_speech_style: whatsnap::ReactionSpeechStyle,
-	/// Show reaction count buttons in Tab order after the message list.
+	/// Show a View reactions button in Tab order after the message list.
 	pub reaction_tab_order: bool,
 	/// Announce incoming reactions in the currently open chat.
 	pub announce_open_chat_reactions: bool,

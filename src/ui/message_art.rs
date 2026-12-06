@@ -771,12 +771,21 @@ fn reaction_pill_rect(
 	dc.set_font(&fonts.small);
 	let (tw, th) = dc.get_text_extent(&b.reactions);
 	let (w, h) = (tw + 14, th + 6);
-	let px = if b.from_me { (x + l.width - w - PAD).max(x + 4) } else { (x + PAD).min((x + l.width - w - 4).max(x + 4)) };
+	let px =
+		if b.from_me { (x + l.width - w - PAD).max(x + 4) } else { (x + PAD).min((x + l.width - w - 4).max(x + 4)) };
 	let py = top + l.height - h / 3;
 	Some((px, py, w, h, tw, th))
 }
 
-fn quick_react_rect(fonts: &Fonts, b: &Bubble, x: i32, top: i32, l: &Layout, width: i32, checkable: bool) -> Option<(i32, i32, i32)> {
+fn quick_react_rect(
+	fonts: &Fonts,
+	b: &Bubble,
+	x: i32,
+	top: i32,
+	l: &Layout,
+	width: i32,
+	checkable: bool,
+) -> Option<(i32, i32, i32)> {
 	if !b.can_react || checkable {
 		return None;
 	}

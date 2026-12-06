@@ -107,8 +107,8 @@ pub struct ConversationsPanelParts {
 	pub action_download_btn: Button,
 	/// The selected message's links, each its own tab stop.
 	pub link_ctrls: [Button; MAX_LINK_CTRLS],
-	/// The selected message's reaction counts, each its own tab stop.
-	pub reaction_ctrls: [Button; MAX_REACTION_CTRLS],
+	/// Opens the selected message's reactions.
+	pub view_reactions_btn: Button,
 }
 
 /// A link button reads as a link. A native link control would add "1 of 1"
@@ -130,9 +130,6 @@ impl wxdragon::accessible::AccessibleImpl for LinkAccessible {
 /// How many of a message's links get their own tab stop; Enter on the
 /// message still offers all of them.
 pub const MAX_LINK_CTRLS: usize = 5;
-
-/// How many reaction-count buttons appear in Tab order after a message.
-pub const MAX_REACTION_CTRLS: usize = 6;
 
 /// Gives a list a fixed minimum size, so laying out its panel never asks the
 /// list for its best size. wxListBox works that out by measuring the text of
@@ -842,22 +839,9 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 		link
 	});
 
-	let reaction_row_top = BoxSizer::builder(Orientation::Horizontal).build();
-	let reaction_row_bottom = BoxSizer::builder(Orientation::Horizontal).build();
-	let reaction_ctrls: [Button; MAX_REACTION_CTRLS] = std::array::from_fn(|i| {
-		let btn = Button::builder(&action_panel).with_label(" ").build();
-		btn.set_font(&theme::Fonts::body());
-		crate::ui::dialog_look::inline_pill_button(&btn, false, theme::Palette::CHAT_BG());
-		if i < 3 {
-			reaction_row_top.add(&btn, 0, SizerFlag::Right, 6);
-		} else {
-			reaction_row_bottom.add(&btn, 0, SizerFlag::Right, 6);
-		}
-		btn.show(false);
-		btn
-	});
-	action_sizer.add_sizer(&reaction_row_top, 0, SizerFlag::Left | SizerFlag::Bottom, 4);
-	action_sizer.add_sizer(&reaction_row_bottom, 0, SizerFlag::Left | SizerFlag::Bottom, 4);
+	let view_reactions_btn = Button::builder(&action_panel).with_label(crate::i18n::tr("View reactions")).build();
+	action_sizer.add(&view_reactions_btn, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
+	view_reactions_btn.show(false);
 
 	let audio_speed_btn = Button::builder(&action_panel).with_label("1.0x").build();
 	action_sizer.add(&audio_speed_btn, 0, SizerFlag::Left | SizerFlag::Bottom, 5);
@@ -1155,6 +1139,6 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 		action_save_as_btn,
 		action_download_btn,
 		link_ctrls,
-		reaction_ctrls,
+		view_reactions_btn,
 	}
 }

@@ -987,7 +987,6 @@ pub(crate) fn new_app_state(
 ) -> AppState {
 	let audio_speed = settings.audio_speed();
 	whatsnap::set_reaction_speech_style(settings.reaction_speech_style);
-	crate::ui::emoji_panel::seed_recent_emojis(&settings.recent_reaction_emojis);
 	AppState {
 		accounts,
 		settings,

@@ -1070,7 +1070,7 @@ impl MessageList {
 		});
 		let list = *self;
 		self.panel.on_mouse_motion(move |event| {
-			if let WindowEventData::MouseButton(ref mouse) = event
+			if let WindowEventData::MouseMotion(ref mouse) = event
 				&& let Some(pos) = mouse.get_position()
 			{
 				let hit = list.row_at(pos.y);

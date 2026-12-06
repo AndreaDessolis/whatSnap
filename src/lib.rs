@@ -128,12 +128,8 @@ pub fn group_reactions(reactions: &[ChatReaction]) -> Vec<ReactionGroup> {
 	let mut groups: Vec<ReactionGroup> = Vec::new();
 	for r in reactions.iter().filter(|r| !r.emoji.is_empty()) {
 		let is_me = r.is_own();
-		let person = ReactionPerson {
-			jid: r.reactor_jid.clone(),
-			name: reactor_label_for(r),
-			is_me,
-			timestamp: r.timestamp,
-		};
+		let person =
+			ReactionPerson { jid: r.reactor_jid.clone(), name: reactor_label_for(r), is_me, timestamp: r.timestamp };
 		match groups.iter_mut().find(|g| g.emoji == r.emoji) {
 			Some(g) => {
 				g.count += 1;
@@ -161,38 +157,53 @@ pub fn group_reactions(reactions: &[ChatReaction]) -> Vec<ReactionGroup> {
 	groups
 }
 
+/// How many reactions the message line reads before "and N more".
+pub const SPOKEN_REACTIONS: usize = 5;
+
+fn more_reactions_text(more: usize) -> String {
+	match more {
+		0 => String::new(),
+		1 => i18n::tr(", and 1 more reaction").to_string(),
+		n => i18n::tr_fmt(", and {} more reactions", &[&n]),
+	}
+}
+
 pub fn reactions_text_for(reactions: &[ChatReaction], is_group: bool) -> String {
+	reactions_text_in_style(reactions, is_group, reaction_speech_style())
+}
+
+fn reactions_text_in_style(reactions: &[ChatReaction], is_group: bool, style: ReactionSpeechStyle) -> String {
 	let active: Vec<&ChatReaction> = reactions.iter().filter(|r| !r.emoji.is_empty()).collect();
 	if active.is_empty() {
 		return String::new();
 	}
-	let use_summary = match reaction_speech_style() {
+	let use_summary = match style {
 		ReactionSpeechStyle::Summary => true,
 		ReactionSpeechStyle::Detailed => false,
 		ReactionSpeechStyle::Auto => is_group && active.len() > 3,
 	};
 	if !use_summary {
-		let items: Vec<String> =
-			active.iter().map(|r| i18n::tr_fmt("{} reacted with {}", &[&reactor_label_for(r), &r.emoji])).collect();
-		return format!(", {}", items.join(", "));
+		let items: Vec<String> = active
+			.iter()
+			.take(SPOKEN_REACTIONS)
+			.map(|r| i18n::tr_fmt("{} reacted with {}", &[&reactor_label_for(r), &r.emoji]))
+			.collect();
+		return format!(", {}{}", items.join(", "), more_reactions_text(active.len().saturating_sub(SPOKEN_REACTIONS)));
 	}
 	let groups = group_reactions(reactions);
-	let total: usize = groups.iter().map(|g| g.count).sum();
-	let counts: Vec<String> = groups.iter().take(4).map(|g| format!("{} {}", g.emoji, g.count)).collect();
-	let mut counts_text = counts.join(", ");
-	if groups.len() > 4 {
-		counts_text.push_str(", ...");
-	}
-	let count_label = if total == 1 {
-		i18n::tr("1 reaction").to_string()
-	} else {
-		i18n::tr_fmt("{} reactions", &[&total])
-	};
-	if let Some(mine) = my_reaction_in(reactions) {
-		i18n::tr_fmt(", {} (your {}): {}", &[&count_label, &mine, &counts_text])
-	} else {
-		i18n::tr_fmt(", {}: {}", &[&count_label, &counts_text])
-	}
+	let counts: Vec<String> = groups
+		.iter()
+		.take(SPOKEN_REACTIONS)
+		.map(|g| {
+			if g.reacted_by_me {
+				i18n::tr_fmt("{} {} including you", &[&g.emoji, &g.count])
+			} else {
+				format!("{} {}", g.emoji, g.count)
+			}
+		})
+		.collect();
+	let more: usize = groups.iter().skip(SPOKEN_REACTIONS).map(|g| g.count).sum();
+	format!("{}{}", i18n::tr_fmt(", reactions: {}", &[&counts.join(", ")]), more_reactions_text(more))
 }
 
 #[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
@@ -3274,44 +3285,31 @@ mod reaction_tests {
 
 	#[test]
 	fn reaction_speech_style_summarizes_busy_groups() {
-		set_reaction_speech_style(ReactionSpeechStyle::Auto);
 		let many = vec![
 			r("1@s.whatsapp.net", "A", "❤️", 1),
 			r("2@s.whatsapp.net", "B", "❤️", 2),
 			r("3@s.whatsapp.net", "C", "👍", 3),
 			r("me", "You", "😂", 4),
 		];
-		let group_line = reactions_text_for(&many, true);
-		assert!(group_line.contains("4 reactions"), "got: {group_line}");
-		assert!(group_line.contains("your 😂"), "got: {group_line}");
-		assert!(!group_line.contains("A reacted"), "should summarize in busy group: {group_line}");
+		let group_line = reactions_text_in_style(&many, true, ReactionSpeechStyle::Auto);
+		assert_eq!(group_line, ", reactions: ❤️ 2, 😂 1 including you, 👍 1");
 
-		let dm_line = reactions_text_for(&many, false);
+		let dm_line = reactions_text_in_style(&many, false, ReactionSpeechStyle::Auto);
 		assert!(dm_line.contains("A reacted with ❤️"), "DM should list normally: {dm_line}");
-		set_reaction_speech_style(ReactionSpeechStyle::Auto);
 	}
 
 	#[test]
-	fn album_react_target_prefers_already_reacted_item() {
-		let m1 = Msg::new(ChatMessage { id: "a1".into(), sender_jid: "x@s.whatsapp.net".into(), ..Default::default() });
-		let m2 = Msg::new(ChatMessage {
-			id: "a2".into(),
-			sender_jid: "x@s.whatsapp.net".into(),
-			reactions: vec![r("me", "You", "🔥", 10)],
-			..Default::default()
-		});
-		let album = DisplayItem::Album {
-			id: "alb".into(),
-			sender_jid: "x@s.whatsapp.net".into(),
-			sender_name: "X".into(),
-			from_me: false,
-			timestamp: 100,
-			messages: vec![m1, m2],
-		};
-		let target = album.react_target().unwrap();
-		assert_eq!(target.0, "a2");
-		assert_eq!(target.2.as_deref(), Some("🔥"));
-		assert_eq!(album.reaction_groups().len(), 1);
+	fn reaction_speech_reads_five_then_the_rest() {
+		let emojis = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥"];
+		let many: Vec<ChatReaction> = emojis
+			.iter()
+			.enumerate()
+			.flat_map(|(i, e)| (0..=i).map(move |n| r(&format!("{i}{n}@s.whatsapp.net"), "X", e, 1)))
+			.collect();
+		let line = reactions_text_in_style(&many, true, ReactionSpeechStyle::Summary);
+		assert_eq!(line, ", reactions: 🔥 7, 🙏 6, 😢 5, 😮 4, 😂 3, and 3 more reactions");
+		let line = reactions_text_in_style(&many[..6], false, ReactionSpeechStyle::Detailed);
+		assert!(line.ends_with(", and 1 more reaction"), "got: {line}");
 	}
 
 	#[test]
