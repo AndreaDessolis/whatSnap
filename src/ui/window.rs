@@ -7767,6 +7767,29 @@ pub fn bind_input_handlers(
 		true
 	});
 
+	// Scrolling the view with the wheel or scrollbar pages in more messages
+	// at either edge, as WA Web does, the same as moving the cursor there.
+	let tx_scroll = ui_tx.clone();
+	let state_scroll = state.clone();
+	let list_scroll = parts.conversations_parts.messages_list;
+	let last_scrolled = std::cell::Cell::new((u32::MAX, u32::MAX));
+	parts.conversations_parts.messages_list.on_scrolled(move |top, bottom| {
+		const PREFETCH_ROWS: u32 = 50;
+		if last_scrolled.replace((top, bottom)) == (top, bottom) {
+			return;
+		}
+		let (older_stored, newer_stored) = {
+			let s = state_scroll.borrow();
+			(s.older_unloaded > 0, !s.messages_at_latest)
+		};
+		let count = list_scroll.get_count();
+		if top == 0 || (older_stored && top < PREFETCH_ROWS) {
+			let _ = tx_scroll.send(UiCommand::LoadMoreMessages);
+		} else if newer_stored && bottom + PREFETCH_ROWS >= count {
+			let _ = tx_scroll.send(UiCommand::LoadNewerMessages);
+		}
+	});
+
 	let action_layout_timer = Timer::new(&parts.frame);
 	let action_panel_for_timer = parts.conversations_parts.action_panel;
 	action_layout_timer.on_tick(move |_| {

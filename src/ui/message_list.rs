@@ -221,6 +221,12 @@ struct Shared {
 	on_context_menu: RefCell<Option<Rc<dyn Fn()>>>,
 	on_media_action: RefCell<Option<Rc<dyn Fn(crate::UiCommand)>>>,
 	looks: RefCell<Option<LookSource>>,
+	on_scrolled: RefCell<Option<Rc<dyn Fn(u32, u32)>>>,
+	/// Where the view was at the last paint, and where the list itself last
+	/// put it: a paint finding the view moved somewhere else means the user
+	/// scrolled it (wheel, scrollbar).
+	view_painted: Cell<i32>,
+	view_placed: Cell<i32>,
 	measure_pending: Cell<bool>,
 	measure_retries: Cell<u8>,
 }
@@ -328,6 +334,9 @@ impl MessageList {
 			on_typed: RefCell::new(None),
 			on_context_menu: RefCell::new(None),
 			on_media_action: RefCell::new(None),
+			on_scrolled: RefCell::new(None),
+			view_painted: Cell::new(0),
+			view_placed: Cell::new(0),
 			looks: RefCell::new(None),
 			measure_pending: Cell::new(false),
 			measure_retries: Cell::new(0),
@@ -624,6 +633,12 @@ impl MessageList {
 		*self.shared().on_toggled.borrow_mut() = Some(Rc::new(callback));
 	}
 
+	/// Runs `callback` with the first and last rows in view whenever the user
+	/// scrolls the view (wheel, scrollbar) without moving the cursor.
+	pub fn on_scrolled(&self, callback: impl Fn(u32, u32) + 'static) {
+		*self.shared().on_scrolled.borrow_mut() = Some(Rc::new(callback));
+	}
+
 	/// Runs `callback` with the new row whenever the user moves the cursor
 	/// (keys, mouse, a screen reader), not when the app calls `set_selection`.
 	pub fn on_selection_changed(&self, callback: impl Fn(u32) + 'static) {
@@ -795,6 +810,7 @@ impl MessageList {
 		if self.panel.get_view_start().1 != top {
 			self.panel.scroll_coords(-1, top);
 		}
+		shared.view_placed.set(self.panel.get_view_start().1);
 	}
 
 	fn scroll_into_view(&self, state: &mut State) {
@@ -1248,6 +1264,17 @@ impl MessageList {
 		let Ok(mut state) = shared.state.try_borrow_mut() else { return };
 		let top = self.view_top(&state);
 		state.top = top;
+		let view = self.panel.get_view_start().1;
+		if shared.view_painted.replace(view) != view && shared.view_placed.get() != view && !state.rows.is_empty() {
+			let bottom = (top + self.visible_rows(&state) - 1) as u32;
+			let list = *self;
+			wxdragon::call_after(Box::new(move || {
+				let callback = list.shared().on_scrolled.borrow().clone();
+				if let Some(callback) = callback {
+					callback(top as u32, bottom);
+				}
+			}));
+		}
 		let (width, height) = {
 			let size = self.panel.get_client_size();
 			(size.width, size.height)

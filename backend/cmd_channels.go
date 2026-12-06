@@ -349,32 +349,56 @@ func (acc *Account) noteChannelPostSent(jid types.JID, id string, resp whatsmeow
 	}
 }
 
+// channelOlderPagesMax is how many pages back one request for older posts may
+// walk past posts already stored before giving up for now.
+const channelOlderPagesMax = 4
+
 func (acc *Account) loadOlderChannelPosts(jid string) {
 	parsed, err := types.ParseJID(jid)
 	if err != nil {
 		return
 	}
-	var oldest int64
-	acc.db.QueryRow(`SELECT COALESCE(MIN(server_id), 0) FROM messages WHERE jid = ? AND server_id > 0`, jid).Scan(&oldest)
-	params := &whatsmeow.GetNewsletterMessagesParams{Count: channelPageSize}
-	if oldest > 0 {
-		params.Before = types.MessageServerID(oldest)
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	var before int64
+	acc.db.QueryRow(`SELECT COALESCE(MIN(server_id), 0) FROM messages WHERE jid = ? AND server_id > 0`, jid).Scan(&before)
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	posts, err := acc.wa().GetNewsletterMessages(ctx, parsed, params)
-	if err != nil {
-		log.Printf("Couldn't fetch older posts for channel %s: %v", jid, err)
-		acc.broadcastEvent("no_more_history", map[string]string{"jid": jid})
-		return
+	// Like WA Web, a page shorter than asked for means the channel's first
+	// post has been reached. A page holding only posts already stored (ones
+	// that came in live, say) says nothing about what's older, so step on
+	// past it instead of stopping there.
+	for range channelOlderPagesMax {
+		params := &whatsmeow.GetNewsletterMessagesParams{Count: channelPageSize}
+		if before > 0 {
+			params.Before = types.MessageServerID(before)
+		}
+		posts, err := acc.wa().GetNewsletterMessages(ctx, parsed, params)
+		if err != nil {
+			log.Printf("Couldn't fetch older posts for channel %s: %v", jid, err)
+			acc.broadcastEvent("no_more_history", map[string]string{"jid": jid})
+			return
+		}
+		changed, _, _ := acc.storeChannelPosts(jid, posts)
+		log.Printf("Fetched %d older posts for channel %s before %d (%d new)", len(posts), jid, before, changed)
+		if changed > 0 {
+			acc.broadcastEvent("history_chats_synced", map[string]interface{}{"jids": []string{jid}, "onDemand": true})
+			return
+		}
+		if len(posts) < channelPageSize {
+			acc.broadcastEvent("history_start_reached", map[string]string{"jid": jid})
+			return
+		}
+		oldest := before
+		for _, post := range posts {
+			if id := int64(post.MessageServerID); id > 0 && (oldest == 0 || id < oldest) {
+				oldest = id
+			}
+		}
+		if oldest == before {
+			break
+		}
+		before = oldest
 	}
-	changed, _, _ := acc.storeChannelPosts(jid, posts)
-	log.Printf("Fetched %d older posts for channel %s (%d new)", len(posts), jid, changed)
-	if changed == 0 {
-		acc.broadcastEvent("no_more_history", map[string]string{"jid": jid})
-		return
-	}
-	acc.broadcastEvent("history_chats_synced", map[string]interface{}{"jids": []string{jid}, "onDemand": true})
+	acc.broadcastEvent("no_more_history", map[string]string{"jid": jid})
 }
 
 func (acc *Account) handleChannelDirectory(conn net.Conn, raw json.RawMessage) {
