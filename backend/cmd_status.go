@@ -148,6 +148,9 @@ func (acc *Account) handleGetStatuses(conn net.Conn) {
 		})
 
 		acc.sendEvent(conn, "statuses", map[string]interface{}{"groups": result})
+		if channels := acc.channelStatusGroups(); len(channels) > 0 {
+			acc.sendEvent(conn, "statuses", map[string]interface{}{"groups": append(result, channels...)})
+		}
 	}()
 }
 
