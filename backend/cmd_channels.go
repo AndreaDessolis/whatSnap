@@ -241,6 +241,7 @@ func (acc *Account) refreshChannel(jid string) {
 	acc.channelFetchMu.Unlock()
 
 	changed, newest, serverIDs := acc.storeChannelPosts(jid, posts)
+	changed += acc.fillChannelGaps(ctx, parsed, jid, 0, channelGapRows)
 	acc.syncOwnChannelAddOns(ctx, parsed, jid)
 	if newest > 0 {
 		acc.db.Exec(`UPDATE chats SET timestamp = MAX(timestamp, ?) WHERE jid = ?`, newest, jid)
@@ -315,7 +316,7 @@ func (acc *Account) storeChannelPosts(jid string, posts []*types.NewsletterMessa
 // again here counted it twice. Only posts we have something on come back, so
 // a missing post says nothing and nothing is cleared.
 func (acc *Account) syncOwnChannelAddOns(ctx context.Context, parsed types.JID, jid string) {
-	addOns, err := acc.wa().GetNewsletterMyAddOns(ctx, parsed, channelPageSize)
+	addOns, err := acc.wa().GetNewsletterMyAddOns(ctx, parsed, channelMyAddOnsLimit)
 	if err != nil {
 		log.Printf("Couldn't fetch our own votes and reactions for channel %s: %v", jid, err)
 		return
@@ -346,6 +347,108 @@ func (acc *Account) syncOwnChannelAddOns(ctx context.Context, parsed types.JID, 
 func (acc *Account) noteChannelPostSent(jid types.JID, id string, resp whatsmeow.SendResponse) {
 	if jid.Server == types.NewsletterServer && resp.ServerID != 0 {
 		acc.db.Exec(`UPDATE messages SET server_id = ? WHERE id = ?`, resp.ServerID, id)
+	}
+}
+
+// channelMyAddOnsLimit is how many of our own reactions and votes are asked
+// for, the 5000 WA Web asks for, so ones on older posts come back too.
+const channelMyAddOnsLimit = 5000
+
+// channelGapRows is how many stored posts a gap check looks through, and
+// channelGapFetchesMax how many requests one check may send (each for up to
+// channelMaxBatch posts, the server's limit, AB prop 5494).
+const (
+	channelGapRows       = 500
+	channelGapFetchesMax = 5
+	channelMaxBatch      = 100
+)
+
+// fillChannelGaps fetches posts missing between stored ones, as WA Web's
+// fillMsgHistoryGaps does. A channel's server IDs run one after another, so
+// a jump between two stored posts means the ones in between were never
+// fetched: more came in while the channel was closed than one refresh gets.
+// It looks at the rows stored posts at or below belowID (0: the newest),
+// fills from the newer end down, since that's the way the reader pages, and
+// returns how many posts it stored. IDs it asked about that came back empty
+// (removed posts) aren't asked about again.
+func (acc *Account) fillChannelGaps(ctx context.Context, parsed types.JID, jid string, belowID int64, rows int) int {
+	ids := make([]int64, 0, rows)
+	dbRows, err := acc.db.Query(`SELECT server_id FROM messages WHERE jid = ? AND server_id > 0 AND (? = 0 OR server_id <= ?)
+		ORDER BY server_id DESC LIMIT ?`, jid, belowID, belowID, rows)
+	if err != nil {
+		return 0
+	}
+	for dbRows.Next() {
+		var id int64
+		if dbRows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	dbRows.Close()
+	acc.channelFetchMu.Lock()
+	checked := acc.channelGapChecked[jid]
+	if checked == nil {
+		checked = map[int64]bool{}
+		acc.channelGapChecked[jid] = checked
+	}
+	acc.channelFetchMu.Unlock()
+	isChecked := func(id int64) bool {
+		acc.channelFetchMu.Lock()
+		defer acc.channelFetchMu.Unlock()
+		return checked[id]
+	}
+	stored, fetches := 0, 0
+	for i := 1; i < len(ids) && fetches < channelGapFetchesMax; i++ {
+		newer, older := ids[i-1], ids[i]
+		end := newer - 1
+		for end > older && fetches < channelGapFetchesMax {
+			if isChecked(end) {
+				end--
+				continue
+			}
+			start := max(older+1, end-channelMaxBatch+1)
+			posts, err := acc.wa().GetNewsletterMessages(ctx, parsed, &whatsmeow.GetNewsletterMessagesParams{
+				Count: int(end - start + 1),
+				After: types.MessageServerID(start - 1),
+			})
+			fetches++
+			if err != nil {
+				log.Printf("Couldn't fill the gap in channel %s after %d: %v", jid, start-1, err)
+				return stored
+			}
+			changed, _, _ := acc.storeChannelPosts(jid, posts)
+			stored += changed
+			log.Printf("Filled channel %s from %d to %d: %d posts (%d new)", jid, start, end, len(posts), changed)
+			acc.channelFetchMu.Lock()
+			for id := start; id <= end; id++ {
+				checked[id] = true
+			}
+			acc.channelFetchMu.Unlock()
+			end = start - 1
+		}
+	}
+	return stored
+}
+
+// fillChannelGapsBelow fills gaps in the page of a channel the app is about to
+// read older than the post with this ID, so paging back doesn't skip posts.
+func (acc *Account) fillChannelGapsBelow(jid, id string, limit int) {
+	parsed, err := types.ParseJID(jid)
+	if err != nil || acc.wa() == nil || !acc.wa().IsConnected() {
+		return
+	}
+	var below int64
+	acc.db.QueryRow(`SELECT COALESCE(server_id, 0) FROM messages WHERE id = ?`, id).Scan(&below)
+	if below <= 0 {
+		return
+	}
+	if limit <= 0 || limit > channelGapRows {
+		limit = channelGapRows
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if acc.fillChannelGaps(ctx, parsed, jid, below, limit+1) > 0 {
+		acc.syncOwnChannelAddOns(ctx, parsed, jid)
 	}
 }
 
@@ -380,6 +483,7 @@ func (acc *Account) loadOlderChannelPosts(jid string) {
 		changed, _, _ := acc.storeChannelPosts(jid, posts)
 		log.Printf("Fetched %d older posts for channel %s before %d (%d new)", len(posts), jid, before, changed)
 		if changed > 0 {
+			acc.syncOwnChannelAddOns(ctx, parsed, jid)
 			acc.broadcastEvent("history_chats_synced", map[string]interface{}{"jids": []string{jid}, "onDemand": true})
 			return
 		}
@@ -611,9 +715,38 @@ func (acc *Account) handleChannelEvent(evt any) {
 			}
 		}
 		acc.writeBatch(writes)
-		if len(writes) > 0 {
-			acc.broadcastEvent("channel_messages_updated", map[string]interface{}{"jid": jid, "newPosts": 0})
+		acc.broadcastChannelStats(jid, v.Messages)
+	}
+}
+
+// broadcastChannelStats sends the changed view and reaction counts (and poll
+// results) of loaded posts for the app to change in place. Reloading the
+// chat for them, as before, swapped the list for the newest page and lost
+// older posts the reader had scrolled back to.
+func (acc *Account) broadcastChannelStats(jid string, posts []*types.NewsletterMessage) {
+	stats := make([]map[string]string, 0, len(posts))
+	var polls []string
+	for _, post := range posts {
+		if post == nil {
+			continue
 		}
+		var id, reactions string
+		var views int
+		var pinned bool
+		if acc.db.QueryRow(`SELECT id, COALESCE(channel_views, 0), COALESCE(channel_reactions, ''), COALESCE(channel_pinned, 0)
+			FROM messages WHERE jid = ? AND server_id = ?`, jid, post.MessageServerID).Scan(&id, &views, &reactions, &pinned) != nil {
+			continue
+		}
+		stats = append(stats, map[string]string{"id": id, "stats": channelStatsFromColumns(views, reactions, pinned)})
+		if post.PollVotes != nil {
+			polls = append(polls, id)
+		}
+	}
+	if len(stats) > 0 {
+		acc.broadcastEvent("channel_stats_updated", map[string]interface{}{"jid": jid, "posts": stats})
+	}
+	for _, id := range polls {
+		acc.broadcastPollResults(jid, id)
 	}
 }
 

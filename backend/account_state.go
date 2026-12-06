@@ -86,6 +86,7 @@ type Account struct {
 	channelFetchMu         sync.Mutex
 	channelFetchRunning    map[string]bool
 	channelFreshUntil      map[string]time.Time
+	channelGapChecked      map[string]map[int64]bool
 	joinedGroupsMu         sync.RWMutex
 	joinedGroups           map[string]bool
 	subgroupParents        sync.Map
@@ -209,6 +210,7 @@ func (acc *Account) initAccountState() {
 	acc.localScreenShares = make(map[string]*localScreenShare)
 	acc.channelFetchRunning = map[string]bool{}
 	acc.channelFreshUntil = map[string]time.Time{}
+	acc.channelGapChecked = map[string]map[int64]bool{}
 	acc.syncedAppPrefs = map[string]string{
 		"isPhotosAutodownloadEnabled":    "auto_download_photos",
 		"isAudiosAutodownloadEnabled":    "auto_download_audio",

@@ -606,14 +606,47 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		}
 		"channel_messages_updated" => {
 			let jid = val.get("data").and_then(|d| d.get("jid")).and_then(|j| j.as_str()).unwrap_or("");
+			let new_posts = val.get("data").and_then(|d| d.get("newPosts")).and_then(|n| n.as_u64()).unwrap_or(0);
 			let mut s = state.borrow_mut();
-			if s.selected_chat.as_deref() == Some(jid) && s.quiet_reload_jid.is_none() && !s.history_loading {
+			// Reloaded from the newest post, so only while the newest are what's
+			// loaded, and big enough to keep every older post already scrolled
+			// back to.
+			if s.selected_chat.as_deref() == Some(jid)
+				&& s.quiet_reload_jid.is_none()
+				&& !s.history_loading
+				&& s.messages_at_latest
+			{
+				let loaded = whatsnap::real_message_count(&s.messages) + new_posts as usize;
 				s.quiet_reload_jid = Some(jid.to_string());
 				let payload = serde_json::json!({
 					"action": "get_messages",
-					"data": { "jid": jid, "limit": crate::MESSAGE_PAGE_SIZE, "offset": 0, "no_server_fetch": true }
+					"data": {
+						"jid": jid,
+						"limit": loaded.clamp(crate::MESSAGE_PAGE_SIZE as usize, crate::MAX_LOADED_MESSAGES),
+						"offset": 0,
+						"no_server_fetch": true
+					}
 				});
 				let _ = s.ws_tx.send(payload.to_string());
+			}
+		}
+		"channel_stats_updated" => {
+			let Some(data) = val.get("data") else { return true };
+			let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("");
+			let mut s = state.borrow_mut();
+			if s.selected_chat.as_deref() != Some(jid) {
+				return true;
+			}
+			let posts = data.get("posts").and_then(|p| p.as_array()).cloned().unwrap_or_default();
+			for post in posts {
+				let id = post.get("id").and_then(|i| i.as_str()).unwrap_or("");
+				let stats = post.get("stats").and_then(|t| t.as_str()).unwrap_or("").to_string();
+				let row = crate::ui::message_display::update_loaded_message(&mut s, id, |m| m.channel_stats = stats);
+				if let Some(row) = row
+					&& let Some(item) = s.display_items.get(row)
+				{
+					parts.conversations_parts.messages_list.set_string(row as u32, &item.format_display(false));
+				}
 			}
 		}
 		"channel_follow_changed" => {

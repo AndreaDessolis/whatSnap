@@ -479,6 +479,9 @@ func (acc *Account) handleGetMessages(conn net.Conn, raw json.RawMessage) {
 			offset = 0
 		}
 
+		if before != nil && isChannelJID(data.JID) {
+			acc.fillChannelGapsBelow(data.JID, before.ID, limit)
+		}
 		log.Printf("Getting messages for %s (Limit: %d, Offset: %d)", data.JID, limit, offset)
 		start := time.Now()
 		msgs := acc.fetchMessagesPageBefore(data.JID, limit, offset, before)
