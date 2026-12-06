@@ -6,8 +6,8 @@ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERo
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/agnivade/levenshtein v1.2.1 h1:EHBY3UOn1gwdy/VbFwgo4cxecRznFk7fKWN1KOX7eoM=
 github.com/agnivade/levenshtein v1.2.1/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
-github.com/aryanchoudharypro/meowcaller v0.0.0-20261201002700-b4791b4ffcea h1:5gy+Az7jBvKbWvlO+XMZ99Jvt+6kIa8L1NHZVY3CIik=
-github.com/aryanchoudharypro/meowcaller v0.0.0-20261201002700-b4791b4ffcea/go.mod h1:JZRkBDvkfV4r7JmgNyS9rzFqOaZ65O1iTXlcMoVXtvM=
+github.com/aryanchoudharypro/meowcaller v0.0.0-20261206084323-cfddf19b4c39 h1:P3fxRwoPkej4iCUll7nT7HfsDW8oWDzI8agIc2O6YGs=
+github.com/aryanchoudharypro/meowcaller v0.0.0-20261206084323-cfddf19b4c39/go.mod h1:JZRkBDvkfV4r7JmgNyS9rzFqOaZ65O1iTXlcMoVXtvM=
 github.com/aryanchoudharypro/whatsmeow v0.0.0-20261206093725-2c8ea9151c6c h1:bGzrsldl0skv/gTGL8gmSBpR86msUxTFx6n7YR2L1C0=
 github.com/aryanchoudharypro/whatsmeow v0.0.0-20261206093725-2c8ea9151c6c/go.mod h1:UKPKm+xfnWFYwiLWl+P23/D7gJhTdhmu4JxN21nV9vA=
 github.com/beeper/argo-go v1.1.2 h1:UQI2G8F+NLfGTOmTUI0254pGKx/HUU/etbUGTJv91Fs=
