@@ -1414,6 +1414,7 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 			)
 		}
 		UiCommand::PasteAttachment => ui_commands::attachments::paste_attachment(state, parts),
+		UiCommand::DropFiles(paths) => ui_commands::attachments::drop_files(state, parts, paths),
 		UiCommand::DiscardAttachment => ui_commands::attachments::discard_attachment(state, parts),
 		UiCommand::ScheduleAttachment { caption } => {
 			ui_commands::attachments::schedule_attachment(state, parts, caption)

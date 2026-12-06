@@ -292,6 +292,22 @@ pub(crate) fn paste_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 	} else {
 		paths
 	};
+	attach_paths(state, parts, paths);
+}
+
+/// Files dropped on the open chat, sent like pasted ones (WA Web takes
+/// dropped files the same way). Only regular files; folders are left out.
+pub(crate) fn drop_files(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, paths: Vec<String>) {
+	if state.borrow().selected_chat.is_none() || crate::ui_commands::blocking::stop_if_cant_send(state, parts) {
+		return;
+	}
+	let paths: Vec<String> = paths.into_iter().filter(|p| std::path::Path::new(p).is_file()).collect();
+	if !paths.is_empty() {
+		attach_paths(state, parts, paths);
+	}
+}
+
+fn attach_paths(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, paths: Vec<String>) {
 	let starting_batch = state.borrow().pending_attachments.is_empty();
 	let mut chosen = whatsnap::AttachKind::Pasted;
 	if starting_batch {

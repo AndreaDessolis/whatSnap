@@ -178,6 +178,7 @@ pub enum UiCommand {
 	AttachFiles(whatsnap::AttachKind),
 	AddAttachment,
 	PasteAttachment,
+	DropFiles(Vec<String>),
 	OpenPollDialog,
 	OpenEmojiPanel {
 		stickers: bool,

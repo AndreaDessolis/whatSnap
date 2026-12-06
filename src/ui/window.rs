@@ -1735,6 +1735,23 @@ pub fn bind_input_handlers(
 	let state_typing = state.clone();
 	let conv_parts_typing = parts.conversations_parts;
 	crate::ui_commands::compose_link_preview::install(&state_typing, conv_parts_typing);
+	// Files dragged from Explorer onto the open chat go into the attachment
+	// dialog, as WA Web takes them. Mouse only; nothing changes for the keys.
+	{
+		let cp = parts.conversations_parts;
+		let tx_drop = ui_tx.clone();
+		let send = move |paths: Vec<String>| {
+			if !paths.is_empty() {
+				let _ = tx_drop.send(UiCommand::DropFiles(paths));
+			}
+			true
+		};
+		let send_list = send.clone();
+		let send_field = send.clone();
+		FileDropTarget::builder(&cp.conversation_panel).with_on_drop_files(move |paths, _, _| send(paths)).build();
+		FileDropTarget::builder(&*cp.messages_list).with_on_drop_files(move |paths, _, _| send_list(paths)).build();
+		FileDropTarget::builder(&cp.message_field).with_on_drop_files(move |paths, _, _| send_field(paths)).build();
+	}
 	msg_ctrl_typing.on_text_changed(move |_| {
 		let replace_emoji = state_typing.try_borrow().is_ok_and(|s| s.settings.replace_text_with_emoji);
 		crate::ui::emoji_replace::text_changed(&msg_ctrl_typing, replace_emoji);
