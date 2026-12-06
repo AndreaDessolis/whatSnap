@@ -579,6 +579,14 @@ pub(crate) fn set_own_jid(jid: &str) {
 	}
 }
 
+pub(crate) fn repaint_header() {
+	if let Some(hwnd) = REGISTRY.with(|r| r.borrow().header) {
+		unsafe {
+			let _ = InvalidateRect(Some(hwnd), None, false);
+		}
+	}
+}
+
 pub(crate) fn set_header_chat(jid: &str) {
 	let header = REGISTRY.with(|r| {
 		let mut r = r.borrow_mut();
@@ -1199,6 +1207,11 @@ fn paint_header(
 				DT_CENTER,
 			);
 		}
+	}
+	if crate::ui::chat_rows::is_disappearing(&jid) {
+		let bg = if pressed { c.pressed } else { c.background };
+		let bg = (bg.0 as u8, (bg.0 >> 8) as u8, (bg.0 >> 16) as u8);
+		crate::ui::chat_rows::draw_timer_badge(dc, fonts.icons, pad, top, size, bg);
 	}
 	let (name, status) = split_header(label);
 	let x = pad + size + 12;

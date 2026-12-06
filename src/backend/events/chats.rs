@@ -12,6 +12,8 @@ pub(super) struct ChatRow<'a> {
 	pub(super) unread_count: u64,
 	#[serde(rename = "UnreadMentions", default)]
 	pub(super) unread_mentions: u64,
+	#[serde(rename = "Ephemeral", default)]
+	pub(super) ephemeral: u64,
 	#[serde(rename = "Pinned", default)]
 	pub(super) pinned: bool,
 	#[serde(rename = "Muted", default)]
@@ -128,6 +130,7 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	let mut display_names = std::collections::HashMap::new();
 	let mut contacts_map = std::collections::HashMap::new();
 	let mut row_art = std::collections::HashMap::new();
+	let mut disappearing = std::collections::HashSet::new();
 	let mut search_keys = std::collections::HashMap::new();
 	let mut preview_lines = std::collections::HashMap::new();
 	let mut row_parts = std::collections::HashMap::new();
@@ -311,6 +314,9 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 				.map(|t| t.as_ref())
 				.filter(|t| *t != pinned_tag && *t != muted_tag && *t != locked_tag)
 				.collect();
+			if chat.ephemeral > 0 {
+				disappearing.insert(jid.to_string());
+			}
 			row_art.insert(
 				jid.to_string(),
 				crate::ui::chat_rows::RowArt {
@@ -394,7 +400,8 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	s.chat_preview_lines = preview_lines;
 	s.chat_row_parts = row_parts;
 	s.chat_search_keys = search_keys;
-	if s.chat_row_art != row_art {
+	let timers_changed = crate::ui::chat_rows::set_disappearing(disappearing);
+	if s.chat_row_art != row_art || timers_changed {
 		crate::ui::chat_rows::refresh();
 	}
 	s.chat_row_art = row_art;

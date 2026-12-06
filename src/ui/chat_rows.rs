@@ -76,6 +76,49 @@ pub(crate) struct RowArt {
 	pub starred: bool,
 }
 
+thread_local! {
+	/// Chats with disappearing messages on, for the timer badge WA Web puts
+	/// on their picture.
+	static DISAPPEARING: std::cell::RefCell<std::collections::HashSet<String>> = std::cell::RefCell::new(Default::default());
+}
+
+/// Returns whether the set changed. The chat header is repainted then too.
+pub(crate) fn set_disappearing(jids: std::collections::HashSet<String>) -> bool {
+	let changed = DISAPPEARING.with_borrow_mut(|d| {
+		if *d == jids {
+			return false;
+		}
+		*d = jids;
+		true
+	});
+	if changed {
+		crate::ui::owner_draw::repaint_header();
+	}
+	changed
+}
+
+pub(crate) fn is_disappearing(jid: &str) -> bool {
+	!jid.is_empty() && DISAPPEARING.with_borrow(|d| d.contains(jid))
+}
+
+/// WA Web's disappearing messages badge: a small timer in a circle on the
+/// bottom right of a chat's picture. Drawing only.
+pub(crate) fn draw_timer_badge(dc: HDC, icons: Option<HFONT>, x: i32, y: i32, size: i32, ring: (u8, u8, u8)) {
+	let d = (size * 2 / 5).max(12);
+	let (bx, by) = (x + size - d + 2, y + size - d + 2);
+	let custom = theme::use_custom_colours();
+	let fill = if custom { theme::tuple(Palette::ACCENT()) } else { (0x80, 0x80, 0x80) };
+	if let Some(outer) = gdi::round_rect(d + 4, d + 4, (d + 4) as f32 / 2.0, ring) {
+		outer.draw(dc, bx - 2, by - 2);
+	}
+	if let Some(circle) = gdi::round_rect(d, d, d as f32 / 2.0, fill) {
+		circle.draw(dc, bx, by);
+	}
+	if let Some(font) = icons {
+		gdi::text(dc, font, colorref(0xFF, 0xFF, 0xFF), "\u{E916}", rect(bx, by, bx + d, by + d), DT_CENTER);
+	}
+}
+
 impl RowArt {
 	pub(crate) fn from_text(jid: &str, text: &str) -> Self {
 		let mut parts = text.split(" | ");
@@ -611,6 +654,11 @@ fn paint_row(dc: HDC, width: i32, height: i32, art: &RowArt, fonts: &Fonts, mut 
 				DT_CENTER,
 			);
 		}
+	}
+
+	if is_disappearing(&art.jid) {
+		let bg = (c.background.0 as u8, (c.background.0 >> 8) as u8, (c.background.0 >> 16) as u8);
+		draw_timer_badge(dc, fonts.icons, pad, avatar_top, size, bg);
 	}
 
 	let left = pad + size + pad;
