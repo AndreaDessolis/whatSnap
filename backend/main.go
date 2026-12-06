@@ -26,6 +26,10 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// origStdout and origStderr keep the process's own stdout/stderr files
+// reachable after main points os.Stdout/os.Stderr at the log.
+var origStdout, origStderr *os.File
+
 var (
 	wsClients = make(map[net.Conn]bool)
 	wsMutex   sync.Mutex
@@ -145,8 +149,17 @@ func main() {
 	logFile, err := os.OpenFile(logFilePath(), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err == nil {
 		log.SetOutput(logFile)
+		// Reassigning os.Stdout/os.Stderr drops the last reference to the
+		// original files, and their finalizers then close the real stdout and
+		// stderr handles at the first GC. The Go runtime writes a crash's
+		// trace to that stderr handle, so every crash vanished without a
+		// word. Keep the originals alive, and send crash traces to the log too.
+		origStdout, origStderr = os.Stdout, os.Stderr
 		os.Stdout = logFile
 		os.Stderr = logFile
+		if err := debug.SetCrashOutput(logFile, debug.CrashOptions{}); err != nil {
+			log.Println("Couldn't send crash traces to the log:", err)
+		}
 	} else {
 		fmt.Println("Failed to open backend log:", err)
 	}

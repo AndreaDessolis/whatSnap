@@ -63,7 +63,7 @@ impl BackendProcess {
 		let stderr_file = std::fs::OpenOptions::new()
 			.create(true)
 			.append(true)
-			.open(crate::platform::paths::log_dir().join("backend_stderr.log"))
+			.open(log_dir().join("backend_stderr.log"))
 			.map(Stdio::from)
 			.unwrap_or_else(|_| Stdio::null());
 
@@ -109,7 +109,10 @@ impl BackendProcess {
 			if let Some(c) = child.as_mut() {
 				match c.try_wait() {
 					Ok(None) => return false,
-					Ok(Some(status)) => log(&format!("Backend exited unexpectedly ({status}); restarting")),
+					Ok(Some(status)) => log(&format!(
+						"Backend exited unexpectedly ({status}) after {} s; restarting",
+						self.started_at.lock().unwrap().elapsed().as_secs()
+					)),
 					Err(e) => log(&format!("Backend status check failed ({e}); restarting")),
 				}
 			}
@@ -161,12 +164,24 @@ impl BackendProcess {
 	}
 }
 
+/// The tests start a stand-in backend that exits at once, so they keep
+/// their logs out of the app's real log folder: their "exited unexpectedly"
+/// lines and where.exe's complaints used to read like real crashes there.
+#[cfg(not(test))]
+fn log_dir() -> PathBuf {
+	crate::platform::paths::log_dir()
+}
+
+#[cfg(test)]
+fn log_dir() -> PathBuf {
+	let dir = std::env::temp_dir().join("whatsnap-backend-process-tests");
+	let _ = std::fs::create_dir_all(&dir);
+	dir
+}
+
 fn log(msg: &str) {
 	use std::io::Write;
-	if let Ok(mut f) = std::fs::OpenOptions::new()
-		.create(true)
-		.append(true)
-		.open(crate::platform::paths::log_dir().join("backend_process.log"))
+	if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(log_dir().join("backend_process.log"))
 	{
 		let _ = writeln!(f, "[{}] {msg}", whatsnap::LocalTime::now().format("%Y-%m-%d %H:%M:%S"));
 	}
