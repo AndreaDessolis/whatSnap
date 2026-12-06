@@ -167,6 +167,9 @@ msgstr ""
 msgid "&Caption (optional):"
 msgstr ""
 
+msgid "&Change emoji..."
+msgstr ""
+
 msgid "&Channel info"
 msgstr ""
 
@@ -242,6 +245,9 @@ msgstr ""
 msgid "&Edit name and description..."
 msgstr ""
 
+msgid "&Emojis:"
+msgstr ""
+
 msgid "&End Call"
 msgstr ""
 
@@ -252,6 +258,9 @@ msgid "&Event"
 msgstr ""
 
 msgid "&Export chat..."
+msgstr ""
+
+msgid "&Filter by reaction:"
 msgstr ""
 
 msgid "&Followers and admins..."
@@ -371,6 +380,9 @@ msgstr ""
 msgid "&Paste"
 msgstr ""
 
+msgid "&People:"
+msgstr ""
+
 msgid "&Photos and videos"
 msgstr ""
 
@@ -392,7 +404,10 @@ msgstr ""
 msgid "&Previous"
 msgstr ""
 
-msgid "&React..."
+msgid "&Reactions..."
+msgstr ""
+
+msgid "&Reactions:"
 msgstr ""
 
 msgid "&Reconnect Now"
@@ -407,7 +422,13 @@ msgstr ""
 msgid "&Remove"
 msgstr ""
 
+msgid "&Remove my reaction"
+msgstr ""
+
 msgid "&Remove picture"
+msgstr ""
+
+msgid "&Remove reaction"
 msgstr ""
 
 msgid "&Remove..."
@@ -428,6 +449,9 @@ msgstr ""
 msgid "&Report..."
 msgstr ""
 
+msgid "&Reset to defaults"
+msgstr ""
+
 msgid "&Save Contact"
 msgstr ""
 
@@ -441,6 +465,9 @@ msgid "&Schedule message..."
 msgstr ""
 
 msgid "&Search"
+msgstr ""
+
+msgid "&Search emoji:"
 msgstr ""
 
 msgid "&Select messages"
@@ -566,6 +593,12 @@ msgstr ""
 msgid ", 1 person in it"
 msgstr ""
 
+msgid ", and 1 more reaction"
+msgstr ""
+
+msgid ", and {} more reactions"
+msgstr ""
+
 msgid ", animated"
 msgstr ""
 
@@ -609,6 +642,9 @@ msgid ", pinned"
 msgstr ""
 
 msgid ", reacted {}"
+msgstr ""
+
+msgid ", reactions: {}"
 msgstr ""
 
 msgid ", replied to quoted message from {}: \"{}\""
@@ -704,6 +740,9 @@ msgstr ""
 msgid "1 invite waiting to be accepted"
 msgstr ""
 
+msgid "1 matching emoji."
+msgstr ""
+
 msgid "1 member"
 msgstr ""
 
@@ -714,6 +753,9 @@ msgid "1 new message"
 msgstr ""
 
 msgid "1 option"
+msgstr ""
+
+msgid "1 person reacted with {}"
 msgstr ""
 
 msgid "1 person voted"
@@ -1016,19 +1058,22 @@ msgstr ""
 msgid "All (recommended)"
 msgstr ""
 
+msgid "All ({})"
+msgstr ""
+
 msgid "All contacts"
 msgstr ""
 
 msgid "All files"
 msgstr ""
 
+msgid "All reactions ({}):"
+msgstr ""
+
 msgid "All scheduled messages have been sent or deleted"
 msgstr ""
 
 msgid "All starred messages unstarred."
-msgstr ""
-
-msgid "All {}: {}"
 msgstr ""
 
 msgid "Allow guests"
@@ -1044,6 +1089,12 @@ msgid "Also save to my phone's WhatsApp contacts"
 msgstr ""
 
 msgid "Also send {} the group's recent messages?"
+msgstr ""
+
+msgid "Always read every person and emoji"
+msgstr ""
+
+msgid "Always read summary counts"
 msgstr ""
 
 msgid "Always show the Locked Chats button, even when locked chats are hidden on the phone"
@@ -1068,6 +1119,9 @@ msgid "Anguilla"
 msgstr ""
 
 msgid "Announce Chat Sta&tus"
+msgstr ""
+
+msgid "Announce incoming reactions in the open chat"
 msgstr ""
 
 msgid "Announce when someone is recording a voice message"
@@ -1394,6 +1448,9 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
+msgid "C&hange reaction"
+msgstr ""
+
 msgid "C&hannel info"
 msgstr ""
 
@@ -1401,6 +1458,9 @@ msgid "C&hannel post"
 msgstr ""
 
 msgid "C&hannels"
+msgstr ""
+
+msgid "C&lear"
 msgstr ""
 
 msgid "C&lear call log..."
@@ -1551,6 +1611,9 @@ msgid "Can't pin this post: it hasn't finished loading from the channel."
 msgstr ""
 
 msgid "Can't reach WhatsApp. Check your internet connection."
+msgstr ""
+
+msgid "Can't react to this message."
 msgstr ""
 
 msgid "Can't react to this post: it hasn't finished loading from the channel."
@@ -1910,6 +1973,9 @@ msgstr ""
 msgid "Choose audio files to send"
 msgstr ""
 
+msgid "Choose emoji for Ctrl+{}"
+msgstr ""
+
 msgid "Choose files to send as documents"
 msgstr ""
 
@@ -1977,6 +2043,9 @@ msgid "Clear call log?"
 msgstr ""
 
 msgid "Clear {} cached media files ({}) for this account?\n\nYour chats stay intact, and media can still be re-downloaded when opened."
+msgstr ""
+
+msgid "Cleared Ctrl+{}."
 msgstr ""
 
 msgid "Cleared {} cached media files ({} currently in use could not be removed)."
@@ -2579,6 +2648,21 @@ msgstr ""
 msgid "Croatia"
 msgstr ""
 
+msgid "Ctrl+1 to Ctrl+0 are on, but all 10 quick reaction keys are empty."
+msgstr ""
+
+msgid "Ctrl+{} has no quick reaction."
+msgstr ""
+
+msgid "Ctrl+{} set to {}."
+msgstr ""
+
+msgid "Ctrl+{}: (empty)"
+msgstr ""
+
+msgid "Ctrl+{}: {}"
+msgstr ""
+
 msgid "Cu&t"
 msgstr ""
 
@@ -2592,6 +2676,12 @@ msgid "Current version: {} ({})"
 msgstr ""
 
 msgid "Custom sound file"
+msgstr ""
+
+msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)"
+msgstr ""
+
+msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)..."
 msgstr ""
 
 msgid "Cyprus"
@@ -2742,6 +2832,9 @@ msgid "Delete this contact from your contacts and your phone's"
 msgstr ""
 
 msgid "Delete this status update? It will be deleted for everyone who received it."
+msgstr ""
+
+msgid "Delete to remove"
 msgstr ""
 
 msgid "Delete which status update?"
@@ -3030,9 +3123,6 @@ msgid "Enter @{}'s username key:"
 msgstr ""
 
 msgid "Enter is send: the Enter key sends your message"
-msgstr ""
-
-msgid "Enter or paste an emoji:"
 msgstr ""
 
 msgid "Enter phone number:"
@@ -3531,6 +3621,9 @@ msgid "Hong Kong SAR China"
 msgstr ""
 
 msgid "Hour"
+msgstr ""
+
+msgid "How reactions are read in chats"
 msgstr ""
 
 msgid "How this archived chat alerts you about new messages"
@@ -4628,6 +4721,9 @@ msgstr ""
 msgid "No emoji found."
 msgstr ""
 
+msgid "No emojis matching \"{}\"."
+msgstr ""
+
 msgid "No favorite stickers yet."
 msgstr ""
 
@@ -4674,6 +4770,9 @@ msgid "No one has voted in this poll yet."
 msgstr ""
 
 msgid "No one is asking to join."
+msgstr ""
+
+msgid "No reactions yet."
 msgstr ""
 
 msgid "No receipt information available."
@@ -4970,9 +5069,6 @@ msgstr ""
 msgid "Order details"
 msgstr ""
 
-msgid "Other emoji..."
-msgstr ""
-
 msgid "Outgoing call to"
 msgstr ""
 
@@ -5094,6 +5190,9 @@ msgid "People who don't have your number saved will see your username."
 msgstr ""
 
 msgid "People will be able to find you with this username."
+msgstr ""
+
+msgid "People:"
 msgstr ""
 
 msgid "Permanently delete your whole call history"
@@ -5321,6 +5420,9 @@ msgstr ""
 msgid "Prelude"
 msgstr ""
 
+msgid "Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions"
+msgstr ""
+
 msgid "Press Enter to type their username key"
 msgstr ""
 
@@ -5393,6 +5495,9 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
+msgid "Quick reactions, used with Ctrl+1 to Ctrl+0 on a message:"
+msgstr ""
+
 msgid "Quiet Hours"
 msgstr ""
 
@@ -5414,7 +5519,16 @@ msgstr ""
 msgid "Quoted message removed."
 msgstr ""
 
+msgid "R&eact"
+msgstr ""
+
 msgid "Raise hand"
+msgstr ""
+
+msgid "Re&act / Reactions..."
+msgstr ""
+
+msgid "Re&act..."
 msgstr ""
 
 msgid "Re&name..."
@@ -5438,10 +5552,10 @@ msgstr ""
 msgid "React to message"
 msgstr ""
 
-msgid "React to their latest status update"
+msgid "React to message or see who reacted"
 msgstr ""
 
-msgid "React with Emoji"
+msgid "React to their latest status update"
 msgstr ""
 
 msgid "React with:"
@@ -5465,9 +5579,6 @@ msgstr ""
 msgid "Reacted {}."
 msgstr ""
 
-msgid "Reactio&ns..."
-msgstr ""
-
 msgid "Reaction notifications: show notifications for reactions to your messages"
 msgstr ""
 
@@ -5475,6 +5586,9 @@ msgid "Reaction removed by {}"
 msgstr ""
 
 msgid "Reaction removed."
+msgstr ""
+
+msgid "Reaction removed. No reactions remaining."
 msgstr ""
 
 msgid "Reactions"
@@ -5657,9 +5771,6 @@ msgstr ""
 msgid "Remove quote"
 msgstr ""
 
-msgid "Remove reaction"
-msgstr ""
-
 msgid "Remove the channel's picture"
 msgstr ""
 
@@ -5832,6 +5943,9 @@ msgid "Reset all local whatSnap preferences (notifications, chats, accessibility
 msgstr ""
 
 msgid "Reset link"
+msgstr ""
+
+msgid "Reset quick reaction keys to defaults."
 msgstr ""
 
 msgid "Reset this group's invite link? The current link will stop working, and anyone who has it won't be able to join with it."
@@ -6188,7 +6302,7 @@ msgstr ""
 msgid "See who has seen:"
 msgstr ""
 
-msgid "See who reacted to this message, and with what"
+msgid "See who reacted to this message"
 msgstr ""
 
 msgid "See who reacted to this post"
@@ -6213,9 +6327,6 @@ msgid "Select a link to copy:"
 msgstr ""
 
 msgid "Select a link to open:"
-msgstr ""
-
-msgid "Select a reaction emoji:"
 msgstr ""
 
 msgid "Select all"
@@ -6492,6 +6603,9 @@ msgid "Shortcuts & Windows Integration"
 msgstr ""
 
 msgid "Show Locked Chats Button"
+msgstr ""
+
+msgid "Show a View reactions button after messages in Tab order"
 msgstr ""
 
 msgid "Show a button to message Meta AI in New Chat"
@@ -6846,6 +6960,9 @@ msgid "Sudan"
 msgstr ""
 
 msgid "Suggest a Different Key"
+msgstr ""
+
+msgid "Summary when 4 or more (Recommended)"
 msgstr ""
 
 msgid "Summer Sky"
@@ -7637,6 +7754,9 @@ msgstr ""
 msgid "View once voice message sent."
 msgstr ""
 
+msgid "View reactions"
+msgstr ""
+
 msgid "View their status updates"
 msgstr ""
 
@@ -7887,6 +8007,12 @@ msgid "Who Can See When I'm Online"
 msgstr ""
 
 msgid "Who can see your status updates:"
+msgstr ""
+
+msgid "Who reacted"
+msgstr ""
+
+msgid "Who reacted ({})"
 msgstr ""
 
 msgid "Window"
@@ -8534,6 +8660,9 @@ msgstr ""
 msgid "read"
 msgstr ""
 
+msgid "recent"
+msgstr ""
+
 msgid "recording audio..."
 msgstr ""
 
@@ -8669,6 +8798,9 @@ msgstr ""
 msgid "you reacted {}"
 msgstr ""
 
+msgid "your reaction"
+msgstr ""
+
 msgid "{}\n{} member(s)"
 msgstr ""
 
@@ -8679,6 +8811,9 @@ msgid "{} (last seen {})"
 msgstr ""
 
 msgid "{} ({} of {})"
+msgstr ""
+
+msgid "{} ({}):"
 msgstr ""
 
 msgid "{} / 700 characters"
@@ -8903,6 +9038,9 @@ msgstr ""
 msgid "{} made {} a group admin"
 msgstr ""
 
+msgid "{} matching emojis."
+msgstr ""
+
 msgid "{} media items"
 msgstr ""
 
@@ -8960,6 +9098,9 @@ msgstr ""
 msgid "{} people are typing..."
 msgstr ""
 
+msgid "{} people reacted with {}"
+msgstr ""
+
 msgid "{} photos"
 msgstr ""
 
@@ -8982,6 +9123,9 @@ msgid "{} reacted {}."
 msgstr ""
 
 msgid "{} reactions"
+msgstr ""
+
+msgid "{} reactions across {} emojis"
 msgstr ""
 
 msgid "{} removed an option that was added to a poll"
@@ -9114,6 +9258,9 @@ msgid "{} whatSnap will keep trying to reconnect."
 msgstr ""
 
 msgid "{} won't be able to message or call you."
+msgstr ""
+
+msgid "{} {} including you"
 msgstr ""
 
 msgid "{} {} of {} messages are scheduled in this chat."
