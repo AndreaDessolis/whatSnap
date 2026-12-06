@@ -459,8 +459,10 @@ func (acc *Account) handleGetMessages(conn net.Conn, raw json.RawMessage) {
 			before = &pageCursor{Timestamp: data.BeforeTimestamp, ID: data.BeforeID}
 		}
 		loadMore := data.Offset > 0 || before != nil
+		unreadCount, unreadFrom := 0, ""
 		if !loadMore {
 			inClause, jidArgs := acc.chatJIDInClause(data.JID)
+			unreadCount, unreadFrom = acc.unreadAnchor(inClause, jidArgs)
 			// A chat marked unread keeps its mark (and count) here: mark_read,
 			// which the app sends right after, has to see it to clear the
 			// mark on the phone too, as WA Web's markChatRead does.
@@ -502,11 +504,41 @@ func (acc *Account) handleGetMessages(conn net.Conn, raw json.RawMessage) {
 		if !loadMore {
 			resp["isLatest"] = newer == 0
 		}
+		if unreadCount > 0 && unreadFrom != "" {
+			resp["unreadCount"] = unreadCount
+			resp["unreadFrom"] = unreadFrom
+		}
 		acc.sendEvent(conn, "conversation_messages", resp)
 		if len(msgs) >= collectAfterMessages {
 			debug.FreeOSMemory()
 		}
 	}()
+}
+
+// countsAsUnread is an incoming row that added one to its chat's unread
+// count: a message or its "waiting for this message" placeholder, never a
+// call line or a notice.
+const countsAsUnread = `from_me = 0 AND COALESCE(media_type, '') NOT IN ('system', 'call') AND id NOT LIKE 'system\_%' ESCAPE '\'`
+
+// unreadAnchor is the chat's unread count and its oldest unread message,
+// counted back from the newest message the way the count was added up, read
+// before opening the chat zeroes the count. The app puts its "N unread
+// messages" line right above that message, as WA Web does, instead of
+// counting rows itself: a notice among the new messages, or one that came in
+// after the chat list last told it the count, moved the line off by one. A
+// chat marked unread has no real unread messages to point at.
+func (acc *Account) unreadAnchor(inClause string, jidArgs []any) (int, string) {
+	var count, marked int
+	if err := acc.db.QueryRow(`SELECT COALESCE(SUM(unread_count), 0), COALESCE(MAX(marked_unread), 0) FROM chats WHERE jid IN (`+inClause+`)`, jidArgs...).Scan(&count, &marked); err != nil || count <= 0 || marked == 1 {
+		return 0, ""
+	}
+	var id string
+	args := append(jidArgs[:len(jidArgs):len(jidArgs)], count-1)
+	if err := acc.db.QueryRow(`SELECT id FROM messages WHERE jid IN (`+inClause+`) AND `+countsAsUnread+`
+		ORDER BY timestamp DESC, id DESC LIMIT 1 OFFSET ?`, args...).Scan(&id); err != nil {
+		return 0, ""
+	}
+	return count, id
 }
 
 const (

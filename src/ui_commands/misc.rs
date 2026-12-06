@@ -149,6 +149,7 @@ pub(crate) fn set_presence(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 	}
 	let mut s = state.borrow_mut();
 	let regained_focus = available && !s.window_focused;
+	let lost_focus = !available && s.window_focused;
 	s.window_focused = available;
 
 	// Like WA Web, the open chat is marked read only once the window has
@@ -159,6 +160,16 @@ pub(crate) fn set_presence(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 			None => s.background_unread_message_ids.clear(),
 		}
 	} else if !available {
+		// WA Web drops the open chat's unread line when the window loses
+		// focus with everything under it read, so what comes in while away
+		// gets a line of its own. Still waiting to be read, it stays.
+		if lost_focus
+			&& s.focus_read_at.is_none()
+			&& s.background_unread_message_ids.is_empty()
+			&& let Some(jid) = s.selected_chat.clone()
+		{
+			crate::ui::chat_ui::clear_unread_divider_for_open_chat(&mut s, parts, &jid);
+		}
 		s.focus_read_at = None;
 	}
 

@@ -191,8 +191,14 @@ pub(super) fn apply_conversation_messages(page: MessagesPage, state: &Rc<RefCell
 		with_dates.push(whatsnap::Msg::new(msg));
 	}
 
+	if !load_more && page.unread_count > 0 && page.jid == chat_jid {
+		s.unread_divider_jid = Some(chat_jid.clone());
+		s.unread_divider_count = page.unread_count;
+		s.unread_divider_from = page.unread_from.clone();
+	}
 	if !load_more && s.messages_at_latest && s.unread_divider_jid.as_deref() == Some(chat_jid.as_str()) {
-		whatsnap::insert_unread_divider(&mut with_dates, s.unread_divider_count);
+		let count = s.unread_divider_count;
+		whatsnap::insert_unread_divider(&mut with_dates, count, s.unread_divider_from.as_deref());
 	}
 
 	s.loading_messages = false;
@@ -416,6 +422,10 @@ pub(super) struct ConversationMessagesData<'a> {
 	target_found: bool,
 	#[serde(rename = "targetId", default)]
 	target_id: Option<String>,
+	#[serde(rename = "unreadCount", default)]
+	unread_count: u64,
+	#[serde(rename = "unreadFrom", default)]
+	unread_from: Option<String>,
 }
 
 pub(super) struct MessagesPage {
@@ -428,6 +438,10 @@ pub(super) struct MessagesPage {
 	pub(super) target_found: bool,
 	/// The message a Go to Date jump landed on.
 	pub(super) target_id: Option<String>,
+	/// The chat's unread count when the backend read this first page, and its
+	/// oldest unread message.
+	pub(super) unread_count: u64,
+	pub(super) unread_from: Option<String>,
 	pub(super) messages: Vec<ChatMessage>,
 }
 
@@ -482,6 +496,8 @@ pub(super) fn parse_conversation_messages(raw: &str) -> Option<MessagesPage> {
 		newer: data.newer,
 		target_found: data.target_found,
 		target_id: data.target_id.filter(|id| !id.is_empty()),
+		unread_count: data.unread_count,
+		unread_from: data.unread_from.filter(|id| !id.is_empty()),
 		messages: parsed,
 	})
 }

@@ -388,6 +388,11 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							);
 						}
 
+						if is_from_me && !is_system {
+							// A message of ours, sent here or from another
+							// device, ends the unread stretch, as in WA Web.
+							crate::ui::chat_ui::clear_unread_divider_for_open_chat(&mut s, parts, jid);
+						}
 						if !is_from_me {
 							let sounds_enabled = s.settings.sounds_enabled && !s.muted_jids.contains(jid) && !is_system;
 							if s.window_focused {
@@ -399,6 +404,12 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 									"data": { "jid": mark_jid, "message_ids": vec![mark_msg_id] }
 								});
 								let _ = tx.send(payload.to_string());
+								// WA Web keeps a showing unread line where it
+								// is and counts what arrives under it while
+								// you watch (activeUnreadCount).
+								if !is_system {
+									crate::ui::chat_ui::grow_unread_divider(&mut s, parts, jid);
+								}
 							} else if !is_system {
 								// The window isn't focused, so the user hasn't actually
 								// seen this yet - don't send a read receipt. Queue it
@@ -409,23 +420,10 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 								// whole list, so messages just quietly stack up in the
 								// background like the official WhatsApp client.
 								s.background_unread_message_ids.push(msg_id.clone());
-								let is_group = jid.ends_with("@g.us");
-								let existing_di = s.display_items.iter().position(
-									|item| matches!(item, whatsnap::DisplayItem::Single(m) if m.is_unread_divider),
-								);
-								if let Some(di) = existing_di {
-									s.unread_divider_count += 1;
-									let count = s.unread_divider_count;
-									let label = if count == 1 {
-										crate::i18n::tr("1 unread message").to_string()
-									} else {
-										crate::i18n::tr_fmt("{} unread messages", &[&count])
-									};
-									update_loaded_messages(&mut s, |m| m.is_unread_divider, |m| m.text = label.clone());
-									parts.conversations_parts.messages_list.set_string(di as u32, &label);
-								} else {
+								if !crate::ui::chat_ui::grow_unread_divider(&mut s, parts, jid) {
 									s.unread_divider_jid = Some(jid.to_string());
 									s.unread_divider_count = 1;
+									s.unread_divider_from = Some(msg_id.clone());
 									let divider = whatsnap::Msg::new(ChatMessage {
 										text: crate::i18n::tr("1 unread message").to_string(),
 										is_unread_divider: true,

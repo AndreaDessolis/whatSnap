@@ -129,6 +129,7 @@ pub(crate) fn clear_unread_divider_for_open_chat(s: &mut AppState, parts: &Windo
 	}
 	s.unread_divider_jid = None;
 	s.unread_divider_count = 0;
+	s.unread_divider_from = None;
 	s.background_unread_message_ids.clear();
 	s.messages.retain(|m| !m.is_unread_divider);
 	if let Some(di) =
@@ -138,6 +139,29 @@ pub(crate) fn clear_unread_divider_for_open_chat(s: &mut AppState, parts: &Windo
 		parts.conversations_parts.messages_list.delete(di as u32);
 	}
 	refresh_selection_list(s, parts);
+}
+
+/// Counts one more message under the open chat's unread line, if it shows
+/// one; false when there is none to grow.
+pub(crate) fn grow_unread_divider(s: &mut AppState, parts: &WindowParts, jid: &str) -> bool {
+	if s.unread_divider_jid.as_deref() != Some(jid) {
+		return false;
+	}
+	let Some(di) =
+		s.display_items.iter().position(|item| matches!(item, whatsnap::DisplayItem::Single(m) if m.is_unread_divider))
+	else {
+		return false;
+	};
+	s.unread_divider_count += 1;
+	let count = s.unread_divider_count;
+	let label = if count == 1 {
+		crate::i18n::tr("1 unread message").to_string()
+	} else {
+		crate::i18n::tr_fmt("{} unread messages", &[&count])
+	};
+	crate::ui::message_display::update_loaded_messages(s, |m| m.is_unread_divider, |m| m.text = label.clone());
+	parts.conversations_parts.messages_list.set_string(di as u32, &label);
+	true
 }
 
 /// Saves whatever is currently sitting in the composer into `draft_messages`
@@ -585,6 +609,7 @@ pub(crate) fn open_chat_for_jid(jid: &str, state: &Rc<RefCell<AppState>>, parts:
 	let unread = s.unread_counts.get(jid).copied().unwrap_or(0);
 	s.unread_divider_jid = if unread > 0 { Some(jid.to_string()) } else { None };
 	s.unread_divider_count = unread;
+	s.unread_divider_from = None;
 	s.background_unread_message_ids.clear();
 	s.initial_presence_received = false;
 	crate::ui_commands::chat_list::release_conversation_buffers(&mut s, parts);

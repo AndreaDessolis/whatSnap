@@ -244,6 +244,8 @@ struct AppState {
 	unread_counts: std::collections::HashMap<String, u64>,
 	unread_divider_jid: Option<String>,
 	unread_divider_count: u64,
+	/// The oldest unread message, which the unread line sits right above.
+	unread_divider_from: Option<String>,
 	window_focused: bool,
 	presence: PresenceModel,
 	contact_online: std::collections::HashMap<String, bool>,
@@ -1070,6 +1072,7 @@ pub(crate) fn new_app_state(
 		unread_counts: std::collections::HashMap::new(),
 		unread_divider_jid: None,
 		unread_divider_count: 0,
+		unread_divider_from: None,
 		window_focused: true,
 		presence: PresenceModel::default(),
 		contact_online: std::collections::HashMap::new(),

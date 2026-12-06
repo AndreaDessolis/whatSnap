@@ -1788,30 +1788,52 @@ pub fn trim_real_messages(mut messages: Vec<Msg>, keep: usize, keep_start: bool)
 	(rebuild_date_dividers(messages), dropped)
 }
 
-pub fn insert_unread_divider(messages: &mut Vec<Msg>, count: u64) {
+/// Whether a row added one to its chat's unread count: an incoming message,
+/// not our own, a call line or a notice (the backend's countsAsUnread).
+pub fn counts_as_unread(m: &ChatMessage) -> bool {
+	!m.from_me
+		&& !m.is_date_divider
+		&& !m.is_unread_divider
+		&& !m.is_system()
+		&& !m.is_call()
+		&& !m.id.is_empty()
+		&& !m.id.starts_with("system_")
+}
+
+/// Puts the "N unread messages" line right above the oldest unread message:
+/// `from` when the backend named it and it is loaded, else above the
+/// `count`th newest row that counts as unread, so our own messages, calls and
+/// notices in between don't push it off.
+pub fn insert_unread_divider(messages: &mut Vec<Msg>, count: u64, from: Option<&str>) {
 	let n = count as usize;
 	if n == 0 {
 		return;
 	}
-	let real_count = messages.iter().filter(|m| !m.is_date_divider && !m.is_unread_divider).count();
-	if n > real_count {
+	let anchor =
+		from.and_then(|id| messages.iter().position(|m| !m.is_date_divider && !m.is_unread_divider && m.id == id));
+	let insert_at = match anchor {
+		Some(at) => at,
+		None => {
+			let Some(at) =
+				messages.iter().enumerate().rev().filter(|(_, m)| counts_as_unread(m)).nth(n - 1).map(|(i, _)| i)
+			else {
+				return;
+			};
+			at
+		}
+	};
+	// WA Web's shouldShowUnreadDivider: no line when the chat ends with a
+	// message of ours, or when nothing loaded above it is a message (every
+	// message there is unread, so the line would mark nothing).
+	let is_message = |m: &ChatMessage| {
+		!m.is_date_divider && !m.is_unread_divider && !m.is_system() && !m.is_call() && !m.id.starts_with("system_")
+	};
+	if messages.iter().rev().find(|m| is_message(m)).is_some_and(|m| m.from_me) {
 		return;
 	}
-	let target_real_index = real_count - n;
-	let mut seen_real = 0usize;
-	let insert_at = messages
-		.iter()
-		.position(|m| {
-			if m.is_date_divider || m.is_unread_divider {
-				return false;
-			}
-			if seen_real == target_real_index {
-				return true;
-			}
-			seen_real += 1;
-			false
-		})
-		.unwrap_or(messages.len());
+	if !messages[..insert_at].iter().any(|m| is_message(m)) {
+		return;
+	}
 	let label =
 		if n == 1 { i18n::tr("1 unread message").to_string() } else { i18n::tr_fmt("{} unread messages", &[&n]) };
 	messages.insert(insert_at, Msg::new(ChatMessage { text: label, is_unread_divider: true, ..Default::default() }));
@@ -3337,5 +3359,53 @@ mod reaction_tests {
 		assert!(reaction_time_label(0).is_none());
 		assert!(reaction_time_label(-5).is_none());
 		assert!(reaction_time_label(1_700_000_000).is_some());
+	}
+}
+
+#[cfg(test)]
+mod unread_divider_tests {
+	use super::*;
+
+	fn row(id: &str, from_me: bool, media_type: &str) -> Msg {
+		Msg::new(ChatMessage { id: id.into(), from_me, media_type: media_type.into(), ..Default::default() })
+	}
+
+	fn divider_before(messages: &[Msg]) -> Option<String> {
+		let at = messages.iter().position(|m| m.is_unread_divider)?;
+		messages.get(at + 1).map(|m| m.id.clone())
+	}
+
+	#[test]
+	fn goes_above_the_message_the_backend_named() {
+		let mut list = vec![row("a", false, ""), row("b", false, ""), row("c", false, ""), row("d", false, "")];
+		insert_unread_divider(&mut list, 2, Some("b"));
+		assert_eq!(divider_before(&list).as_deref(), Some("b"));
+	}
+
+	#[test]
+	fn counting_back_skips_notices_and_calls() {
+		let mut list = vec![
+			row("a", false, ""),
+			row("b", false, ""),
+			row("system_1", false, "system"),
+			row("c", false, ""),
+			row("call", false, "call"),
+		];
+		insert_unread_divider(&mut list, 2, None);
+		assert_eq!(divider_before(&list).as_deref(), Some("b"));
+	}
+
+	#[test]
+	fn no_line_when_the_chat_ends_with_our_message() {
+		let mut list = vec![row("a", false, ""), row("b", false, ""), row("c", true, "")];
+		insert_unread_divider(&mut list, 1, Some("b"));
+		assert_eq!(divider_before(&list), None);
+	}
+
+	#[test]
+	fn no_line_when_every_loaded_message_is_unread() {
+		let mut list = vec![row("system_1", false, "system"), row("a", false, ""), row("b", false, "")];
+		insert_unread_divider(&mut list, 2, None);
+		assert_eq!(divider_before(&list), None);
 	}
 }
