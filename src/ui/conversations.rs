@@ -79,6 +79,7 @@ pub struct ConversationsPanelParts {
 	pub cancel_edit_btn: Button,
 	pub remove_quote_btn: Button,
 	pub link_preview_panel: Panel,
+	pub conn_banner: Panel,
 	pub link_preview_btn: Button,
 	pub send_message_btn: Button,
 	pub record_voice_btn: Button,
@@ -146,6 +147,50 @@ fn skip_best_size(list: &impl WxWidget) {
 }
 
 const BORDER_NONE: i64 = 0x0020_0000;
+
+fn paint_conn_banner(banner: &Panel) {
+	let banner_c = *banner;
+	unsafe {
+		use windows::Win32::{
+			Foundation::HWND,
+			UI::WindowsAndMessaging::{GWL_STYLE, GetWindowLongPtrW, SetWindowLongPtrW, WS_TABSTOP},
+		};
+		let hwnd = HWND(banner_c.get_handle().cast());
+		SetWindowLongPtrW(hwnd, GWL_STYLE, GetWindowLongPtrW(hwnd, GWL_STYLE) & !(WS_TABSTOP.0 as isize));
+	}
+	banner_c.set_background_style(BackgroundStyle::Paint);
+	banner_c.on_paint(move |_| {
+		let dc = AutoBufferedPaintDC::new(&banner_c);
+		let size = banner_c.get_client_size();
+		let custom = theme::use_custom_colours();
+		let (bg, fg, muted) = if custom {
+			(Colour::rgb(0xFF, 0xD2, 0x79), Colour::rgb(0x11, 0x1B, 0x21), Colour::rgb(0x3B, 0x4A, 0x54))
+		} else {
+			let fg = SystemSettings::get_colour(SystemColour::InfoText);
+			(SystemSettings::get_colour(SystemColour::InfoBk), fg, fg)
+		};
+		dc.set_brush(bg, BrushStyle::Solid);
+		dc.set_pen(bg, 1, PenStyle::Solid);
+		dc.draw_rectangle(0, 0, size.width, size.height);
+		dc.set_background_mode(BackgroundMode::Transparent);
+		let line = banner_c.get_char_height();
+		let left = line * 3;
+		dc.set_font(&theme::Fonts::body_strong());
+		dc.set_text_foreground(fg);
+		dc.draw_text(crate::i18n::tr("Computer not connected"), left, 8);
+		dc.set_font(&theme::Fonts::label());
+		dc.set_text_foreground(muted);
+		dc.draw_text(
+			crate::i18n::tr("Make sure your computer has an active Internet connection."),
+			left,
+			10 + line + 2,
+		);
+		dc.draw_text(crate::i18n::tr("Click to reconnect."), left, 10 + line * 2 + 6);
+		dc.set_brush(fg, BrushStyle::Solid);
+		dc.set_pen(fg, 1, PenStyle::Solid);
+		dc.draw_circle(line + 4, size.height / 2, line / 2);
+	});
+}
 
 /// The message box grows with what is typed, like WA Web's, from 2 lines up to
 /// 6, then scrolls. Only its height changes: the control, its text and the
@@ -574,6 +619,17 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	theme::style_content(&panel);
 	let outer_sizer = BoxSizer::builder(Orientation::Horizontal).build();
 	let left_sizer = BoxSizer::builder(Orientation::Vertical).build();
+
+	// WA Web's "Computer not connected" banner over the chat list. Drawn
+	// only and never focused: screen readers keep the status bar and the
+	// spoken connection messages, as before.
+	let conn_banner = Panel::builder(&panel).build();
+	conn_banner.set_can_focus(false);
+	conn_banner.disable_focus_from_keyboard();
+	conn_banner.set_min_size(Size::new(-1, conn_banner.get_char_height() * 4 + 12));
+	paint_conn_banner(&conn_banner);
+	left_sizer.add(&conn_banner, 0, SizerFlag::Expand, 0);
+	conn_banner.show(false);
 
 	let search_label = StaticText::builder(&panel).with_label(crate::i18n::tr("Search or start a new chat")).build();
 	theme::style_muted_label(&search_label);
@@ -1177,6 +1233,7 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 		remove_quote_btn,
 		link_preview_panel,
 		link_preview_btn,
+		conn_banner,
 		send_message_btn,
 		record_voice_btn,
 

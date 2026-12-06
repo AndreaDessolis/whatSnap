@@ -2843,6 +2843,13 @@ pub fn bind_input_handlers(
 		}
 	});
 
+	let state_banner = state.clone();
+	parts.conversations_parts.conn_banner.on_mouse_left_down(move |_| {
+		let mut s = state_banner.borrow_mut();
+		s.conn_manual_reconnect = true;
+		let _ = s.ws_tx.send(serde_json::json!({"action": "reconnect"}).to_string());
+	});
+
 	let nav_list_for_menu = parts.nav_list;
 	let state_nav_menu = state.clone();
 	let nav_announcer = parts.conversations_parts.messages_announcer;

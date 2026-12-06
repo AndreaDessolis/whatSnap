@@ -344,6 +344,8 @@ struct AppState {
 	pending_notification_replies: Vec<(String, String)>,
 	pending_shared_files: Vec<String>,
 	conn_online: bool,
+	/// When the connection was last lost, while it still is.
+	conn_offline_since: Option<std::time::Instant>,
 	conn_status_text: String,
 	conn_outage_announced: bool,
 	conn_manual_reconnect: bool,
@@ -909,6 +911,14 @@ fn main() {
 				let _ = s.ws_tx.send(serde_json::json!({ "action": "get_chats" }).to_string());
 			}
 
+			// The not-connected banner, once an outage outlasts a blip.
+			let show_banner = !s.conn_online && s.conn_offline_since.is_some_and(|t| t.elapsed().as_secs() >= 5);
+			let banner = parts_history_sync_timer.conversations_parts.conn_banner;
+			if banner.is_shown() != show_banner {
+				banner.show(show_banner);
+				parts_history_sync_timer.conversations_parts.panel.layout();
+			}
+
 			let now = std::time::Instant::now();
 			let active_db = platform::accounts::db_path(&s.accounts.borrow().registry.active);
 			let db_size = platform::paths::db_and_wal_size(&active_db);
@@ -1219,6 +1229,7 @@ pub(crate) fn new_app_state(
 		pending_notification_replies: Vec::new(),
 		pending_shared_files: Vec::new(),
 		conn_online: false,
+		conn_offline_since: None,
 		conn_status_text: crate::i18n::tr("Status: Connecting...").to_string(),
 		conn_outage_announced: false,
 		conn_manual_reconnect: false,

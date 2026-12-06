@@ -247,6 +247,11 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 
 			let mut s = state.borrow_mut();
 			s.conn_online = conn_state == "online";
+			if !matches!(conn_state, "offline" | "connecting") {
+				s.conn_offline_since = None;
+			} else if s.conn_offline_since.is_none() {
+				s.conn_offline_since = Some(std::time::Instant::now());
+			}
 			// Only speak on the edges of an outage (and for a manual
 			// Reconnect Now): a quick keepalive blip that reconnects on
 			// the first try says nothing, and retries during a long
