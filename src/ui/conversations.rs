@@ -182,14 +182,22 @@ impl RecordingClock {
 thread_local! {
 	static RECORDING: std::cell::Cell<Option<RecordingClock>> = const { std::cell::Cell::new(None) };
 	static RECORDING_TICK: std::cell::RefCell<Option<Timer<Panel>>> = const { std::cell::RefCell::new(None) };
+	/// Mic levels while recording, one per tick, newest last.
+	static WAVE: std::cell::RefCell<std::collections::VecDeque<f32>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
 }
 
+const WAVE_TICK_MS: i32 = 100;
+const WAVE_KEEP: usize = 300;
+
 pub fn set_recording_clock(clock: Option<RecordingClock>) {
+	if clock.is_none() {
+		WAVE.with_borrow_mut(|w| w.clear());
+	}
 	RECORDING.with(|r| r.set(clock));
 	RECORDING_TICK.with(|t| {
 		if let Some(timer) = t.borrow().as_ref() {
 			if clock.is_some_and(|c| c.paused_at.is_none()) {
-				timer.start(500, false);
+				timer.start(WAVE_TICK_MS, false);
 			} else {
 				timer.stop();
 			}
@@ -217,7 +225,16 @@ fn paint_composer(conversation: &Panel, parts: ComposerParts, bar: Colour) {
 	let panel_c = *conversation;
 	let ComposerParts { field: field_c, pause, preview, view_once, send_voice } = parts;
 	let timer = Timer::new(&panel_c);
-	timer.on_tick(move |_| panel_c.refresh(false, None));
+	timer.on_tick(move |_| {
+		let level = crate::audio::voice_recorder::take_level();
+		WAVE.with_borrow_mut(|w| {
+			w.push_back(level);
+			if w.len() > WAVE_KEEP {
+				w.pop_front();
+			}
+		});
+		panel_c.refresh(false, None);
+	});
 	RECORDING_TICK.with(|t| *t.borrow_mut() = Some(timer));
 	panel_c.set_background_style(BackgroundStyle::Paint);
 	panel_c.on_paint(move |_| {
@@ -268,14 +285,23 @@ fn paint_composer(conversation: &Panel, parts: ComposerParts, bar: Colour) {
 			let text = format!("{}:{:02}{}", secs / 60, secs % 60, status);
 			let (tw, th) = dc.get_text_extent(&text);
 			dc.draw_text(&text, left + 20, mid - th / 2);
+			// The live waveform, newest bar on the right, as WA Web draws it
+			// while recording.
 			let grey = theme::Palette::WAVE();
 			dc.set_brush(grey, BrushStyle::Solid);
 			dc.set_pen(grey, 1, PenStyle::Solid);
-			let mut x = left + 20 + tw + 16;
-			while x + 3 < right - 12 {
-				dc.draw_rectangle(x, mid - 1, 3, 3);
-				x += 7;
-			}
+			let start = left + 20 + tw + 16;
+			let slots = ((right - 12 - start) / 7).max(0) as usize;
+			let half = (ps.height / 2 - 4).max(2);
+			WAVE.with_borrow(|w| {
+				let shown = w.len().min(slots);
+				for slot in 0..slots {
+					let x = start + slot as i32 * 7;
+					let level = (slot + shown).checked_sub(slots).and_then(|i| w.get(w.len() - shown + i)).copied();
+					let h = level.map_or(1, |l| ((l.sqrt() * half as f32) as i32).max(1));
+					dc.draw_rectangle(x, mid - h, 3, h * 2 + 1);
+				}
+			});
 			return;
 		}
 		if !field_c.is_shown() {

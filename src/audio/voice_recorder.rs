@@ -93,6 +93,20 @@ impl Drop for RecordingSession {
 	}
 }
 
+/// The loudest sample since the composer last drew the recording waveform,
+/// as f32 bits (non-negative floats order the same as their bits).
+static LEVEL: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+fn note_level(frames: &[[f32; 2]]) {
+	let peak = frames.iter().fold(0.0f32, |m, [l, r]| m.max(l.abs()).max(r.abs())).min(1.0);
+	LEVEL.fetch_max(peak.to_bits(), std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The loudest sample since the last call, 0.0 to 1.0.
+pub fn take_level() -> f32 {
+	f32::from_bits(LEVEL.swap(0, std::sync::atomic::Ordering::Relaxed))
+}
+
 fn run_recording_session(
 	stop: &AtomicBool,
 	path: &str,
@@ -181,6 +195,7 @@ fn run_recording_session_inner(
 				capture_client.ReleaseBuffer(num_frames)?;
 
 				let frames = resampler.process(&scratch);
+				note_level(&frames);
 				match cleanup.as_mut() {
 					Some(c) => write(&mut writer, &c.process(&frames)),
 					None => write(&mut writer, &frames),
