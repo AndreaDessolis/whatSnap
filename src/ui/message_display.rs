@@ -857,6 +857,7 @@ fn update_action_buttons_inner(s: &AppState, parts: &crate::ui::conversations::C
 	let item = parts.messages_list.get_selection().and_then(|idx| s.display_items.get(idx as usize));
 	let mut need_layout = update_media_buttons(s, parts, item);
 	need_layout |= update_link_controls(parts, item);
+	need_layout |= update_reaction_controls(s, parts, item);
 	need_layout |= update_voice_controls(s, parts, item);
 
 	let any_action_visible = parts.play_voice_btn.is_shown()
@@ -867,7 +868,8 @@ fn update_action_buttons_inner(s: &AppState, parts: &crate::ui::conversations::C
 		|| parts.action_download_btn.is_shown()
 		|| parts.audio_slider.is_shown()
 		|| parts.audio_speed_btn.is_shown()
-		|| parts.link_ctrls[0].is_shown();
+		|| parts.link_ctrls[0].is_shown()
+		|| parts.reaction_ctrls[0].is_shown();
 	need_layout |= set_shown(parts, &parts.action_panel, any_action_visible);
 	need_layout
 }
@@ -1053,6 +1055,74 @@ fn link_ctrl_text(label: &str) -> String {
 	label.replace('&', "&&")
 }
 
+type ShownReactionEntry = (Option<String>, String);
+
+thread_local! {
+	/// Filter (`Some(emoji)` or `None` for All) and label for each reaction button.
+	static SHOWN_REACTIONS: std::cell::RefCell<[Option<ShownReactionEntry>; crate::ui::conversations::MAX_REACTION_CTRLS]> =
+		Default::default();
+}
+
+pub(crate) fn shown_reaction_filter(index: usize) -> Option<Option<String>> {
+	SHOWN_REACTIONS.with_borrow(|shown| shown.get(index).and_then(|entry| entry.as_ref().map(|(f, _)| f.clone())))
+}
+
+fn update_reaction_controls(
+	s: &AppState,
+	parts: &crate::ui::conversations::ConversationsPanelParts,
+	item: Option<&whatsnap::DisplayItem>,
+) -> bool {
+	let is_channel = s.selected_chat.as_ref().is_some_and(|j| j.ends_with("@newsletter"));
+	let groups = if !s.settings.reaction_tab_order || is_channel {
+		Vec::new()
+	} else {
+		match item {
+			Some(it) if !it.is_deleted() => it.reaction_groups(),
+			_ => Vec::new(),
+		}
+	};
+	let total: usize = groups.iter().map(|g| g.count).sum();
+	let max = crate::ui::conversations::MAX_REACTION_CTRLS;
+	let has_overflow = groups.len() > max;
+	let direct_count = if has_overflow { max - 1 } else { groups.len() };
+
+	let mut need_layout = false;
+	for (i, ctrl) in parts.reaction_ctrls.iter().enumerate() {
+		let entry: Option<(Option<String>, String)> = if i < direct_count {
+			let g = &groups[i];
+			let name = crate::ui::emoji_panel::format_emoji_label(&g.emoji);
+			let mut label = if g.reacted_by_me {
+				crate::i18n::tr_fmt("{}: {} (yours)", &[&name, &g.count])
+			} else {
+				format!("{name}: {}", g.count)
+			};
+			label = link_ctrl_text(&label);
+			Some((Some(g.emoji.clone()), label))
+		} else if has_overflow && i == max - 1 {
+			let label = crate::i18n::tr_fmt("All reactions ({})...", &[&total]);
+			Some((None, link_ctrl_text(&label)))
+		} else {
+			None
+		};
+
+		if let Some((filter, label)) = entry {
+			need_layout |= SHOWN_REACTIONS.with_borrow_mut(|shown| {
+				if shown[i].as_ref().is_some_and(|(f, l)| *f == filter && *l == label) {
+					return false;
+				}
+				crate::ui::dialog_look::set_inline_pill_label(ctrl, &label);
+				shown[i] = Some((filter, label));
+				true
+			});
+			need_layout |= set_shown(parts, ctrl, true);
+		} else {
+			SHOWN_REACTIONS.with_borrow_mut(|shown| shown[i] = None);
+			need_layout |= set_shown(parts, ctrl, false);
+		}
+	}
+	need_layout
+}
+
 fn update_voice_controls(
 	s: &AppState,
 	parts: &crate::ui::conversations::ConversationsPanelParts,
@@ -1106,6 +1176,7 @@ fn set_shown(parts: &crate::ui::conversations::ConversationsPanelParts, w: &impl
 
 fn focus_in_action_panel(parts: &crate::ui::conversations::ConversationsPanelParts) -> bool {
 	parts.link_ctrls.iter().any(|l| l.has_focus())
+		|| parts.reaction_ctrls.iter().any(|r| r.has_focus())
 		|| [
 			&parts.play_voice_btn,
 			&parts.read_more_btn,

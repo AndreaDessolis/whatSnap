@@ -9,6 +9,33 @@ pub use local_time::{Date, LocalTime};
 pub use markdown::{StyledSpan, TextStyle, coalesce_spans, parse_markdown_spans, strip_markdown_for_speech};
 
 static CLOCK_24H: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+static REACTION_SPEECH_STYLE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ReactionSpeechStyle {
+	#[default]
+	Auto,
+	Summary,
+	Detailed,
+}
+
+pub fn set_reaction_speech_style(style: ReactionSpeechStyle) {
+	let v = match style {
+		ReactionSpeechStyle::Auto => 0,
+		ReactionSpeechStyle::Summary => 1,
+		ReactionSpeechStyle::Detailed => 2,
+	};
+	REACTION_SPEECH_STYLE.store(v, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn reaction_speech_style() -> ReactionSpeechStyle {
+	match REACTION_SPEECH_STYLE.load(std::sync::atomic::Ordering::Relaxed) {
+		1 => ReactionSpeechStyle::Summary,
+		2 => ReactionSpeechStyle::Detailed,
+		_ => ReactionSpeechStyle::Auto,
+	}
+}
 
 /// Follows the phone's 24-hour clock setting (WhatsApp's time_format app
 /// state, as WA Web's setIs24Hour); None leaves it to the language.
@@ -45,6 +72,127 @@ pub struct ChatReaction {
 	pub emoji: String,
 	#[serde(default)]
 	pub timestamp: i64,
+}
+
+impl ChatReaction {
+	pub fn is_own(&self) -> bool {
+		self.reactor_name == "me" || self.reactor_name == "You" || self.reactor_jid == "me"
+	}
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReactionPerson {
+	pub jid: String,
+	pub name: String,
+	pub is_me: bool,
+	pub timestamp: i64,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReactionGroup {
+	pub emoji: String,
+	pub count: usize,
+	pub reacted_by_me: bool,
+	pub reactors: Vec<ReactionPerson>,
+}
+
+pub fn reactor_label_for(r: &ChatReaction) -> String {
+	if r.is_own() {
+		i18n::tr("You").to_string()
+	} else if !is_placeholder_name(&r.reactor_name) && !r.reactor_name.contains('@') {
+		r.reactor_name.clone()
+	} else if !r.reactor_jid.is_empty() {
+		let user = r.reactor_jid.split('@').next().unwrap_or(r.reactor_jid.as_str());
+		let user = user.split(':').next().unwrap_or(user);
+		if !user.is_empty() && user.bytes().all(|b| b.is_ascii_digit()) {
+			phone::format_international(user).unwrap_or_else(|| format!("+{user}"))
+		} else if !user.is_empty() {
+			user.to_string()
+		} else {
+			i18n::tr("Contact").to_string()
+		}
+	} else {
+		i18n::tr("Contact").to_string()
+	}
+}
+
+pub fn my_reaction_in(reactions: &[ChatReaction]) -> Option<String> {
+	reactions.iter().find(|r| r.is_own() && !r.emoji.is_empty()).map(|r| r.emoji.clone())
+}
+
+pub fn reaction_time_label(timestamp: i64) -> Option<String> {
+	LocalTime::from_unix(timestamp).filter(|_| timestamp > 0).map(time_or_day)
+}
+
+pub fn group_reactions(reactions: &[ChatReaction]) -> Vec<ReactionGroup> {
+	let mut groups: Vec<ReactionGroup> = Vec::new();
+	for r in reactions.iter().filter(|r| !r.emoji.is_empty()) {
+		let is_me = r.is_own();
+		let person = ReactionPerson {
+			jid: r.reactor_jid.clone(),
+			name: reactor_label_for(r),
+			is_me,
+			timestamp: r.timestamp,
+		};
+		match groups.iter_mut().find(|g| g.emoji == r.emoji) {
+			Some(g) => {
+				g.count += 1;
+				g.reacted_by_me |= is_me;
+				g.reactors.push(person);
+			}
+			None => {
+				groups.push(ReactionGroup {
+					emoji: r.emoji.clone(),
+					count: 1,
+					reacted_by_me: is_me,
+					reactors: vec![person],
+				});
+			}
+		}
+	}
+	for g in &mut groups {
+		g.reactors.sort_by(|a, b| {
+			b.is_me.cmp(&a.is_me).then_with(|| b.timestamp.cmp(&a.timestamp)).then_with(|| a.name.cmp(&b.name))
+		});
+	}
+	groups.sort_by(|a, b| {
+		b.count.cmp(&a.count).then_with(|| b.reacted_by_me.cmp(&a.reacted_by_me)).then_with(|| a.emoji.cmp(&b.emoji))
+	});
+	groups
+}
+
+pub fn reactions_text_for(reactions: &[ChatReaction], is_group: bool) -> String {
+	let active: Vec<&ChatReaction> = reactions.iter().filter(|r| !r.emoji.is_empty()).collect();
+	if active.is_empty() {
+		return String::new();
+	}
+	let use_summary = match reaction_speech_style() {
+		ReactionSpeechStyle::Summary => true,
+		ReactionSpeechStyle::Detailed => false,
+		ReactionSpeechStyle::Auto => is_group && active.len() > 3,
+	};
+	if !use_summary {
+		let items: Vec<String> =
+			active.iter().map(|r| i18n::tr_fmt("{} reacted with {}", &[&reactor_label_for(r), &r.emoji])).collect();
+		return format!(", {}", items.join(", "));
+	}
+	let groups = group_reactions(reactions);
+	let total: usize = groups.iter().map(|g| g.count).sum();
+	let counts: Vec<String> = groups.iter().take(4).map(|g| format!("{} {}", g.emoji, g.count)).collect();
+	let mut counts_text = counts.join(", ");
+	if groups.len() > 4 {
+		counts_text.push_str(", ...");
+	}
+	let count_label = if total == 1 {
+		i18n::tr("1 reaction").to_string()
+	} else {
+		i18n::tr_fmt("{} reactions", &[&total])
+	};
+	if let Some(mine) = my_reaction_in(reactions) {
+		i18n::tr_fmt(", {} (your {}): {}", &[&count_label, &mine, &counts_text])
+	} else {
+		i18n::tr_fmt(", {}: {}", &[&count_label, &counts_text])
+	}
 }
 
 #[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
@@ -704,53 +852,8 @@ impl ChatMessage {
 		})
 	}
 
-	/// The ", X reacted with Y" suffix for `reactions` as read on this message.
-	fn reactor_label(&self, r: &ChatReaction) -> String {
-		if r.reactor_name == "me" || r.reactor_name == "You" || r.reactor_jid == "me" {
-			i18n::tr("You").to_string()
-		} else if !is_placeholder_name(&r.reactor_name) && !r.reactor_name.contains('@') {
-			r.reactor_name.clone()
-		} else if !is_placeholder_name(&self.sender_name) && !self.sender_name.contains('@') && !self.from_me {
-			self.sender_name.clone()
-		} else {
-			i18n::tr("Contact").to_string()
-		}
-	}
-
-	fn reactions_text(&self, reactions: &[ChatReaction]) -> String {
-		let active: Vec<String> = reactions
-			.iter()
-			.filter(|r| !r.emoji.is_empty())
-			.map(|r| i18n::tr_fmt("{} reacted with {}", &[&self.reactor_label(r), &r.emoji]))
-			.collect();
-
-		if !active.is_empty() { format!(", {}", active.join(", ")) } else { String::new() }
-	}
-
-	/// Who reacted with what, like WA's reaction list: a line per emoji with
-	/// its count, most used first, then each person and their emoji.
-	pub fn reaction_details(&self) -> Vec<String> {
-		let active: Vec<&ChatReaction> = self.reactions.iter().filter(|r| !r.emoji.is_empty()).collect();
-		let mut counts: Vec<(&str, usize)> = Vec::new();
-		for r in &active {
-			match counts.iter_mut().find(|(e, _)| *e == r.emoji) {
-				Some((_, n)) => *n += 1,
-				None => counts.push((&r.emoji, 1)),
-			}
-		}
-		counts.sort_by_key(|&(_, n)| std::cmp::Reverse(n));
-		let mut lines = Vec::new();
-		if active.is_empty() {
-			return lines;
-		}
-		let summary: Vec<String> = counts.iter().map(|(e, n)| format!("{e} {n}")).collect();
-		lines.push(i18n::tr_fmt("All {}: {}", &[&active.len(), &summary.join(", ")]));
-		for (emoji, _) in &counts {
-			for r in active.iter().filter(|r| r.emoji == *emoji) {
-				lines.push(format!("{} {}", self.reactor_label(r), r.emoji));
-			}
-		}
-		lines
+	fn reactions_text(&self, reactions: &[ChatReaction], is_group: bool) -> String {
+		reactions_text_for(reactions, is_group)
 	}
 
 	fn status_title(&self) -> &str {
@@ -786,7 +889,7 @@ impl ChatMessage {
 		text
 	}
 
-	pub fn format_display(&self, _is_group: bool) -> String {
+	pub fn format_display(&self, is_group: bool) -> String {
 		if self.is_date_divider || self.is_unread_divider {
 			return self.text.clone();
 		}
@@ -845,7 +948,7 @@ impl ChatMessage {
 			None => String::new(),
 		};
 
-		let reactions_suffix = self.reactions_text(&self.reactions);
+		let reactions_suffix = self.reactions_text(&self.reactions, is_group);
 
 		let edit_suffix = if self.is_edited { crate::i18n::tr(", edited") } else { "" };
 		let star_suffix = format!(
@@ -965,6 +1068,47 @@ impl DisplayItem {
 		}
 	}
 
+	pub fn all_reactions(&self) -> Vec<ChatReaction> {
+		match self {
+			DisplayItem::Single(msg) => msg.reactions.clone(),
+			DisplayItem::Album { messages, .. } => messages.iter().flat_map(|m| m.reactions.iter().cloned()).collect(),
+		}
+	}
+
+	pub fn reaction_groups(&self) -> Vec<ReactionGroup> {
+		group_reactions(&self.all_reactions())
+	}
+
+	/// Target `(message_id, sender_jid, current_my_reaction)` when reacting to
+	/// this row. On an album, prefers the photo/video you already reacted to
+	/// so toggling or changing your reaction updates that item instead of
+	/// adding a second reaction to the first item.
+	pub fn react_target(&self) -> Option<(String, String, Option<String>)> {
+		let reactable = |m: &ChatMessage| -> bool {
+			!m.is_date_divider
+				&& !m.is_unread_divider
+				&& !m.is_deleted
+				&& !m.is_system()
+				&& !m.is_call()
+				&& m.status != "uploading"
+				&& m.status != "failed"
+		};
+		let msg = match self {
+			DisplayItem::Single(m) => Some(m.as_ref()),
+			DisplayItem::Album { messages, .. } => messages
+				.iter()
+				.find(|m| reactable(m) && my_reaction_in(&m.reactions).is_some())
+				.or_else(|| messages.iter().find(|m| reactable(m)))
+				.map(|m| m.as_ref()),
+		}?;
+		if !reactable(msg) {
+			return None;
+		}
+		let sender_jid = if msg.from_me { "me".to_string() } else { msg.sender_jid.clone() };
+		let mine = my_reaction_in(&msg.reactions);
+		Some((msg.id.clone(), sender_jid, mine))
+	}
+
 	pub fn all_downloaded(&self) -> bool {
 		match self {
 			DisplayItem::Single(msg) => msg.is_media_downloaded(),
@@ -1043,12 +1187,8 @@ impl DisplayItem {
 					crate::i18n::tr_fmt("{} media items", &[&total])
 				};
 
-				let all_reactions: Vec<ChatReaction> =
-					messages.iter().flat_map(|m| m.reactions.iter().cloned()).collect();
-				let reactions = match messages.first() {
-					Some(first) => first.reactions_text(&all_reactions),
-					None => String::new(),
-				};
+				let all_reactions = self.all_reactions();
+				let reactions = reactions_text_for(&all_reactions, is_group);
 				if *from_me {
 					let you = i18n::tr("You");
 					if !formatted_time.is_empty() {
@@ -3086,5 +3226,118 @@ mod location_preview_tests {
 		assert_eq!(friendly_preview_text("[Location]"), "Location");
 		assert_eq!(friendly_preview_text("[Location] India Gate, New Delhi"), "Location: India Gate, New Delhi");
 		assert_eq!(friendly_preview_text("[Live Location] On my way"), "Live location: On my way");
+	}
+}
+
+#[cfg(test)]
+mod reaction_tests {
+	use super::*;
+
+	fn r(jid: &str, name: &str, emoji: &str, ts: i64) -> ChatReaction {
+		ChatReaction { reactor_jid: jid.into(), reactor_name: name.into(), emoji: emoji.into(), timestamp: ts }
+	}
+
+	#[test]
+	fn reactor_label_does_not_leak_message_sender_name() {
+		let msg = ChatMessage {
+			id: "m1".into(),
+			text: "hello".into(),
+			sender_name: "Alice".into(),
+			from_me: false,
+			reactions: vec![r("919876543210@s.whatsapp.net", "", "👍", 10)],
+			..Default::default()
+		};
+		let out = msg.format_display(true);
+		assert!(!out.contains("Alice reacted with 👍"), "unexpected leak: {out}");
+		assert!(out.contains("reacted with 👍"), "expected reaction text: {out}");
+	}
+
+	#[test]
+	fn group_reactions_sorts_by_count_and_places_you_first() {
+		let reactions = vec![
+			r("a@s.whatsapp.net", "Alice", "👍", 10),
+			r("b@s.whatsapp.net", "Bob", "❤️", 20),
+			r("me", "You", "❤️", 30),
+			r("c@s.whatsapp.net", "Charlie", "❤️", 25),
+			r("d@s.whatsapp.net", "Dave", "", 40),
+		];
+		let groups = group_reactions(&reactions);
+		assert_eq!(groups.len(), 2);
+		assert_eq!(groups[0].emoji, "❤️");
+		assert_eq!(groups[0].count, 3);
+		assert!(groups[0].reacted_by_me);
+		assert!(groups[0].reactors[0].is_me);
+		assert_eq!(groups[1].emoji, "👍");
+		assert_eq!(groups[1].count, 1);
+		assert!(!groups[1].reacted_by_me);
+	}
+
+	#[test]
+	fn reaction_speech_style_summarizes_busy_groups() {
+		set_reaction_speech_style(ReactionSpeechStyle::Auto);
+		let many = vec![
+			r("1@s.whatsapp.net", "A", "❤️", 1),
+			r("2@s.whatsapp.net", "B", "❤️", 2),
+			r("3@s.whatsapp.net", "C", "👍", 3),
+			r("me", "You", "😂", 4),
+		];
+		let group_line = reactions_text_for(&many, true);
+		assert!(group_line.contains("4 reactions"), "got: {group_line}");
+		assert!(group_line.contains("your 😂"), "got: {group_line}");
+		assert!(!group_line.contains("A reacted"), "should summarize in busy group: {group_line}");
+
+		let dm_line = reactions_text_for(&many, false);
+		assert!(dm_line.contains("A reacted with ❤️"), "DM should list normally: {dm_line}");
+		set_reaction_speech_style(ReactionSpeechStyle::Auto);
+	}
+
+	#[test]
+	fn album_react_target_prefers_already_reacted_item() {
+		let m1 = Msg::new(ChatMessage { id: "a1".into(), sender_jid: "x@s.whatsapp.net".into(), ..Default::default() });
+		let m2 = Msg::new(ChatMessage {
+			id: "a2".into(),
+			sender_jid: "x@s.whatsapp.net".into(),
+			reactions: vec![r("me", "You", "🔥", 10)],
+			..Default::default()
+		});
+		let album = DisplayItem::Album {
+			id: "alb".into(),
+			sender_jid: "x@s.whatsapp.net".into(),
+			sender_name: "X".into(),
+			from_me: false,
+			timestamp: 100,
+			messages: vec![m1, m2],
+		};
+		let target = album.react_target().unwrap();
+		assert_eq!(target.0, "a2");
+		assert_eq!(target.2.as_deref(), Some("🔥"));
+		assert_eq!(album.reaction_groups().len(), 1);
+	}
+
+	#[test]
+	fn non_reactable_items_return_no_target() {
+		let uploading = DisplayItem::Single(Msg::new(ChatMessage {
+			id: "u1".into(),
+			from_me: true,
+			status: "uploading".into(),
+			..Default::default()
+		}));
+		let failed = DisplayItem::Single(Msg::new(ChatMessage {
+			id: "f1".into(),
+			from_me: true,
+			status: "failed".into(),
+			..Default::default()
+		}));
+		let call = DisplayItem::Single(Msg::new(ChatMessage {
+			id: "c1".into(),
+			media_type: "call".into(),
+			..Default::default()
+		}));
+		assert!(uploading.react_target().is_none());
+		assert!(failed.react_target().is_none());
+		assert!(call.react_target().is_none());
+		assert!(reaction_time_label(0).is_none());
+		assert!(reaction_time_label(-5).is_none());
+		assert!(reaction_time_label(1_700_000_000).is_some());
 	}
 }

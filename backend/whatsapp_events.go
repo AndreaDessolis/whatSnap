@@ -126,6 +126,7 @@ func (acc *Account) applyReaction(v *events.Message, reaction *waE2E.ReactionMes
 		"reactor_name": reactorName,
 		"emoji":        emoji,
 		"text":         reactedText,
+		"timestamp":    ts,
 	})
 }
 

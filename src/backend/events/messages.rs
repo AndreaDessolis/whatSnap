@@ -1710,6 +1710,12 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				let reactor = data.get("reactor").and_then(|r| r.as_str()).unwrap_or("");
 				let emoji = data.get("emoji").and_then(|e| e.as_str()).unwrap_or("");
 				let reactor_name_val = data.get("reactor_name").and_then(|n| n.as_str()).unwrap_or("");
+				let event_ts = data.get("timestamp").and_then(|v| v.as_i64()).filter(|&t| t > 0).unwrap_or_else(|| {
+					std::time::SystemTime::now()
+						.duration_since(std::time::UNIX_EPOCH)
+						.unwrap_or_default()
+						.as_secs() as i64
+				});
 
 				let norm_jid_react = |jid: &str| -> String {
 					let no_device = jid.split(':').next().unwrap_or(jid);
@@ -1744,25 +1750,32 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							.unwrap_or_else(|| crate::i18n::tr("Contact").to_string())
 					};
 
+					let reactor_norm = norm_jid_react(reactor);
+					let same_reactor = |r: &whatsnap::ChatReaction| -> bool {
+						let r_is_own = r.is_own();
+						if is_own_reaction {
+							return r_is_own;
+						}
+						if r_is_own {
+							return false;
+						}
+						if !r.reactor_jid.is_empty() && !reactor.is_empty() {
+							r.reactor_jid == reactor || norm_jid_react(&r.reactor_jid) == reactor_norm
+						} else {
+							r.reactor_name == resolved_name
+						}
+					};
+
 					let reacted_row = update_loaded_message(&mut s, target_id, |msg| {
 						if emoji.is_empty() {
-							msg.reactions.retain(|r| {
-								if is_own_reaction {
-									r.reactor_name != "You" && r.reactor_jid != "me" && r.reactor_name != "me"
-								} else {
-									r.reactor_jid != reactor && r.reactor_name != resolved_name
-								}
-							});
+							msg.reactions.retain(|r| !same_reactor(r));
 						} else {
 							let mut found = false;
 							for r in msg.reactions.iter_mut() {
-								let r_is_own = r.reactor_name == "You" || r.reactor_jid == "me";
-								if (is_own_reaction && r_is_own)
-									|| (!is_own_reaction
-										&& (r.reactor_jid == reactor || r.reactor_name == resolved_name))
-								{
+								if same_reactor(r) {
 									r.emoji = emoji.to_string();
 									r.reactor_name = resolved_name.clone();
+									r.timestamp = event_ts;
 									found = true;
 									break;
 								}
@@ -1772,10 +1785,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 									reactor_jid: if is_own_reaction { "me".to_string() } else { reactor.to_string() },
 									reactor_name: resolved_name.clone(),
 									emoji: emoji.to_string(),
-									timestamp: std::time::SystemTime::now()
-										.duration_since(std::time::UNIX_EPOCH)
-										.unwrap_or_default()
-										.as_secs() as i64,
+									timestamp: event_ts,
 								});
 							}
 						}
@@ -1784,15 +1794,22 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					if let Some((di, item)) = reacted_row.and_then(|di| s.display_items.get(di).map(|item| (di, item)))
 					{
 						parts.conversations_parts.messages_list.set_string(di as u32, &item.format_display(is_group));
-						let announce_msg = if emoji.is_empty() {
-							crate::i18n::tr_fmt("Reaction removed by {}", &[&resolved_name])
-						} else {
-							crate::i18n::tr_fmt("{} reacted with {}", &[&resolved_name, &emoji])
-						};
-						crate::platform::announce::announce(
-							parts.conversations_parts.messages_announcer,
-							&announce_msg,
-						);
+						if parts.conversations_parts.messages_list.get_selection() == Some(di as u32)
+							&& crate::ui::message_display::update_action_buttons(&s, &parts.conversations_parts)
+						{
+							parts.conversations_parts.action_panel.layout();
+						}
+						if !is_own_reaction && s.settings.announce_open_chat_reactions {
+							let announce_msg = if emoji.is_empty() {
+								crate::i18n::tr_fmt("Reaction removed by {}", &[&resolved_name])
+							} else {
+								crate::i18n::tr_fmt("{} reacted with {}", &[&resolved_name, &emoji])
+							};
+							crate::platform::announce::announce(
+								parts.conversations_parts.messages_announcer,
+								&announce_msg,
+							);
+						}
 					}
 				} else if !emoji.is_empty() {
 					let is_own_reaction = reactor == "me" || reactor_name_val == "You" || reactor_name_val == "me";

@@ -1,4 +1,4 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::{cell::RefCell, collections::HashMap, rc::Rc, sync::OnceLock};
 
 use wxdragon::prelude::*;
 
@@ -12,31 +12,89 @@ thread_local! {
 	static RECENT_EMOJI: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
+#[derive(Clone, Copy)]
 struct Emoji {
 	group: usize,
 	emoji: &'static str,
 	name: &'static str,
 }
 
-fn parse_emoji() -> (Vec<&'static str>, Vec<Emoji>) {
-	let mut groups = Vec::new();
-	let mut emoji = Vec::new();
-	for line in EMOJI_DATA.lines() {
-		if let Some(group) = line.strip_prefix('#') {
-			groups.push(group);
-		} else if let Some((e, name)) = line.split_once('\t') {
-			emoji.push(Emoji { group: groups.len().saturating_sub(1), emoji: e, name });
+fn cached_emoji() -> &'static (Vec<&'static str>, Vec<Emoji>) {
+	static DATA: OnceLock<(Vec<&'static str>, Vec<Emoji>)> = OnceLock::new();
+	DATA.get_or_init(|| {
+		let mut groups = Vec::new();
+		let mut emoji = Vec::new();
+		for line in EMOJI_DATA.lines() {
+			if let Some(group) = line.strip_prefix('#') {
+				groups.push(group);
+			} else if let Some((e, name)) = line.split_once('\t') {
+				emoji.push(Emoji { group: groups.len().saturating_sub(1), emoji: e, name });
+			}
 		}
+		(groups, emoji)
+	})
+}
+
+fn parse_emoji() -> (Vec<&'static str>, Vec<Emoji>) {
+	cached_emoji().clone()
+}
+
+pub(crate) fn record_recent_emoji(emoji: &str) {
+	let emoji = emoji.trim();
+	if emoji.is_empty() {
+		return;
 	}
-	(groups, emoji)
+	RECENT_EMOJI.with(|recent| {
+		let mut recent = recent.borrow_mut();
+		recent.retain(|r| r != emoji);
+		recent.insert(0, emoji.to_string());
+		recent.truncate(RECENT_EMOJI_LIMIT);
+	});
+}
+
+pub(crate) fn seed_recent_emojis(emojis: &[String]) {
+	RECENT_EMOJI.with(|recent| {
+		let mut recent = recent.borrow_mut();
+		for emoji in emojis {
+			let e = emoji.trim();
+			if !e.is_empty() && !recent.iter().any(|r| r == e) {
+				recent.push(e.to_string());
+			}
+		}
+		recent.truncate(RECENT_EMOJI_LIMIT);
+	});
+}
+
+pub(crate) fn strip_variation(s: &str) -> String {
+	s.chars().filter(|&c| c != '\u{FE0F}').collect()
+}
+
+/// Human-readable English name from `emoji.txt` for screen-reader labels.
+pub(crate) fn emoji_name(emoji: &str) -> Option<&'static str> {
+	let (_, all) = cached_emoji();
+	if let Some(found) = all.iter().find(|e| e.emoji == emoji) {
+		return Some(found.name);
+	}
+	let stripped = strip_variation(emoji);
+	all.iter().find(|e| strip_variation(e.emoji) == stripped).map(|e| e.name)
+}
+
+pub(crate) fn format_emoji_label(emoji: &str) -> String {
+	match emoji_name(emoji) {
+		Some(name) => format!("{emoji} {name}"),
+		None => emoji.to_string(),
+	}
 }
 
 /// Emoji for what is typed after ":" in the message box, like WA Web's
 /// suggestions: names with a word starting with the query first, then
 /// names that only contain it. At most `limit`.
 pub(crate) fn suggest(query: &str, limit: usize) -> Vec<(&'static str, &'static str)> {
-	let query = query.replace('_', " ").to_lowercase();
-	let (_, all) = parse_emoji();
+	let query = query.replace('_', " ").trim().to_lowercase();
+	let (_, all) = cached_emoji();
+	if query.is_empty() {
+		return all.iter().take(limit).map(|e| (e.emoji, e.name)).collect();
+	}
 	let starts = |name: &str| {
 		let name = name.to_lowercase();
 		name.starts_with(&query) || name.split_whitespace().any(|w| w.starts_with(&query))
@@ -47,7 +105,6 @@ pub(crate) fn suggest(query: &str, limit: usize) -> Vec<(&'static str, &'static 
 		found
 			.extend(all.iter().filter(|e| !starts(e.name) && emoji_matches(e.name, &query)).map(|e| (e.emoji, e.name)));
 	}
-	found.dedup_by_key(|(emoji, _)| *emoji);
 	found.truncate(limit);
 	found
 }
@@ -163,12 +220,7 @@ impl EmojiPanel {
 
 	fn pick_emoji(&self) {
 		if let Some(emoji) = self.selected_emoji() {
-			RECENT_EMOJI.with(|recent| {
-				let mut recent = recent.borrow_mut();
-				recent.retain(|r| r != emoji);
-				recent.insert(0, emoji.to_string());
-				recent.truncate(RECENT_EMOJI_LIMIT);
-			});
+			record_recent_emoji(emoji);
 			self.close_with(PanelChoice::Emoji(emoji.to_string()));
 		}
 	}

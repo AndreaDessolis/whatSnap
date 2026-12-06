@@ -20,6 +20,7 @@ mod glyph {
 	pub const PLAY: char = '\u{E768}';
 	pub const BOX: char = '\u{E739}';
 	pub const BOX_CHECKED: char = '\u{E73A}';
+	pub const EMOJI: char = '\u{E76E}';
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -51,6 +52,8 @@ pub(crate) struct Bubble {
 	pub starred: bool,
 	pub edited: bool,
 	pub reactions: String,
+	pub reaction_mine: bool,
+	pub can_react: bool,
 	pub thumbs: Vec<String>,
 	pub video: bool,
 	pub voice: Option<String>,
@@ -191,6 +194,8 @@ pub(crate) fn look_for(item: &whatsnap::DisplayItem, is_group: bool) -> Look {
 			};
 			let picture = has_picture(msg);
 			let mine = msg.from_me;
+			let (reactions, reaction_mine) = reaction_summary_for(&msg.reactions);
+			let can_react = item.react_target().is_some();
 			Look::Bubble(Bubble {
 				media_action: media_action_for(msg),
 				from_me: mine,
@@ -207,7 +212,9 @@ pub(crate) fn look_for(item: &whatsnap::DisplayItem, is_group: bool) -> Look {
 				ticks: mine.then(|| ticks_for(&msg.status)),
 				starred: msg.starred,
 				edited: msg.is_edited,
-				reactions: reaction_summary(msg),
+				reactions,
+				reaction_mine,
+				can_react,
 				thumbs: if picture { vec![msg.id.clone()] } else { Vec::new() },
 				video: msg.media_type == "video",
 				voice: voice.then(|| msg.id.clone()),
@@ -216,6 +223,8 @@ pub(crate) fn look_for(item: &whatsnap::DisplayItem, is_group: bool) -> Look {
 		}
 		whatsnap::DisplayItem::Album { from_me, timestamp, messages, .. } => {
 			let first = messages.first();
+			let all_reactions = item.all_reactions();
+			let (reactions, reaction_mine) = reaction_summary_for(&all_reactions);
 			Look::Bubble(Bubble {
 				from_me: *from_me,
 				sender: match first {
@@ -226,6 +235,9 @@ pub(crate) fn look_for(item: &whatsnap::DisplayItem, is_group: bool) -> Look {
 				body: item.body_text().trim_start_matches("Album: ").to_string(),
 				time: short_time(*timestamp),
 				ticks: first.filter(|_| *from_me).map(|m| ticks_for(&m.status)),
+				reactions,
+				reaction_mine,
+				can_react: item.react_target().is_some(),
 				thumbs: messages.iter().filter(|m| has_picture(m)).take(ALBUM_THUMBS).map(|m| m.id.clone()).collect(),
 				video: messages.iter().all(|m| m.media_type == "video"),
 				..Default::default()
@@ -234,19 +246,16 @@ pub(crate) fn look_for(item: &whatsnap::DisplayItem, is_group: bool) -> Look {
 	}
 }
 
-fn reaction_summary(msg: &whatsnap::ChatMessage) -> String {
-	let active: Vec<&str> = msg.reactions.iter().map(|r| r.emoji.as_str()).filter(|e| !e.is_empty()).collect();
-	let mut shown: Vec<&str> = Vec::new();
-	for emoji in &active {
-		if !shown.contains(emoji) && shown.len() < 3 {
-			shown.push(emoji);
-		}
+fn reaction_summary_for(reactions: &[whatsnap::ChatReaction]) -> (String, bool) {
+	let groups = whatsnap::group_reactions(reactions);
+	if groups.is_empty() {
+		return (String::new(), false);
 	}
-	match active.len() {
-		0 => String::new(),
-		1 => shown.concat(),
-		n => format!("{} {}", shown.concat(), n),
-	}
+	let total: usize = groups.iter().map(|g| g.count).sum();
+	let mine = groups.iter().any(|g| g.reacted_by_me);
+	let shown: String = groups.iter().take(3).map(|g| g.emoji.as_str()).collect();
+	let text = if total <= 1 { shown } else { format!("{shown} {total}") };
+	(text, mine)
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -688,12 +697,20 @@ fn layout(dc: &impl DeviceContext, fonts: &Fonts, b: &Bubble, room: i32) -> Layo
 	});
 
 	let action_w = if b.media_action.is_some() { content_max.min(line * 12) } else { 0 };
-	let inner_w =
-		[sender_w, quote_w, thumbs_w, voice_w, action_w, text_block_width(widest, last_w, corner_w, meta_inline)]
-			.into_iter()
-			.max()
-			.unwrap_or(0)
-			.min(content_max);
+	let reaction_w = if b.reactions.is_empty() { 0 } else { fonts.width(dc, Face::Small, &b.reactions) + 16 };
+	let inner_w = [
+		sender_w,
+		quote_w,
+		thumbs_w,
+		voice_w,
+		action_w,
+		reaction_w,
+		text_block_width(widest, last_w, corner_w, meta_inline),
+	]
+	.into_iter()
+	.max()
+	.unwrap_or(0)
+	.min(content_max);
 	let width = inner_w + 2 * PAD;
 
 	let mut height = PAD / 2 + PAD / 2;
@@ -714,7 +731,7 @@ fn layout(dc: &impl DeviceContext, fonts: &Fonts, b: &Bubble, room: i32) -> Layo
 	if b.media_action.is_some() {
 		height += line + PAD;
 	}
-	let reactions_h = if b.reactions.is_empty() { 0 } else { line * 3 / 4 + 4 };
+	let reactions_h = if b.reactions.is_empty() { 0 } else { line * 3 / 4 + 6 };
 
 	Layout {
 		width,
@@ -740,6 +757,39 @@ fn bubble_room(width: i32, left: i32) -> i32 {
 	(width - left - MARGIN).max(80)
 }
 
+fn reaction_pill_rect(
+	dc: &impl DeviceContext,
+	fonts: &Fonts,
+	b: &Bubble,
+	x: i32,
+	top: i32,
+	l: &Layout,
+) -> Option<(i32, i32, i32, i32, i32, i32)> {
+	if b.reactions.is_empty() {
+		return None;
+	}
+	dc.set_font(&fonts.small);
+	let (tw, th) = dc.get_text_extent(&b.reactions);
+	let (w, h) = (tw + 14, th + 6);
+	let px = if b.from_me { (x + l.width - w - PAD).max(x + 4) } else { (x + PAD).min((x + l.width - w - 4).max(x + 4)) };
+	let py = top + l.height - h / 3;
+	Some((px, py, w, h, tw, th))
+}
+
+fn quick_react_rect(fonts: &Fonts, b: &Bubble, x: i32, top: i32, l: &Layout, width: i32, checkable: bool) -> Option<(i32, i32, i32)> {
+	if !b.can_react || checkable {
+		return None;
+	}
+	let size = (fonts.line + 4).clamp(20, 28);
+	let rx = if b.from_me { x - size - 6 } else { x + l.width + 6 };
+	if rx < MARGIN || rx + size > width - MARGIN {
+		return None;
+	}
+	let ry = top + ((l.height - size) / 2).clamp(2, 16);
+	Some((rx, ry, size))
+}
+
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn media_command_at(
 	dc: &impl DeviceContext,
 	font: &Font,
@@ -751,12 +801,31 @@ pub(crate) fn media_command_at(
 	py: i32,
 ) -> Option<crate::UiCommand> {
 	let Look::Bubble(b) = look else { return None };
-	let (id, downloaded) = b.media_action.as_ref()?;
 	let fonts = fonts_for(dc, font);
 	let left = MARGIN + if checkable { fonts.line + 8 } else { 0 };
 	let l = layout(dc, &fonts, b, bubble_room(width, left));
 	let x = if b.from_me { width - MARGIN - l.width } else { left };
-	let y = row_y + 2 + l.height - PAD / 2 - fonts.line;
+	let top = row_y + 2;
+
+	if let Some((rx, ry, rw, rh, _, _)) = reaction_pill_rect(dc, &fonts, b, x, top, &l)
+		&& px >= rx - 2
+		&& px < rx + rw + 2
+		&& py >= ry - 2
+		&& py < ry + rh + 2
+	{
+		return Some(crate::UiCommand::OpenReactions { filter_emoji: None, open_viewer: true });
+	}
+	if let Some((qx, qy, qsize)) = quick_react_rect(&fonts, b, x, top, &l, width, checkable)
+		&& px >= qx - 2
+		&& px < qx + qsize + 2
+		&& py >= qy - 2
+		&& py < qy + qsize + 2
+	{
+		return Some(crate::UiCommand::OpenReactions { filter_emoji: None, open_viewer: false });
+	}
+
+	let (id, downloaded) = b.media_action.as_ref()?;
+	let y = top + l.height - PAD / 2 - fonts.line;
 	if px < x + PAD || px >= x + l.width - PAD || py < y || py >= y + fonts.line {
 		return None;
 	}
@@ -917,6 +986,7 @@ pub(crate) struct RowPaint<'a> {
 	pub text: &'a str,
 	pub selected: bool,
 	pub focused: bool,
+	pub hovered: bool,
 	pub check: Option<bool>,
 }
 
@@ -1214,21 +1284,48 @@ fn draw_bubble(
 			dc.draw_text(&text, bx + (button_w - tw) / 2, action_y + (line - th) / 2);
 		}
 	}
-	if !b.reactions.is_empty() {
-		dc.set_font(&fonts.small);
-		let (tw, th) = dc.get_text_extent(&b.reactions);
-		let (w, h) = (tw + 14, th + 6);
-		let px = if b.from_me { x + l.width - w - PAD } else { x + PAD };
-		let py = top + l.height - h / 3;
+	if let Some((px, py, w, h, _tw, th)) = reaction_pill_rect(dc, fonts, b, x, top, &l) {
+		let radius = (h as f64 / 2.0).clamp(4.0, 11.0);
 		if c.custom {
-			round_box(dc, px - 1, py - 1, w + 2, h + 2, Palette::OUTLINE(), row_bg);
-			round_box(dc, px, py, w, h, c.pill, Palette::OUTLINE());
+			let pill_fill = if b.reaction_mine {
+				if theme::is_dark() { Colour::rgb(0x16, 0x3A, 0x32) } else { Colour::rgb(0xE7, 0xF8, 0xEE) }
+			} else {
+				c.pill
+			};
+			let border = if b.reaction_mine { c.accent } else { Palette::OUTLINE() };
+			dc.set_brush(pill_fill, BrushStyle::Solid);
+			dc.set_pen(border, 1, PenStyle::Solid);
+			dc.draw_rounded_rectangle(px, py, w, h, radius);
 		} else {
-			shape(dc, c, px, py, w, h, c.pill, row_bg);
+			let border = if b.reaction_mine { c.accent } else { c.text };
+			dc.set_brush(c.pill, BrushStyle::Solid);
+			dc.set_pen(border, 1, PenStyle::Solid);
+			dc.draw_rounded_rectangle(px, py, w, h, radius);
 		}
 		dc.set_font(&fonts.small);
 		dc.set_text_foreground(c.text);
 		dc.draw_text(&b.reactions, px + 7, py + (h - th) / 2);
+	}
+	if row.hovered
+		&& let Some((qx, qy, qsize)) = quick_react_rect(fonts, b, x, top, &l, row.width, row.check.is_some())
+	{
+		let bg = if c.custom { c.pill } else { c.background };
+		let border = if c.custom { Palette::OUTLINE() } else { c.text };
+		dc.set_brush(bg, BrushStyle::Solid);
+		dc.set_pen(border, 1, PenStyle::Solid);
+		dc.draw_rounded_rectangle(qx, qy, qsize, qsize, qsize as f64 / 2.0);
+		if let Some(font) = &fonts.icons_small {
+			dc.set_font(font);
+			dc.set_text_foreground(c.muted);
+			let g = glyph::EMOJI.to_string();
+			let (gw, gh) = dc.get_text_extent(&g);
+			dc.draw_text(&g, qx + (qsize - gw) / 2, qy + (qsize - gh) / 2);
+		} else {
+			dc.set_font(&fonts.small);
+			dc.set_text_foreground(c.muted);
+			let (gw, gh) = dc.get_text_extent("+");
+			dc.draw_text("+", qx + (qsize - gw) / 2, qy + (qsize - gh) / 2);
+		}
 	}
 }
 

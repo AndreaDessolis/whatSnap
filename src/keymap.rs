@@ -11,6 +11,7 @@ pub mod message_list {
 	pub const SEEK_FORWARD: &str = "message_seek_forward";
 	pub const STOP_AUDIO: &str = "message_stop_audio";
 	pub const REPLY: &str = "message_reply";
+	pub const REACT: &str = "message_react";
 	pub const EDIT: &str = "message_edit";
 	pub const STAR: &str = "message_star";
 	pub const FORWARD: &str = "message_forward";
@@ -278,6 +279,7 @@ pub const ACTIONS: &[ActionDef] = &[
 	ActionDef { id: READ_RECENT[8], menu_id: None, tab: 3, label: "Read 9th newest message", default: "Alt+Shift+9" },
 	ActionDef { id: READ_RECENT[9], menu_id: None, tab: 3, label: "Read 10th newest message", default: "Alt+Shift+0" },
 	ActionDef { id: message_list::REPLY, menu_id: None, tab: 6, label: "Reply", default: "R" },
+	ActionDef { id: message_list::REACT, menu_id: None, tab: 6, label: "React", default: "Alt+Shift+R" },
 	ActionDef { id: message_list::STATUS, menu_id: None, tab: 6, label: "Say only the status and time", default: "T" },
 	ActionDef { id: message_list::EDIT, menu_id: None, tab: 6, label: "Edit", default: "E" },
 	ActionDef { id: message_list::STAR, menu_id: None, tab: 6, label: "Star or unstar", default: "S" },

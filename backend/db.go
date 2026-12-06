@@ -1245,10 +1245,33 @@ func (acc *Account) updateChatReactionPreview(chatJID, reactedMessageID, reactor
 		acc.UpdateChatSnippet(chatJID)
 		return
 	}
-	var text string
+	var text, mediaType string
 	var isDeleted int
-	err := acc.db.QueryRow(`SELECT COALESCE(text, ''), is_deleted FROM messages WHERE id = ?`, reactedMessageID).Scan(&text, &isDeleted)
-	if err != nil || isDeleted == 1 || text == "" {
+	err := acc.db.QueryRow(`SELECT COALESCE(text, ''), COALESCE(media_type, ''), is_deleted FROM messages WHERE id = ?`, reactedMessageID).Scan(&text, &mediaType, &isDeleted)
+	if err != nil || isDeleted == 1 {
+		return
+	}
+	if text == "" {
+		switch mediaType {
+		case "image":
+			text = "[Photo]"
+		case "video":
+			text = "[Video]"
+		case "voice":
+			text = "[Voice Message]"
+		case "audio":
+			text = "[Audio]"
+		case "document":
+			text = "[Document]"
+		case "sticker":
+			text = "[Sticker]"
+		default:
+			if mediaType != "" {
+				text = "[Media]"
+			}
+		}
+	}
+	if text == "" {
 		return
 	}
 	fromMe := 0

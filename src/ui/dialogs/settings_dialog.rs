@@ -14,6 +14,7 @@ use crate::{
 pub const CATEGORY_GENERAL: usize = 0;
 pub const CATEGORY_ACCOUNT: usize = 1;
 pub const CATEGORY_PRIVACY: usize = 2;
+pub const CATEGORY_CHATS: usize = 3;
 pub const CATEGORY_PERSONALIZATION: usize = 5;
 pub const CATEGORY_STORAGE: usize = 8;
 
@@ -136,6 +137,12 @@ pub struct SettingsDialogParts {
 	pub template_preview_label: StaticText,
 	pub replace_emoji_check: CheckBox,
 	pub emoji_help_btn: Button,
+	pub quick_number_reactions_check: CheckBox,
+	pub reaction_tab_order_check: CheckBox,
+	pub announce_open_chat_reactions_check: CheckBox,
+	pub reaction_speech_style_combo: ComboBox,
+	pub customize_reaction_keys_btn: Button,
+	pub reaction_status_label: StaticText,
 	pub spell_check_check: CheckBox,
 	pub spell_announce_check: CheckBox,
 	pub spell_language_combo: ComboBox,
@@ -252,6 +259,18 @@ const VOICE_SEEK_CHOICES: [(&str, &str); 6] = [
 const PAGE_STEPS: [u32; 5] = [0, 5, 10, 20, 50];
 const PAGE_STEP_CHOICES: [(&str, &str); 5] =
 	[("One screen", "0"), ("5 items", "5"), ("10 items", "10"), ("20 items", "20"), ("50 items", "50")];
+
+const REACTION_SPEECH_CHOICES: [(&str, &str); 3] = [
+	("Summary when 4 or more (Recommended)", "auto"),
+	("Always read summary counts", "summary"),
+	("Always read every person and emoji", "detailed"),
+];
+
+thread_local! {
+	static PENDING_REACTION_PRESETS: std::cell::RefCell<Vec<String>> = std::cell::RefCell::new(
+		crate::settings::DEFAULT_REACTION_PRESETS.iter().map(|s| s.to_string()).collect(),
+	);
+}
 
 fn make_scroll_page(parent: &Notebook) -> (ScrolledWindow, Panel, BoxSizer) {
 	let scroll = ScrolledWindow::builder(parent).with_style(ScrolledWindowStyle::VScroll).build();
@@ -832,6 +851,42 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	chats_sizer.add(&emoji_help_btn, 0, SizerFlag::Left | SizerFlag::Top, 10);
 
 	section_divider(&chats_panel, &chats_sizer);
+	section_header(&chats_panel, &chats_sizer, "Reactions");
+	let quick_number_reactions_check = setting_switch(
+		&chats_panel,
+		&chats_sizer,
+		"Press 1–0 on a focused message to react quickly",
+	);
+	let reaction_tab_order_check = setting_switch(
+		&chats_panel,
+		&chats_sizer,
+		"Show reaction counts after messages in Tab order",
+	);
+	let announce_open_chat_reactions_check = setting_switch(
+		&chats_panel,
+		&chats_sizer,
+		"Announce incoming reactions in the open chat",
+	);
+	let reaction_speech_style_combo = visibility_combo(
+		&chats_panel,
+		&chats_sizer,
+		"How reactions are read in chats",
+		&REACTION_SPEECH_CHOICES,
+	);
+	let customize_reaction_keys_btn =
+		setting_button(&chats_panel, "Customize Quick Reaction Keys (1–0)...");
+	chats_sizer.add(&customize_reaction_keys_btn, 0, SizerFlag::Left | SizerFlag::Top, 10);
+	let reaction_status_label = StaticText::builder(&chats_panel).with_label("").build();
+	theme::style_muted_label(&reaction_status_label);
+	reaction_status_label.wrap(480);
+	chats_sizer.add(
+		&reaction_status_label,
+		0,
+		SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top,
+		6,
+	);
+
+	section_divider(&chats_panel, &chats_sizer);
 	section_header(&chats_panel, &chats_sizer, "Voice Messages");
 	let voice_autoplay_next_check =
 		setting_switch(&chats_panel, &chats_sizer, "Play the next voice message automatically");
@@ -1230,6 +1285,12 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		template_preview_label,
 		replace_emoji_check,
 		emoji_help_btn,
+		quick_number_reactions_check,
+		reaction_tab_order_check,
+		announce_open_chat_reactions_check,
+		reaction_speech_style_combo,
+		customize_reaction_keys_btn,
+		reaction_status_label,
 		spell_check_check,
 		spell_announce_check,
 		spell_language_combo,
@@ -1333,6 +1394,13 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 	});
 
 	emoji_help_btn.on_click(move |_| crate::ui::emoji_replace::show_help(&dialog));
+	customize_reaction_keys_btn.on_click(move |_| {
+		let current = PENDING_REACTION_PRESETS.with(|p| p.borrow().clone());
+		if let Some(updated) = crate::ui::dialogs::reactions::show_quick_presets_dialog(&dialog, &current) {
+			PENDING_REACTION_PRESETS.with(|p| *p.borrow_mut() = updated);
+			parts.sync_dependent_states();
+		}
+	});
 	for picker in [message_tone_picker, group_tone_picker] {
 		picker.on_preview(move |picker| picker.preview(device_combo_value(&output_device_combo)));
 	}
@@ -1348,7 +1416,15 @@ pub fn build_settings_dialog(parent: &impl WxWidget) -> SettingsDialogParts {
 		crate::audio::preview_ringtone(whatsnap::RINGTONE_WHATSAPP, device);
 	});
 
-	for toggle in [notifications_check, sounds_check, group_sounds_check, call_ringtone_check, spell_check_check] {
+	for toggle in [
+		notifications_check,
+		sounds_check,
+		group_sounds_check,
+		call_ringtone_check,
+		spell_check_check,
+		type_to_compose_check,
+		quick_number_reactions_check,
+	] {
 		toggle.on_toggled(move |_| parts.sync_dependent_states());
 	}
 
@@ -1386,6 +1462,23 @@ pub fn set_combo_from_value(combo: &ComboBox, choices: &[(&str, &str)], value: &
 	combo.set_selection(idx as u32);
 }
 
+fn reaction_status_summary(type_to_compose: bool, quick_keys_on: bool, presets: &[String]) -> Option<String> {
+	let normalized = crate::settings::normalized_reaction_presets(presets);
+	let assigned = normalized.iter().filter(|emoji| !emoji.trim().is_empty()).count();
+	if type_to_compose {
+		Some(
+			crate::i18n::tr(
+				"Direct 1–0 keys on messages are paused while 'Type to compose' is enabled (1–0 still works in the Reactions panel).",
+			)
+			.to_string(),
+		)
+	} else if quick_keys_on && assigned == 0 {
+		Some(crate::i18n::tr("Direct 1–0 keys are enabled, but all 10 emoji slots are empty.").to_string())
+	} else {
+		None
+	}
+}
+
 pub fn shown_value<'a>(choices: &[(&'a str, &'a str)], value: &str) -> &'a str {
 	choices.iter().find(|(_, v)| *v == value).unwrap_or(&choices[0]).1
 }
@@ -1413,6 +1506,18 @@ impl SettingsDialogParts {
 		let spell_on = self.spell_check_check.is_checked();
 		self.spell_announce_check.enable(spell_on);
 		self.spell_language_combo.enable(spell_on);
+		let type_compose = self.type_to_compose_check.is_checked();
+		self.quick_number_reactions_check.enable(!type_compose);
+		let quick_on = self.quick_number_reactions_check.is_checked();
+		let summary = PENDING_REACTION_PRESETS.with(|p| reaction_status_summary(type_compose, quick_on, &p.borrow()));
+		if let Some(msg) = summary {
+			self.reaction_status_label.set_label(&msg);
+			self.reaction_status_label.wrap(480);
+			self.reaction_status_label.show(true);
+		} else {
+			self.reaction_status_label.show(false);
+		}
+		self.page_panels[CATEGORY_CHATS].layout();
 	}
 
 	pub fn privacy_controls(&self) -> [PrivacyControl; 6] {
@@ -1719,7 +1824,9 @@ impl SettingsDialogParts {
 		{
 			probe.voice_seek_seconds = saved.voice_seek_seconds;
 		}
-		serde_json::to_value(&probe).ok() != serde_json::to_value(saved).ok()
+		let mut saved_cmp = saved.clone();
+		saved_cmp.reaction_presets = saved.reaction_presets_10();
+		serde_json::to_value(&probe).ok() != serde_json::to_value(&saved_cmp).ok()
 	}
 
 	pub fn show_chat_settings(&self, settings: &crate::settings::Settings) {
@@ -1778,6 +1885,16 @@ impl SettingsDialogParts {
 			read_aloud.as_ref().and_then(|v| v.as_str()).unwrap_or(""),
 		);
 		self.replace_emoji_check.set_value(settings.replace_text_with_emoji);
+		self.quick_number_reactions_check.set_value(settings.quick_number_reactions);
+		self.reaction_tab_order_check.set_value(settings.reaction_tab_order);
+		self.announce_open_chat_reactions_check.set_value(settings.announce_open_chat_reactions);
+		let speech_val = match settings.reaction_speech_style {
+			whatsnap::ReactionSpeechStyle::Auto => "auto",
+			whatsnap::ReactionSpeechStyle::Summary => "summary",
+			whatsnap::ReactionSpeechStyle::Detailed => "detailed",
+		};
+		set_combo_from_value(&self.reaction_speech_style_combo, &REACTION_SPEECH_CHOICES, speech_val);
+		PENDING_REACTION_PRESETS.with(|p| *p.borrow_mut() = settings.reaction_presets_10());
 		self.status_auto_advance_check.set_value(settings.status_auto_advance);
 		self.new_chat_hide_saved_numbers_check.set_value(settings.new_chat_hide_saved_numbers);
 		self.new_chat_show_status_check.set_value(settings.new_chat_show_status);
@@ -1965,6 +2082,15 @@ impl SettingsDialogParts {
 		settings.set_read_aloud(serde_json::from_value(serde_json::Value::String(read_aloud)).unwrap_or_default());
 		settings.status_auto_advance = self.status_auto_advance_check.is_checked();
 		settings.replace_text_with_emoji = self.replace_emoji_check.is_checked();
+		settings.quick_number_reactions = self.quick_number_reactions_check.is_checked();
+		settings.reaction_tab_order = self.reaction_tab_order_check.is_checked();
+		settings.announce_open_chat_reactions = self.announce_open_chat_reactions_check.is_checked();
+		settings.reaction_speech_style = match combo_value(&self.reaction_speech_style_combo, &REACTION_SPEECH_CHOICES).as_str() {
+			"summary" => whatsnap::ReactionSpeechStyle::Summary,
+			"detailed" => whatsnap::ReactionSpeechStyle::Detailed,
+			_ => whatsnap::ReactionSpeechStyle::Auto,
+		};
+		settings.reaction_presets = PENDING_REACTION_PRESETS.with(|p| p.borrow().clone());
 		settings.spell_check = self.spell_check_check.is_checked();
 		settings.spell_check_announce = self.spell_announce_check.is_checked();
 		let languages = crate::ui::spell_check::languages();

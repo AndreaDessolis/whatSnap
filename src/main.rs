@@ -986,6 +986,8 @@ pub(crate) fn new_app_state(
 	accounts: Rc<RefCell<ui_commands::accounts::Accounts>>,
 ) -> AppState {
 	let audio_speed = settings.audio_speed();
+	whatsnap::set_reaction_speech_style(settings.reaction_speech_style);
+	crate::ui::emoji_panel::seed_recent_emojis(&settings.recent_reaction_emojis);
 	AppState {
 		accounts,
 		settings,
@@ -1576,6 +1578,10 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 			ui_commands::contacts_groups::join_group_invite(state, parts, message_id)
 		}
 		UiCommand::SeekAudioAbsolute(slider_val) => ui_commands::voice::seek_audio_absolute(state, parts, slider_val),
+		UiCommand::OpenReactions { filter_emoji, open_viewer } => {
+			ui_commands::messaging::open_reactions_panel(state, parts, filter_emoji, open_viewer)
+		}
+		UiCommand::QuickReactSlot(slot) => ui_commands::messaging::quick_react_slot(state, parts, slot),
 		UiCommand::ReactToMessage { message_id, sender_jid, emoji } => {
 			ui_commands::messaging::react_to_message(state, parts, message_id, sender_jid, emoji)
 		}

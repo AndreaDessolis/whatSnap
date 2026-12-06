@@ -205,6 +205,23 @@ fn register(hwnd: HWND, kind: Kind, background: Colour) {
 	}
 }
 
+pub(crate) fn size_pill_button(button: &Button) {
+	let text = button.get_text_extent(&strip_mnemonic(&button.get_label()));
+	let line = button.get_char_height();
+	button.set_min_size(Size::new((text.width + line * 2 + 8).max(line * 5), line * 2 + 8));
+}
+
+pub(crate) fn size_inline_pill_button(button: &Button) {
+	let text = button.get_text_extent(&strip_mnemonic(&button.get_label()));
+	let line = button.get_char_height();
+	button.set_min_size(Size::new((text.width + line + 12).max(line * 3), line + 10));
+}
+
+pub(crate) fn set_inline_pill_label(button: &Button, label: &str) {
+	button.set_label(label);
+	size_inline_pill_button(button);
+}
+
 pub(crate) fn pill_button(button: &Button, primary: bool, background: Colour) {
 	button.set_font(&if primary { theme::Fonts::body_strong() } else { theme::Fonts::body() });
 	let hwnd = hwnd_of(button);
@@ -213,9 +230,12 @@ pub(crate) fn pill_button(button: &Button, primary: bool, background: Colour) {
 		SetWindowLongPtrW(hwnd, GWL_STYLE, (style & !0xF) | BS_OWNERDRAW as isize);
 	}
 	register(hwnd, Kind::Pill(primary), background);
-	let text = button.get_text_extent(&strip_mnemonic(&button.get_label()));
-	let line = button.get_char_height();
-	button.set_min_size(Size::new((text.width + line * 2 + 8).max(line * 5), line * 2 + 8));
+	size_pill_button(button);
+}
+
+pub(crate) fn inline_pill_button(button: &Button, primary: bool, background: Colour) {
+	pill_button(button, primary, background);
+	size_inline_pill_button(button);
 }
 
 /// Draws `check` as a switch at the right of its label, on `background`.

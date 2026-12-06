@@ -595,24 +595,79 @@ pub(crate) fn react_to_message(
 	sender_jid: String,
 	emoji: String,
 ) {
-	let s = state.borrow();
-	if let Some(ref jid) = s.selected_chat {
-		let said = if emoji.is_empty() {
-			crate::i18n::tr("Reaction removed.").to_string()
-		} else {
-			crate::i18n::tr_fmt("Reacted with {}.", &[&emoji])
-		};
-		crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &said);
-		let payload = serde_json::json!({
-			"action": "react_message",
-			"data": {
-				"jid": jid,
-				"message_id": message_id,
-				"sender_jid": sender_jid,
-				"emoji": emoji
+	let mut s = state.borrow_mut();
+	let Some(jid) = s.selected_chat.clone() else { return };
+	if !emoji.is_empty() {
+		s.settings.record_recent_reaction(&emoji);
+		s.settings.save();
+		crate::ui::emoji_panel::record_recent_emoji(&emoji);
+	}
+	let said = if emoji.is_empty() {
+		crate::i18n::tr("Reaction removed.").to_string()
+	} else {
+		crate::i18n::tr_fmt("Reacted with {}.", &[&emoji])
+	};
+	crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &said);
+	let payload = serde_json::json!({
+		"action": "react_message",
+		"data": {
+			"jid": jid,
+			"message_id": message_id,
+			"sender_jid": sender_jid,
+			"emoji": emoji
+		}
+	});
+	let _ = s.ws_tx.send(payload.to_string());
+}
+
+pub(crate) fn open_reactions_panel(
+	state: &Rc<RefCell<AppState>>,
+	parts: &Rc<WindowParts>,
+	filter_emoji: Option<String>,
+	open_viewer: bool,
+) {
+	let Some(idx) = parts.conversations_parts.messages_list.get_selection() else { return };
+	let (is_channel, target, reactions, presets, recents) = {
+		let s = state.borrow();
+		let is_channel = s.selected_chat.as_ref().is_some_and(|j| j.ends_with("@newsletter"));
+		let item = s.display_items.get(idx as usize);
+		let target = item.and_then(|it| it.react_target());
+		let reactions = if is_channel { Vec::new() } else { item.map(|it| it.all_reactions()).unwrap_or_default() };
+		(
+			is_channel,
+			target,
+			reactions,
+			s.settings.reaction_presets_10(),
+			s.settings.recent_reaction_emojis.clone(),
+		)
+	};
+	if target.is_none() && reactions.is_empty() {
+		return;
+	}
+	let (message_id, sender_jid, current_mine, can_react) = match target {
+		Some((id, sender, mine)) => (id, sender, mine, true),
+		None => (String::new(), String::new(), None, false),
+	};
+	let state_apply = state.clone();
+	let parts_apply = parts.clone();
+	crate::ui::dialogs::reactions::show_reaction_panel(
+		&parts.frame,
+		&presets,
+		&recents,
+		reactions,
+		filter_emoji.as_deref(),
+		open_viewer,
+		can_react,
+		is_channel,
+		current_mine.as_deref(),
+		move |emoji| {
+			if can_react {
+				react_to_message(&state_apply, &parts_apply, message_id.clone(), sender_jid.clone(), emoji);
 			}
-		});
-		let _ = s.ws_tx.send(payload.to_string());
+		},
+	);
+	if crate::ui::window::enter_key_held() {
+		crate::platform::tray::enter_release_guard().set(true);
 	}
 }
 
@@ -734,4 +789,33 @@ pub(crate) fn apply_quoted_location(
 	}
 	state.borrow_mut().search_target_id = Some(quoted_id);
 	crate::ui::chat_ui::open_chat_for_jid(chat, state, parts);
+}
+
+pub(crate) fn quick_react_slot(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, slot: usize) {
+	let Some(idx) = parts.conversations_parts.messages_list.get_selection() else { return };
+	let (has_chat, target, slot_emoji) = {
+		let s = state.borrow();
+		let target = s.display_items.get(idx as usize).and_then(|item| item.react_target());
+		(s.selected_chat.is_some(), target, s.settings.reaction_slot(slot))
+	};
+	if !has_chat {
+		return;
+	}
+	let Some((message_id, sender_jid, current_mine)) = target else {
+		crate::platform::announce::announce(
+			parts.conversations_parts.messages_announcer,
+			crate::i18n::tr("Can't react to this message."),
+		);
+		return;
+	};
+	let Some(emoji) = slot_emoji else {
+		let key = if slot == 9 { "0".to_string() } else { (slot + 1).to_string() };
+		crate::platform::announce::announce(
+			parts.conversations_parts.messages_announcer,
+			&crate::i18n::tr_fmt("Quick reaction key {} is empty.", &[&key]),
+		);
+		return;
+	};
+	let next = if current_mine.as_deref() == Some(emoji.as_str()) { String::new() } else { emoji };
+	react_to_message(state, parts, message_id, sender_jid, next);
 }

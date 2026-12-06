@@ -262,7 +262,12 @@ func (acc *Account) handleReactMessage(raw json.RawMessage) {
 		acc.updateChatReactionPreview(data.JID, data.MessageID, "me", data.Emoji, true)
 		acc.broadcastChats()
 		acc.broadcastEvent("message_reaction", map[string]interface{}{
-			"jid": data.JID, "message_id": data.MessageID, "reactor": "me", "reactor_name": "You", "emoji": data.Emoji,
+			"jid":          data.JID,
+			"message_id":   data.MessageID,
+			"reactor":      "me",
+			"reactor_name": "You",
+			"emoji":        data.Emoji,
+			"timestamp":    resp.Timestamp.Unix(),
 		})
 	}()
 }

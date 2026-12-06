@@ -138,7 +138,22 @@ pub struct Settings {
 	/// Sort New Chat's contacts by recent chats. Off is WA Web's behaviour:
 	/// its New Chat lists contacts by name.
 	pub new_chat_frequently_contacted: bool,
+	/// Customizable reaction emojis mapped to keys 1–9 and 0 (10 slots).
+	pub reaction_presets: Vec<String>,
+	/// Recently used/searched reaction emojis, newest first.
+	pub recent_reaction_emojis: Vec<String>,
+	/// Pressing 1–0 on a focused message reacts directly with that slot.
+	pub quick_number_reactions: bool,
+	/// How reactions are spoken in the message list (auto summary in busy groups).
+	pub reaction_speech_style: whatsnap::ReactionSpeechStyle,
+	/// Show reaction count buttons in Tab order after the message list.
+	pub reaction_tab_order: bool,
+	/// Announce incoming reactions in the currently open chat.
+	pub announce_open_chat_reactions: bool,
 }
+
+pub const DEFAULT_REACTION_PRESETS: [&str; 10] = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉", "💯", "😎"];
+pub const MAX_RECENT_REACTIONS: usize = 24;
 
 pub const TAB_NAMES: [&str; 7] =
 	["Chats", "Status", "Starred Messages", "Archived Chats", "Communities", "Channels", "Calls"];
@@ -239,8 +254,25 @@ impl Default for Settings {
 			new_chat_show_status: true,
 			new_chat_auto_lookup: true,
 			new_chat_frequently_contacted: false,
+			reaction_presets: DEFAULT_REACTION_PRESETS.iter().map(|s| s.to_string()).collect(),
+			recent_reaction_emojis: Vec::new(),
+			quick_number_reactions: true,
+			reaction_speech_style: whatsnap::ReactionSpeechStyle::Auto,
+			reaction_tab_order: true,
+			announce_open_chat_reactions: true,
 		}
 	}
+}
+
+pub fn normalized_reaction_presets(presets: &[String]) -> Vec<String> {
+	if presets.is_empty() {
+		return DEFAULT_REACTION_PRESETS.iter().map(|s| s.to_string()).collect();
+	}
+	let mut out: Vec<String> = presets.iter().take(10).map(|s| s.trim().to_string()).collect();
+	while out.len() < 10 {
+		out.push(String::new());
+	}
+	out
 }
 
 fn synced_tone(on: bool, tone: u8) -> serde_json::Value {
@@ -286,6 +318,7 @@ impl Settings {
 		}
 		let settings: Self = serde_json::from_value(value).unwrap_or_default();
 		whatsnap::set_clock_24h(settings.clock_24h);
+		whatsnap::set_reaction_speech_style(settings.reaction_speech_style);
 		settings
 	}
 
@@ -588,6 +621,28 @@ impl Settings {
 			1.0
 		}
 	}
+
+	/// Returns the 10 quick-reaction slots (keys 1..=9, then 0).
+	pub fn reaction_presets_10(&self) -> Vec<String> {
+		normalized_reaction_presets(&self.reaction_presets)
+	}
+
+	/// Emoji mapped to `slot` (0 = key `1`, ..., 9 = key `0`), or `None` if empty.
+	pub fn reaction_slot(&self, slot: usize) -> Option<String> {
+		let presets = self.reaction_presets_10();
+		presets.get(slot).map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+	}
+
+	/// Prepends `emoji` to persisted recent reaction emojis (keeping at most `MAX_RECENT_REACTIONS`).
+	pub fn record_recent_reaction(&mut self, emoji: &str) {
+		let emoji = emoji.trim();
+		if emoji.is_empty() {
+			return;
+		}
+		self.recent_reaction_emojis.retain(|e| e != emoji);
+		self.recent_reaction_emojis.insert(0, emoji.to_string());
+		self.recent_reaction_emojis.truncate(MAX_RECENT_REACTIONS);
+	}
 }
 
 #[cfg(test)]
@@ -799,5 +854,23 @@ mod tests {
 
 		let not_object = r#"[1, 2, 3]"#;
 		assert!(Settings::import_json(not_object).is_err());
+	}
+
+	#[test]
+	fn reaction_presets_and_recents_behave_cleanly() {
+		let mut s = Settings::default();
+		assert_eq!(s.reaction_slot(0).as_deref(), Some("👍"));
+		assert_eq!(s.reaction_slot(1).as_deref(), Some("❤️"));
+		assert_eq!(s.reaction_slot(9).as_deref(), Some("😎"));
+
+		s.reaction_presets = vec!["🔥".into(), "".into()];
+		assert_eq!(s.reaction_slot(0).as_deref(), Some("🔥"));
+		assert_eq!(s.reaction_slot(1), None);
+		assert_eq!(s.reaction_presets_10().len(), 10);
+
+		s.record_recent_reaction("🥳");
+		s.record_recent_reaction("🚀");
+		s.record_recent_reaction("🥳");
+		assert_eq!(s.recent_reaction_emojis, vec!["🥳".to_string(), "🚀".to_string()]);
 	}
 }
