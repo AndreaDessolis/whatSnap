@@ -6,11 +6,14 @@ const MANUAL: &str = include_str!("../../doc/readme.md");
 const FILE_NAME: &str = "whatSnap User Manual.md";
 const MANUAL_FR: &str = include_str!("../../doc/readme.fr.md");
 const FILE_NAME_FR: &str = "Manuel d'utilisation de whatSnap.md";
+const MANUAL_IT: &str = include_str!("../../doc/readme.it.md");
+const FILE_NAME_IT: &str = "Manuale utente di whatSnap.md";
 
 /// The manual in the interface language, when there is one, and its file name.
 fn manual_for(language: &str) -> (&'static str, &'static str) {
 	match language {
 		"fr" => (MANUAL_FR, FILE_NAME_FR),
+		"it" => (MANUAL_IT, FILE_NAME_IT),
 		_ => (MANUAL, FILE_NAME),
 	}
 }
@@ -57,6 +60,16 @@ mod tests {
 		assert_eq!(path.file_name().unwrap(), FILE_NAME_FR);
 		assert_eq!(std::fs::read_to_string(&path).unwrap(), MANUAL_FR);
 		assert!(MANUAL_FR.starts_with("# Manuel d'utilisation de whatSnap"));
+		let _ = std::fs::remove_dir_all(dir);
+	}
+
+	#[test]
+	fn italian_gets_the_italian_manual() {
+		let dir = std::env::temp_dir().join(format!("whatsnap-manual-it-test-{}", std::process::id()));
+		let path = write_manual(&dir, "it").unwrap();
+		assert_eq!(path.file_name().unwrap(), FILE_NAME_IT);
+		assert_eq!(std::fs::read_to_string(&path).unwrap(), MANUAL_IT);
+		assert!(MANUAL_IT.starts_with("# Manuale utente di whatSnap"));
 		let _ = std::fs::remove_dir_all(dir);
 	}
 }

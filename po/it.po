@@ -10052,5 +10052,5 @@ msgid "{} reactions across {} emojis"
 msgstr "{} reazioni con {} emoji"
 
 msgid "{} {} including you"
-msgstr "{} {} compreso tu"
+msgstr "{} {} compreso te"
 
