@@ -55,6 +55,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				{
 					s.newer_unloaded += 1;
 					parts.conversations_parts.messages_list.set_numbering(s.older_unloaded, s.newer_unloaded);
+					parts.conversations_parts.messages_list.note_arrival();
 				}
 				if s.selected_chat.as_deref() == Some(jid) && s.messages_at_latest {
 					let is_from_me =
@@ -364,6 +365,9 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 						}
 						refresh_selection_list(&mut s, parts);
 						crate::ui_commands::calls::mark_joinable_rows(&s, parts);
+						if !is_from_me && !is_system {
+							parts.conversations_parts.messages_list.note_arrival();
+						}
 
 						let count = parts.conversations_parts.messages_list.get_count();
 						if count > 0 && is_from_me && !s.settings.keep_list_position {

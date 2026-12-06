@@ -1977,6 +1977,32 @@ pub fn bind_input_handlers(
 		});
 	}
 
+	// The floating day pill: the day of the top row in view, while that day's
+	// own date row is above the view.
+	let state_days = state.clone();
+	messages_list.set_date_source(move |top| {
+		let s = state_days.try_borrow().ok()?;
+		let is_divider =
+			|item: &whatsnap::DisplayItem| matches!(item, whatsnap::DisplayItem::Single(m) if m.is_date_divider);
+		if s.display_items.get(top).is_none_or(is_divider) {
+			return None;
+		}
+		s.display_items[..top].iter().rev().find_map(|item| match item {
+			whatsnap::DisplayItem::Single(m) if m.is_date_divider => Some(m.text.clone()),
+			_ => None,
+		})
+	});
+	let state_jump = state.clone();
+	let tx_jump = ui_tx.clone();
+	messages_list.on_jump(move || {
+		let at_latest = state_jump.try_borrow().is_ok_and(|s| s.messages_at_latest);
+		if at_latest {
+			messages_list.select_last_by_user();
+		} else {
+			let _ = tx_jump.send(UiCommand::JumpToLatestMessage);
+		}
+	});
+
 	let tx_select = ui_tx.clone();
 	parts.conversations_parts.conversations_list.on_selection_changed(move |event| {
 		if let Some(idx) = event.get_selection() {

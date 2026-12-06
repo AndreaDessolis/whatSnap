@@ -54,6 +54,12 @@ struct State {
 	page_step: usize,
 	measured_width: i32,
 	starts: Vec<usize>,
+	/// Messages that arrived while the newest wasn't in view, for the jump
+	/// button's badge.
+	unseen: usize,
+	/// Where the jump-to-latest button was last drawn: centre x, centre y,
+	/// radius.
+	jump_button: Option<(i32, i32, i32)>,
 }
 
 impl State {
@@ -222,6 +228,8 @@ struct Shared {
 	on_media_action: RefCell<Option<Rc<dyn Fn(crate::UiCommand)>>>,
 	looks: RefCell<Option<LookSource>>,
 	on_scrolled: RefCell<Option<Rc<dyn Fn(u32, u32)>>>,
+	date_source: RefCell<Option<Rc<dyn Fn(usize) -> Option<String>>>>,
+	on_jump: RefCell<Option<Rc<dyn Fn()>>>,
 	/// Where the view was at the last paint, and where the list itself last
 	/// put it: a paint finding the view moved somewhere else means the user
 	/// scrolled it (wheel, scrollbar).
@@ -335,6 +343,8 @@ impl MessageList {
 			on_context_menu: RefCell::new(None),
 			on_media_action: RefCell::new(None),
 			on_scrolled: RefCell::new(None),
+			date_source: RefCell::new(None),
+			on_jump: RefCell::new(None),
 			view_painted: Cell::new(0),
 			view_placed: Cell::new(0),
 			looks: RefCell::new(None),
@@ -562,6 +572,7 @@ impl MessageList {
 			state.exposed = 0..0;
 			state.before = 0;
 			state.after = 0;
+			state.unseen = 0;
 			state.reflow();
 		}
 		self.apply_view(&shared);
@@ -635,6 +646,39 @@ impl MessageList {
 
 	/// Runs `callback` with the first and last rows in view whenever the user
 	/// scrolls the view (wheel, scrollbar) without moving the cursor.
+	/// The day a row belongs to, drawn as a pill at the top of the view while
+	/// that day's own date row is scrolled out of sight. Drawing only.
+	pub fn set_date_source(&self, source: impl Fn(usize) -> Option<String> + 'static) {
+		*self.shared().date_source.borrow_mut() = Some(Rc::new(source));
+	}
+
+	/// Runs `callback` when the jump-to-latest button drawn over the list is
+	/// clicked. The button is drawn only; End does the same from the keys.
+	pub fn on_jump(&self, callback: impl Fn() + 'static) {
+		*self.shared().on_jump.borrow_mut() = Some(Rc::new(callback));
+	}
+
+	/// Moves the cursor to the last row as the user would, so the app follows
+	/// it like any other move.
+	pub fn select_last_by_user(&self) {
+		let count = self.shared().state.borrow().rows.len();
+		if count > 0 {
+			self.select_by_user(count - 1);
+		}
+	}
+
+	/// A message arrived: counted on the jump button while the newest
+	/// messages are out of view.
+	pub fn note_arrival(&self) {
+		let shared = self.shared();
+		let Ok(mut state) = shared.state.try_borrow_mut() else { return };
+		if state.jump_button.is_some() || state.after > 0 {
+			state.unseen += 1;
+			drop(state);
+			self.panel.refresh(false, None);
+		}
+	}
+
 	pub fn on_scrolled(&self, callback: impl Fn(u32, u32) + 'static) {
 		*self.shared().on_scrolled.borrow_mut() = Some(Rc::new(callback));
 	}
@@ -1030,6 +1074,18 @@ impl MessageList {
 			if let WindowEventData::MouseButton(ref mouse) = event
 				&& let Some(pos) = mouse.get_position()
 			{
+				let hit = list.shared().state.borrow().jump_button.is_some_and(|(cx, cy, r)| {
+					let (dx, dy) = (pos.x - cx, pos.y - cy);
+					dx * dx + dy * dy <= r * r
+				});
+				if hit {
+					let callback = list.shared().on_jump.borrow().clone();
+					if let Some(callback) = callback {
+						list.panel.set_focus();
+						callback();
+						return;
+					}
+				}
 				list.panel.set_focus();
 				if let Some(index) = list.row_at(pos.y) {
 					list.select_by_pointer(index);
@@ -1337,6 +1393,73 @@ impl MessageList {
 			dc.destroy_clipping_region();
 			y += row_px;
 			index += 1;
+		}
+		let newest_in_view = index >= state.rows.len() && y <= height && state.after == 0;
+		drop(state);
+		self.paint_overlays(&dc, &font, width, height, newest_in_view);
+	}
+
+	/// The floating date pill and the jump-to-latest button, drawn over the
+	/// rows like WA Web's. Neither is a control: keyboard and screen reader
+	/// use are unchanged.
+	fn paint_overlays(&self, dc: &AutoBufferedPaintDC, font: &Font, width: i32, height: i32, newest_in_view: bool) {
+		use super::theme::Palette;
+		let shared = self.shared();
+		let (top, unseen) = {
+			let mut state = shared.state.borrow_mut();
+			if newest_in_view {
+				state.unseen = 0;
+			}
+			(state.top, state.unseen)
+		};
+		let custom = super::theme::use_custom_colours();
+		let (pill_bg, pill_fg) = if custom {
+			(Palette::CONTENT_BG(), Palette::TEXT_MUTED())
+		} else {
+			(SystemSettings::get_colour(SystemColour::Window), SystemSettings::get_colour(SystemColour::WindowText))
+		};
+		let edge = SystemSettings::get_colour(SystemColour::GrayText);
+		let source = shared.date_source.borrow().clone();
+		if let Some(day) = source.and_then(|source| source(top)) {
+			dc.set_font(font);
+			let (tw, th) = dc.get_text_extent(&day);
+			let (w, h) = (tw + 24, th + 10);
+			let x = (width - w) / 2;
+			dc.set_brush(pill_bg, BrushStyle::Solid);
+			dc.set_pen(if custom { pill_bg } else { edge }, 1, PenStyle::Solid);
+			dc.draw_rounded_rectangle(x, 6, w, h, h as f64 / 2.0);
+			dc.set_text_foreground(pill_fg);
+			dc.draw_text(&day, x + 12, 6 + 5);
+		}
+		let jump = if newest_in_view || height < 120 || shared.on_jump.borrow().is_none() {
+			None
+		} else {
+			let r = (self.panel.get_char_height() + 4).max(14);
+			Some((width - r - 16, height - r - 16, r))
+		};
+		shared.state.borrow_mut().jump_button = jump;
+		let Some((cx, cy, r)) = jump else { return };
+		dc.set_brush(pill_bg, BrushStyle::Solid);
+		dc.set_pen(if custom { pill_bg } else { edge }, 1, PenStyle::Solid);
+		dc.draw_circle(cx, cy, r);
+		// A down chevron.
+		dc.set_pen(pill_fg, 2, PenStyle::Solid);
+		let s = r / 3;
+		dc.draw_line(cx - s, cy - s / 2, cx, cy + s / 2);
+		dc.draw_line(cx, cy + s / 2, cx + s, cy - s / 2);
+		if unseen > 0 {
+			let accent = if custom { Palette::ACCENT() } else { SystemSettings::get_colour(SystemColour::Highlight) };
+			let text_on =
+				if custom { Palette::ACCENT_TEXT() } else { SystemSettings::get_colour(SystemColour::HighlightText) };
+			let count = if unseen > 99 { "99+".to_string() } else { unseen.to_string() };
+			let (tw, th) = dc.get_text_extent(&count);
+			let bw = (tw + 10).max(th + 4);
+			let (bx, by) = (cx - bw / 2, cy - r - th / 2 - 4);
+			dc.set_brush(accent, BrushStyle::Solid);
+			dc.set_pen(accent, 1, PenStyle::Solid);
+			dc.draw_rounded_rectangle(bx, by, bw, th + 4, (th + 4) as f64 / 2.0);
+			dc.set_text_foreground(text_on);
+			dc.draw_text(&count, bx + (bw - tw) / 2, by + 2);
 		}
 	}
 }
