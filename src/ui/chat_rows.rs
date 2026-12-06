@@ -1,20 +1,21 @@
 use std::cell::RefCell;
 
 use windows::Win32::{
-	Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
+	Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM},
 	Graphics::Gdi::{
-		BitBlt, COLOR_GRAYTEXT, COLOR_HIGHLIGHT, COLOR_HIGHLIGHTTEXT, COLOR_WINDOW, COLOR_WINDOWTEXT,
+		BitBlt, COLOR_GRAYTEXT, COLOR_HIGHLIGHT, COLOR_HIGHLIGHTTEXT, COLOR_WINDOW, COLOR_WINDOWTEXT, ClientToScreen,
 		CreateCompatibleBitmap, CreateCompatibleDC, DT_CENTER, DT_RIGHT, DeleteDC, DeleteObject, GetDC, GetObjectW,
 		GetSysColor, GetTextMetricsW, HDC, HFONT, HGDIOBJ, InvalidateRect, LOGFONTW, ReleaseDC, SRCCOPY, SelectObject,
 		SetBkMode, TEXTMETRICW, TRANSPARENT,
 	},
 	UI::{
 		Controls::DRAWITEMSTRUCT,
-		Input::KeyboardAndMouse::GetFocus,
+		Input::KeyboardAndMouse::{GetFocus, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent},
 		Shell::{DefSubclassProc, SetWindowSubclass},
 		WindowsAndMessaging::{
-			GetParent, LB_GETTEXT, LB_GETTEXTLEN, LB_SETITEMHEIGHT, SendMessageW, WM_DRAWITEM, WM_GETFONT, WM_SETFONT,
-			WM_SIZE,
+			GetParent, LB_GETCOUNT, LB_GETITEMRECT, LB_GETTEXT, LB_GETTEXTLEN, LB_ITEMFROMPOINT, LB_SETITEMHEIGHT,
+			PostMessageW, SendMessageW, WM_CONTEXTMENU, WM_DRAWITEM, WM_GETFONT, WM_LBUTTONDOWN, WM_MOUSEMOVE,
+			WM_SETFONT, WM_SIZE,
 		},
 	},
 };
@@ -38,6 +39,7 @@ pub(crate) mod icon {
 	pub const LOCATION: char = '\u{E707}';
 	pub const CONTACT: char = '\u{E77B}';
 	pub const GROUP: char = '\u{E716}';
+	pub const CHEVRON_DOWN: char = '\u{E70D}';
 	pub const POLL: char = '\u{E8FD}';
 	pub const STICKER: char = '\u{E76E}';
 	pub const DELETED: char = '\u{E711}';
@@ -371,6 +373,8 @@ struct Rows {
 	list: Option<HWND>,
 	source: Option<Source>,
 	fonts: Option<Fonts>,
+	/// The row under the mouse, which shows WA Web's menu arrow.
+	hovered: Option<u32>,
 }
 
 thread_local! {
@@ -479,8 +483,82 @@ unsafe extern "system" fn list_proc(
 			}
 			result
 		}
+		WM_MOUSEMOVE => {
+			let row = row_at(hwnd, lparam);
+			set_hovered(hwnd, row);
+			if row.is_some() {
+				let mut track = TRACKMOUSEEVENT {
+					cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
+					dwFlags: TME_LEAVE,
+					hwndTrack: hwnd,
+					dwHoverTime: 0,
+				};
+				unsafe {
+					let _ = TrackMouseEvent(&mut track);
+				}
+			}
+			unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+		}
+		WM_MOUSELEAVE => {
+			set_hovered(hwnd, None);
+			unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
+		}
+		// A click on the menu arrow selects the row as any click does, then
+		// opens the same menu as a right-click.
+		WM_LBUTTONDOWN if on_chevron(hwnd, lparam) => {
+			let result = unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) };
+			let mut at = POINT { x: (lparam.0 & 0xFFFF) as i16 as i32, y: ((lparam.0 >> 16) & 0xFFFF) as i16 as i32 };
+			unsafe {
+				let _ = ClientToScreen(hwnd, &mut at);
+				let packed = ((at.y as u32 & 0xFFFF) << 16) | (at.x as u32 & 0xFFFF);
+				let _ = PostMessageW(Some(hwnd), WM_CONTEXTMENU, WPARAM(hwnd.0 as usize), LPARAM(packed as isize));
+			}
+			result
+		}
 		_ => unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) },
 	}
+}
+
+const WM_MOUSELEAVE: u32 = 0x02A3;
+
+fn row_at(hwnd: HWND, lparam: LPARAM) -> Option<u32> {
+	let hit = unsafe { SendMessageW(hwnd, LB_ITEMFROMPOINT, None, Some(LPARAM(lparam.0 & 0xFFFF_FFFF))) };
+	let (row, outside) = (hit.0 as u32 & 0xFFFF, (hit.0 as u32 >> 16) & 0xFFFF);
+	let count = unsafe { SendMessageW(hwnd, LB_GETCOUNT, None, None) }.0;
+	(outside == 0 && (row as isize) < count).then_some(row)
+}
+
+fn item_rect(hwnd: HWND, row: u32) -> Option<RECT> {
+	let mut r = RECT::default();
+	let got = unsafe {
+		SendMessageW(hwnd, LB_GETITEMRECT, Some(WPARAM(row as usize)), Some(LPARAM(&mut r as *mut RECT as isize)))
+	};
+	(got.0 != -1).then_some(r)
+}
+
+fn set_hovered(hwnd: HWND, row: Option<u32>) {
+	let before = ROWS.with(|r| r.try_borrow_mut().ok().map(|mut r| std::mem::replace(&mut r.hovered, row)));
+	let Some(before) = before else { return };
+	if before == row {
+		return;
+	}
+	for changed in [before, row].into_iter().flatten() {
+		if let Some(r) = item_rect(hwnd, changed) {
+			unsafe {
+				let _ = InvalidateRect(Some(hwnd), Some(&r), false);
+			}
+		}
+	}
+}
+
+fn on_chevron(hwnd: HWND, lparam: LPARAM) -> bool {
+	let Some(row) = row_at(hwnd, lparam) else { return false };
+	let Some(item) = item_rect(hwnd, row) else { return false };
+	let (x, y) = ((lparam.0 & 0xFFFF) as i16 as i32, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32);
+	let line = with_fonts(hwnd, |fonts| fonts.line);
+	let chevron = chevron_rect(item.right - item.left, item.bottom - item.top, line);
+	let (x, y) = (x - item.left, y - item.top);
+	x >= chevron.left - 4 && x < chevron.right + 4 && y >= chevron.top - 4 && y < chevron.bottom + 4
 }
 
 unsafe extern "system" fn parent_proc(
@@ -576,6 +654,7 @@ fn draw_item(item: &DRAWITEMSTRUCT) {
 		.unwrap_or_else(|| RowArt::from_text("", &text));
 	let selected = item.itemState.0 & windows::Win32::UI::Controls::ODS_SELECTED.0 != 0;
 	let focused = unsafe { GetFocus() } == hwnd;
+	let hovered = ROWS.with(|r| r.try_borrow().is_ok_and(|r| r.hovered == Some(item.itemID)));
 	let rect = item.rcItem;
 	let (width, height) = (rect.right - rect.left, rect.bottom - rect.top);
 	if width <= 0 || height <= 0 {
@@ -587,7 +666,7 @@ fn draw_item(item: &DRAWITEMSTRUCT) {
 		let bitmap = CreateCompatibleBitmap(item.hDC, width, height);
 		let old = SelectObject(mem, HGDIOBJ(bitmap.0));
 		SetBkMode(mem, TRANSPARENT);
-		with_fonts(hwnd, |fonts| paint_row(mem, width, height, &art, fonts, colours(selected, focused)));
+		with_fonts(hwnd, |fonts| paint_row(mem, width, height, &art, fonts, colours(selected, focused), hovered));
 		let _ = BitBlt(item.hDC, rect.left, rect.top, width, height, Some(mem), 0, 0, SRCCOPY);
 		SelectObject(mem, old);
 		let _ = DeleteObject(HGDIOBJ(bitmap.0));
@@ -599,7 +678,17 @@ fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
 	RECT { left, top, right, bottom }
 }
 
-fn paint_row(dc: HDC, width: i32, height: i32, art: &RowArt, fonts: &Fonts, mut c: Colours) {
+/// Where WA Web's menu arrow sits in a row: the right end of the second line.
+fn chevron_rect(width: i32, height: i32, line: i32) -> RECT {
+	let layout = Layout::for_line(line);
+	let size = layout.avatar;
+	let avatar_top = (height - size) / 2;
+	let mid = avatar_top + size / 2;
+	let right = width - layout.pad;
+	rect(right - line * 3 / 2, mid, right, avatar_top + size)
+}
+
+fn paint_row(dc: HDC, width: i32, height: i32, art: &RowArt, fonts: &Fonts, mut c: Colours, hovered: bool) {
 	let layout = Layout::for_line(fonts.line);
 	let (pad, size) = (layout.pad, layout.avatar);
 	gdi::fill(dc, rect(0, 0, width, height), c.background);
@@ -687,6 +776,11 @@ fn paint_row(dc: HDC, width: i32, height: i32, art: &RowArt, fonts: &Fonts, mut 
 	}
 
 	let mut line_right = right;
+	if hovered && let Some(font) = fonts.icons {
+		let chevron = chevron_rect(width, height, fonts.line);
+		gdi::text(dc, font, c.muted, &icon::CHEVRON_DOWN.to_string(), chevron, DT_CENTER);
+		line_right = chevron.left - gap;
+	}
 	if art.unread > 0 {
 		let count = if art.unread > 999 { "999+".to_string() } else { art.unread.to_string() };
 		let badge_h = (fonts.line * 6 / 5).min(line2.1 - line2.0);
