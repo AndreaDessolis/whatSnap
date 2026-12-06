@@ -226,7 +226,7 @@ pub(crate) fn execute_send_files(
 	let s = state.borrow();
 	let kind = whatsnap::AttachKind::Pasted;
 	for jid in &to_jids {
-		crate::ui_commands::attachments::send_files(&s.ws_tx, jid, &paths, kind, text.trim(), "", "", false);
+		crate::ui_commands::attachments::send_files(&s.ws_tx, jid, &paths, kind, text.trim(), "", "", false, None);
 	}
 	let names: Vec<String> =
 		to_jids.iter().map(|jid| s.contacts.get(jid).cloned().unwrap_or_else(|| jid.clone())).collect();

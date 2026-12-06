@@ -75,11 +75,19 @@ pub(crate) fn schedule_options_received(
 	data: &serde_json::Value,
 ) {
 	let jid = data.get("jid").and_then(|j| j.as_str()).unwrap_or("").to_string();
-	let text = {
+	let (text, media) = {
 		let mut s = state.borrow_mut();
+		let media = std::mem::take(&mut s.pending_schedule_media);
 		match s.pending_schedule.take() {
-			Some((pending_jid, text)) if pending_jid == jid && s.selected_chat.as_deref() == Some(jid.as_str()) => text,
-			_ => return,
+			Some((pending_jid, text)) if pending_jid == jid && s.selected_chat.as_deref() == Some(jid.as_str()) => {
+				(text, media)
+			}
+			_ => {
+				if media {
+					s.pending_attachments.clear();
+				}
+				return;
+			}
 		}
 	};
 	if !data.get("enabled").and_then(|v| v.as_bool()).unwrap_or(true) {
@@ -100,10 +108,33 @@ pub(crate) fn schedule_options_received(
 		announce(state, parts, crate::i18n::tr("Couldn't work out when this message can be scheduled."));
 		return;
 	}
-	let Some(choice) = schedule_message::show_schedule_dialog(&parts.frame, &options, &text) else {
-		parts.conversations_parts.message_field.set_focus();
+	let Some(choice) = schedule_message::show_schedule_dialog(&parts.frame, &options, &text, media) else {
+		if media {
+			crate::ui_commands::attachments::show_attachment_dialog(
+				state,
+				parts,
+				crate::i18n::tr("Files attached"),
+				Some(text),
+			);
+		} else {
+			parts.conversations_parts.message_field.set_focus();
+		}
 		return;
 	};
+	if media {
+		crate::ui_commands::attachments::send_scheduled_attachment(
+			state,
+			&jid,
+			&choice.text,
+			&choice.date,
+			&choice.time,
+		);
+		parts.attachment_dialog.attachment_info_label.set_label("");
+		parts.attachment_dialog.caption_field.set_value("");
+		parts.conversations_parts.message_field.set_focus();
+		announce(state, parts, crate::i18n::tr("Scheduling..."));
+		return;
+	}
 	let mut s = state.borrow_mut();
 	let mentions = crate::ui_commands::mentions::mentions_payload(&s, &choice.text);
 	let payload = serde_json::json!({

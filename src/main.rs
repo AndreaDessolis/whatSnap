@@ -234,6 +234,8 @@ struct AppState {
 	/// The chat and text the schedule dialog is waiting on the backend's
 	/// options for.
 	pending_schedule: Option<(String, String)>,
+	/// The pending schedule is for the attachment dialog's photo or video.
+	pending_schedule_media: bool,
 	scheduled_list: Option<Rc<crate::ui::dialogs::scheduled_messages::ScheduledList>>,
 	unread_counts: std::collections::HashMap<String, u64>,
 	unread_divider_jid: Option<String>,
@@ -1035,6 +1037,7 @@ pub(crate) fn new_app_state(
 		username_lookup: UsernameLookup::default(),
 		early: Default::default(),
 		pending_schedule: None,
+		pending_schedule_media: false,
 		scheduled_list: None,
 		unread_counts: std::collections::HashMap::new(),
 		unread_divider_jid: None,
@@ -1394,6 +1397,9 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		}
 		UiCommand::PasteAttachment => ui_commands::attachments::paste_attachment(state, parts),
 		UiCommand::DiscardAttachment => ui_commands::attachments::discard_attachment(state, parts),
+		UiCommand::ScheduleAttachment { caption } => {
+			ui_commands::attachments::schedule_attachment(state, parts, caption)
+		}
 		UiCommand::SendAttachment { caption } => ui_commands::attachments::send_attachment(state, parts, caption),
 		UiCommand::DownloadMedia => ui_commands::attachments::download_media(state, parts),
 		UiCommand::OpenMedia => ui_commands::attachments::open_media(state, parts),

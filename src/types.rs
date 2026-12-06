@@ -22,6 +22,8 @@ pub struct EarlyFlags {
 	pub sound_stickers: bool,
 	/// Offer sending recent messages when adding someone from a contact card.
 	pub history_from_contact: bool,
+	/// Photos and videos can be scheduled too.
+	pub scheduled_media: bool,
 }
 
 impl Default for EarlyFlags {
@@ -36,6 +38,7 @@ impl Default for EarlyFlags {
 			poll_edit: false,
 			sound_stickers: false,
 			history_from_contact: false,
+			scheduled_media: false,
 		}
 	}
 }
@@ -223,6 +226,9 @@ pub enum UiCommand {
 		correct_answer: Option<String>,
 		end_seconds: u64,
 		hide_voters: bool,
+	},
+	ScheduleAttachment {
+		caption: String,
 	},
 	SendAttachment {
 		caption: String,

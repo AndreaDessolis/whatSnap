@@ -8047,6 +8047,12 @@ pub fn bind_input_handlers(
 		let _ = tx_send_attach_enter.send(UiCommand::SendAttachment { caption });
 	});
 
+	let tx_schedule_attach = ui_tx.clone();
+	parts.attachment_dialog.schedule_btn.on_click(move |_| {
+		let caption = caption_field_ref.get_value();
+		let _ = tx_schedule_attach.send(UiCommand::ScheduleAttachment { caption });
+	});
+
 	let tx_add_more = ui_tx.clone();
 	parts.attachment_dialog.add_more_btn.on_click(move |_| {
 		let _ = tx_add_more.send(UiCommand::AddAttachment);

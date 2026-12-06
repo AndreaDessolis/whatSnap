@@ -10,6 +10,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"go.mau.fi/whatsmeow"
@@ -629,31 +630,13 @@ func (acc *Account) handleScheduleMessage(conn net.Conn, raw json.RawMessage) {
 	fail := func(err error) {
 		acc.scheduledResultWithText(conn, data.JID, "schedule", err, "", data.Text, data.Mentions)
 	}
-	if !acc.scheduledMessagesEnabled() {
-		fail(errors.New("WhatsApp hasn't turned on scheduling messages for your account yet."))
-		return
-	}
-	jid, err := types.ParseJID(data.JID)
-	if err != nil || !schedulableChat(jid) {
-		fail(errors.New("Messages can't be scheduled in this chat."))
+	jid, at, err := acc.checkScheduleRequest(data.JID, data.Date, data.Time)
+	if err != nil {
+		fail(err)
 		return
 	}
 	if strings.TrimSpace(data.Text) == "" {
 		fail(errors.New("Type a message to schedule."))
-		return
-	}
-	at, err := time.ParseInLocation("2006-01-02 15:04", data.Date+" "+data.Time, time.Local)
-	if err != nil {
-		fail(errors.New("Choose a date and a time for the message."))
-		return
-	}
-	cfg := acc.scheduledConfig()
-	if !scheduledTimeOK(at, time.Now(), cfg) {
-		fail(fmt.Errorf("%v The earliest time now is %s.", scheduleWindowError(cfg), earliestScheduleTime(time.Now(), cfg).Format("15:04 on 2 January")))
-		return
-	}
-	if acc.pendingScheduledCount(data.JID) >= whatsmeow.ScheduledMessageMaxPerChat {
-		fail(errors.New("You have reached the maximum number of messages you can schedule."))
 		return
 	}
 	var msg *waE2E.Message
@@ -688,6 +671,68 @@ func (acc *Account) handleScheduleMessage(conn net.Conn, raw json.RawMessage) {
 	acc.noteScheduledCreated(data.JID, resp.ID)
 	acc.scheduledResult(conn, data.JID, "schedule", nil, "Message scheduled for "+scheduledWhen(at, time.Now())+".")
 	acc.scheduledChanged(data.JID)
+}
+
+// checkScheduleRequest is what WA Web checks before scheduling anything:
+// the feature is on, the chat takes scheduled messages, the time is inside
+// the window, and the chat hasn't reached its limit.
+func (acc *Account) checkScheduleRequest(chat, date, clock string) (types.JID, time.Time, error) {
+	if !acc.scheduledMessagesEnabled() {
+		return types.JID{}, time.Time{}, errors.New("WhatsApp hasn't turned on scheduling messages for your account yet.")
+	}
+	jid, err := types.ParseJID(chat)
+	if err != nil || !schedulableChat(jid) {
+		return types.JID{}, time.Time{}, errors.New("Messages can't be scheduled in this chat.")
+	}
+	at, err := time.ParseInLocation("2006-01-02 15:04", date+" "+clock, time.Local)
+	if err != nil {
+		return types.JID{}, time.Time{}, errors.New("Choose a date and a time for the message.")
+	}
+	cfg := acc.scheduledConfig()
+	if !scheduledTimeOK(at, time.Now(), cfg) {
+		return types.JID{}, time.Time{}, fmt.Errorf("%v The earliest time now is %s.", scheduleWindowError(cfg), earliestScheduleTime(time.Now(), cfg).Format("15:04 on 2 January"))
+	}
+	if acc.pendingScheduledCount(chat) >= whatsmeow.ScheduledMessageMaxPerChat {
+		return types.JID{}, time.Time{}, errors.New("You have reached the maximum number of messages you can schedule.")
+	}
+	return jid, at, nil
+}
+
+// scheduledAttachments holds the time each attachment being uploaded for a
+// schedule goes out at, by message ID.
+var scheduledAttachments sync.Map
+
+// scheduleUploadedMedia schedules a photo or video once it's uploaded
+// (scheduled_messages_photo_video_sender_enabled), in place of sending it,
+// and drops the uploading row from the chat: a scheduled message only shows
+// in Scheduled Messages until it goes out.
+func (acc *Account) scheduleUploadedMedia(conn net.Conn, id string, jid types.JID, msg *waE2E.Message, at time.Time, handle string) {
+	acc.deleteMessageForMe(id, jid.String())
+	acc.broadcastEvent("message_deleted", map[string]interface{}{
+		"jid": jid.String(), "message_id": id, "by": "me", "for_everyone": false, "upload_cancelled": true,
+	})
+	if conn != nil {
+		acc.sendEvent(conn, "attachment_upload_ended", map[string]interface{}{"jid": jid.String(), "id": id})
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)
+	defer cancel()
+	resp, err := acc.wa().SendScheduledMessage(ctx, jid, msg, at, whatsmeow.SendRequestExtra{MediaHandle: handle})
+	if err != nil {
+		log.Printf("Scheduling media in %s failed: %v", jid, err)
+		acc.scheduledResult(conn, jid.String(), "schedule", plainScheduleError(err), "")
+		return
+	}
+	crm := resp.Wrapped.GetConditionalRevealMessage()
+	if err := acc.storeScheduled(scheduledRecord{
+		MsgID: resp.ID, ChatJID: jid.String(), WireChat: resp.Chat.ToNonAD().String(), FromMe: true,
+		RevealKeyID: resp.RevealKeyID, RevealKey: resp.RevealKey,
+		EncPayload: crm.GetEncPayload(), EncIV: crm.GetEncIV(), ScheduledAt: resp.Time.Unix(),
+	}); err != nil {
+		log.Printf("Couldn't store scheduled media %s: %v", resp.ID, err)
+	}
+	acc.noteScheduledCreated(jid.String(), resp.ID)
+	acc.scheduledResult(conn, jid.String(), "schedule", nil, "Scheduled for "+scheduledWhen(at, time.Now())+".")
+	acc.scheduledChanged(jid.String())
 }
 
 // handleUnscheduleMessage is WA Web's unscheduleMsgAction.

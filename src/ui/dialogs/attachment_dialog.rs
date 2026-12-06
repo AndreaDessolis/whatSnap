@@ -11,6 +11,7 @@ pub struct AttachmentDialogParts {
 	pub view_once_check: CheckBox,
 	pub add_more_btn: Button,
 	pub discard_btn: Button,
+	pub schedule_btn: Button,
 	pub send_btn: Button,
 }
 
@@ -49,6 +50,11 @@ pub fn build_attachment_dialog(parent: &impl WxWidget) -> AttachmentDialogParts 
 	dialog_look::pill_button(&discard_btn, false, theme::Palette::CONTENT_BG());
 	btn_sizer.add(&discard_btn, 0, SizerFlag::Right, 6);
 
+	let schedule_btn = Button::builder(&dialog).with_label(crate::i18n::tr("Sc&hedule...")).build();
+	dialog_look::pill_button(&schedule_btn, false, theme::Palette::CONTENT_BG());
+	btn_sizer.add(&schedule_btn, 0, SizerFlag::Right, 6);
+	schedule_btn.show(false);
+
 	let send_btn = Button::builder(&dialog).with_id(ID_OK).with_label(crate::i18n::tr("Send")).build();
 	dialog_look::pill_button(&send_btn, true, theme::Palette::CONTENT_BG());
 	btn_sizer.add(&send_btn, 0, SizerFlag::empty(), 0);
@@ -69,6 +75,7 @@ pub fn build_attachment_dialog(parent: &impl WxWidget) -> AttachmentDialogParts 
 		view_once_check,
 		add_more_btn,
 		discard_btn,
+		schedule_btn,
 		send_btn,
 	}
 }

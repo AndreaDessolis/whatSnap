@@ -76,6 +76,7 @@ func (acc *Account) earlyFeatureFlags() map[string]interface{} {
 		"pollEndTime":        acc.serverFlagOn(flagPollEndTimeSender),
 		"pollHideVoters":     acc.serverFlagOn(flagPollHideVotersSender),
 		"pollEdit":           acc.serverFlagOn(flagPollCreatorEdit),
+		"scheduledMedia":     acc.serverFlagOn(flagScheduledMedia),
 		"historyFromContact": acc.serverFlagOn(flagGroupHistorySend) && acc.serverFlagOn(flagGroupHistoryFromContact),
 		"soundStickers":      acc.serverFlagOn(flagSoundStickers) && acc.serverFlagOn(flagSoundStickerPlayback),
 	}

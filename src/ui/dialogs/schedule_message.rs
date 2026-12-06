@@ -96,8 +96,15 @@ fn error(parent: &Dialog, message: &str) {
 
 /// Asks for the message and when to send it. `text` is what was in the
 /// message box.
-pub fn show_schedule_dialog(parent: &impl WxWidget, options: &ScheduleOptions, text: &str) -> Option<ScheduleChoice> {
-	let dialog = Dialog::builder(parent, crate::i18n::tr("Schedule message"))
+/// `caption` schedules a photo or video: the text is its optional caption.
+pub fn show_schedule_dialog(
+	parent: &impl WxWidget,
+	options: &ScheduleOptions,
+	text: &str,
+	caption: bool,
+) -> Option<ScheduleChoice> {
+	let title = if caption { crate::i18n::tr("Schedule photo or video") } else { crate::i18n::tr("Schedule message") };
+	let dialog = Dialog::builder(parent, title)
 		.with_size(460, 520)
 		.with_style(DialogStyle::DefaultDialogStyle | DialogStyle::ResizeBorder)
 		.build();
@@ -114,7 +121,9 @@ pub fn show_schedule_dialog(parent: &impl WxWidget, options: &ScheduleOptions, t
 		sizer.add(&note, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 12);
 	}
 
-	let message_label = StaticText::builder(&panel).with_label(crate::i18n::tr("Message")).build();
+	let message_label = StaticText::builder(&panel)
+		.with_label(if caption { crate::i18n::tr("Caption (optional)") } else { crate::i18n::tr("Message") })
+		.build();
 	message_label.set_font(&theme::Fonts::body());
 	sizer.add(&message_label, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 12);
 	let message_field = TextCtrl::builder(&panel).with_style(TextCtrlStyle::MultiLine).build();
@@ -204,7 +213,7 @@ pub fn show_schedule_dialog(parent: &impl WxWidget, options: &ScheduleOptions, t
 	let (earliest, latest) = (options.earliest.clone(), options.latest.clone());
 	let (date_check, time_check) = (picked_date.clone(), picked_time.clone());
 	schedule_btn.on_click(move |_| {
-		if message_field.get_value().trim().is_empty() {
+		if !caption && message_field.get_value().trim().is_empty() {
 			error(&dialog, crate::i18n::tr("Type a message to schedule."));
 			message_field.set_focus();
 			return;
@@ -218,7 +227,7 @@ pub fn show_schedule_dialog(parent: &impl WxWidget, options: &ScheduleOptions, t
 	});
 	cancel_btn.on_click(move |_| dialog.end_modal(ID_CANCEL));
 
-	if text.trim().is_empty() {
+	if text.trim().is_empty() && !caption {
 		message_field.set_focus();
 	} else {
 		date_combo.set_focus();

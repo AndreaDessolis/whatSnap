@@ -74,7 +74,7 @@ fn announce_left_out(parts: &Rc<WindowParts>, left_out: usize) {
 	}
 }
 
-fn show_attachment_dialog(
+pub(crate) fn show_attachment_dialog(
 	state: &Rc<RefCell<AppState>>,
 	parts: &Rc<WindowParts>,
 	announcement: &str,
@@ -110,6 +110,17 @@ fn show_attachment_dialog(
 	};
 	if d.view_once_check.is_shown() != view_once {
 		d.view_once_check.show(view_once);
+		d.dialog.layout();
+	}
+	let schedulable = {
+		let s = state.borrow();
+		s.early.scheduled_media
+			&& s.selected_chat.as_deref().is_some_and(|j| crate::ui_commands::scheduled::schedulable(&s, j))
+			&& s.pending_attachments.len() == 1
+			&& s.pending_attachments.iter().all(|p| matches!(kind.send_type(p), "image" | "video"))
+	};
+	if d.schedule_btn.is_shown() != schedulable {
+		d.schedule_btn.show(schedulable);
 		d.dialog.layout();
 	}
 	if d.caption_field.is_shown() != captioned {
@@ -348,11 +359,40 @@ pub(crate) fn send_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPa
 		let view_once =
 			parts.attachment_dialog.view_once_check.is_shown() && parts.attachment_dialog.view_once_check.get_value();
 		let ws_tx = state.borrow().ws_tx.clone();
-		send_files(&ws_tx, jid, &paths, kind, &caption, &reply_id, &reply_sender, view_once);
+		send_files(&ws_tx, jid, &paths, kind, &caption, &reply_id, &reply_sender, view_once, None);
 		parts.attachment_dialog.attachment_info_label.set_label("");
 		parts.attachment_dialog.caption_field.set_value("");
 		parts.attachment_dialog.dialog.end_modal(wxdragon::id::ID_OK);
 	}
+}
+
+/// "Schedule...": asks when to send the attached photo or video, then
+/// schedules it (see `scheduled::schedule_options_received`).
+pub(crate) fn schedule_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, caption: String) {
+	let mut s = state.borrow_mut();
+	let Some(jid) = s.selected_chat.clone() else { return };
+	s.pending_schedule = Some((jid.clone(), caption));
+	s.pending_schedule_media = true;
+	let payload = serde_json::json!({ "action": "get_schedule_options", "data": { "jid": jid } });
+	let _ = s.ws_tx.send(payload.to_string());
+	drop(s);
+	parts.attachment_dialog.dialog.end_modal(wxdragon::id::ID_OK);
+}
+
+/// Schedules the attachment dialog's photo or video for `date` `time`.
+pub(crate) fn send_scheduled_attachment(
+	state: &Rc<RefCell<AppState>>,
+	jid: &str,
+	caption: &str,
+	date: &str,
+	time: &str,
+) {
+	let (paths, kind) = {
+		let mut s = state.borrow_mut();
+		(std::mem::take(&mut s.pending_attachments), std::mem::take(&mut s.pending_attachment_kind))
+	};
+	let ws_tx = state.borrow().ws_tx.clone();
+	send_files(&ws_tx, jid, &paths, kind, caption, "", "", false, Some((date, time)));
 }
 
 /// Held while an attachment worker decodes or converts media, so several
@@ -374,6 +414,7 @@ pub(crate) fn send_files(
 	reply_id: &str,
 	reply_sender: &str,
 	view_once: bool,
+	schedule: Option<(&str, &str)>,
 ) {
 	for (idx, path) in paths.iter().enumerate() {
 		let file_type = kind.send_type(path);
@@ -392,6 +433,10 @@ pub(crate) fn send_files(
 				"view_once": view_once && matches!(file_type, "image" | "video")
 			}
 		});
+		if let Some((date, time)) = schedule {
+			payload["data"]["schedule_date"] = date.into();
+			payload["data"]["schedule_time"] = time.into();
+		}
 		let ws_tx = ws_tx.clone();
 		if file_type == "audio" {
 			let path = path.clone();

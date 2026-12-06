@@ -107,6 +107,10 @@ type SendAttachmentData struct {
 	ViewOnce    bool   `json:"view_once"`
 	ReplyToID   string `json:"reply_to_id"`
 	ReplySender string `json:"reply_to_sender"`
+	// ScheduleDate and ScheduleTime schedule a photo or video instead of
+	// sending it now, as "2006-01-02" and "15:04".
+	ScheduleDate string `json:"schedule_date"`
+	ScheduleTime string `json:"schedule_time"`
 }
 
 type SendPollData struct {

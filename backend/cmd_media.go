@@ -961,8 +961,25 @@ func (acc *Account) handleSendAttachment(conn net.Conn, raw json.RawMessage) {
 		acc.sendEvent(conn, "error", map[string]string{"message": "invalid jid"})
 		return
 	}
+	var scheduleAt time.Time
+	if data.ScheduleDate != "" {
+		fail := func(err error) { acc.scheduledResult(conn, data.JID, "schedule", err, "") }
+		if !acc.serverFlagOn(flagScheduledMedia) || (data.Type != "image" && data.Type != "video") || data.ViewOnce {
+			fail(errors.New("Only text can be scheduled on this account."))
+			return
+		}
+		_, at, err := acc.checkScheduleRequest(data.JID, data.ScheduleDate, data.ScheduleTime)
+		if err != nil {
+			fail(err)
+			return
+		}
+		scheduleAt = at
+	}
 	go func() {
 		id := acc.wa().GenerateMessageID()
+		if !scheduleAt.IsZero() {
+			scheduledAttachments.Store(id, scheduleAt)
+		}
 
 		// Resolve to a real local file up front, including decoding+caching
 		// base64 (e.g. clipboard-pasted) payloads immediately. That way the
@@ -1077,6 +1094,19 @@ func (acc *Account) sendUploadedAttachment(conn net.Conn, id string, jid types.J
 		cancelUpload()
 	}()
 	fail := func(errMsg string) {
+		if _, scheduled := scheduledAttachments.LoadAndDelete(id); scheduled {
+			acc.deleteMessageForMe(id, jid.String())
+			acc.broadcastEvent("message_deleted", map[string]interface{}{
+				"jid": jid.String(), "message_id": id, "by": "me", "for_everyone": false, "upload_cancelled": true,
+			})
+			if conn != nil {
+				acc.sendEvent(conn, "attachment_upload_ended", map[string]interface{}{"jid": jid.String(), "filename": filename, "id": id})
+			}
+			if uploadCtx.Err() == nil {
+				acc.scheduledResult(conn, jid.String(), "schedule", errors.New(errMsg), "")
+			}
+			return
+		}
 		if uploadCtx.Err() != nil {
 			// The user cancelled: the message goes away rather than sitting
 			// in the list as a failed send.
@@ -1353,6 +1383,10 @@ func (acc *Account) sendUploadedAttachment(conn net.Conn, id string, jid types.J
 	stampUploadedMedia(msg, uploaded)
 
 	msg = acc.applyDisappearingTimer(jid, msg)
+	if at, ok := scheduledAttachments.LoadAndDelete(id); ok {
+		acc.scheduleUploadedMedia(conn, id, jid, msg, at.(time.Time), uploaded.Handle)
+		return
+	}
 	if viewOnce {
 		msg = &waE2E.Message{ViewOnceMessage: &waE2E.FutureProofMessage{Message: msg}}
 	}
