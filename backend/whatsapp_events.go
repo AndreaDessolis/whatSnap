@@ -1662,6 +1662,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 		if isEdit {
 			var targetID string
 			var newContent *waE2E.Message
+			var editPM *waE2E.ProtocolMessage
 
 			if enc := v.Message.GetSecretEncryptedMessage(); enc != nil && enc.GetSecretEncType() == waE2E.SecretEncryptedMessage_MESSAGE_EDIT {
 				targetID = enc.GetTargetMessageKey().GetID()
@@ -1670,17 +1671,34 @@ func (acc *Account) eventHandler(evt interface{}) {
 					log.Printf("Edit: failed to decrypt secret encrypted edit: %v", err)
 				} else {
 					if decrypted.GetProtocolMessage() != nil && decrypted.GetProtocolMessage().GetType() == waE2E.ProtocolMessage_MESSAGE_EDIT {
-						newContent = decrypted.GetProtocolMessage().GetEditedMessage()
+						editPM = decrypted.GetProtocolMessage()
+						newContent = editPM.GetEditedMessage()
 					} else {
 						newContent = decrypted
 					}
 				}
 			} else if v.Message.GetProtocolMessage() != nil {
-				targetID = v.Message.GetProtocolMessage().GetKey().GetID()
-				newContent = v.Message.GetProtocolMessage().GetEditedMessage()
+				editPM = v.Message.GetProtocolMessage()
+				targetID = editPM.GetKey().GetID()
+				newContent = editPM.GetEditedMessage()
 			} else if unwrappedMsg != nil && unwrappedMsg.GetProtocolMessage() != nil {
-				targetID = unwrappedMsg.GetProtocolMessage().GetKey().GetID()
-				newContent = unwrappedMsg.GetProtocolMessage().GetEditedMessage()
+				editPM = unwrappedMsg.GetProtocolMessage()
+				targetID = editPM.GetKey().GetID()
+				newContent = editPM.GetEditedMessage()
+			}
+
+			// A link preview that finished after the text went out comes as
+			// an edit that only adds the preview (display type
+			// LINK_PREVIEW_ONLY). It isn't an edit to show or announce.
+			if targetID != "" && editPM.GetMessageEditDisplayType() == waE2E.ProtocolMessage_LINK_PREVIEW_ONLY {
+				jid, _ := acc.resolveLIDChat(v)
+				if title, desc, link, ok := acc.applyLinkPreviewEdit(targetID, newContent); ok {
+					acc.broadcastEvent("message_link_preview", map[string]interface{}{
+						"jid": jid.String(), "message_id": targetID,
+						"linkTitle": title, "linkDescription": desc, "linkUrl": link,
+					})
+				}
+				return
 			}
 
 			if targetID == "" {

@@ -36,6 +36,9 @@ func (acc *Account) handleSend(conn net.Conn, raw json.RawMessage) {
 	}
 
 	id := acc.wa().GenerateMessageID()
+	if data.NoLinkPreview {
+		noLinkPreviewIDs.Store(id, true)
+	}
 
 	quotedID, quotedText, quotedSender := "", "", ""
 	if data.ReplyToID != "" {
@@ -168,7 +171,7 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 	}
 	msg = withNonJIDMentions(msg, acc.storedNonJIDMentions(id))
 
-	if !jid.IsBot() {
+	if _, removed := noLinkPreviewIDs.Load(id); !removed && !jid.IsBot() {
 		msg = acc.withLinkPreview(msg)
 	}
 	msg = acc.applyDisappearingTimer(jid, msg)
@@ -179,6 +182,7 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 			acc.sendEvent(conn, "error", map[string]string{"message": sendErrorText(err)})
 		}
 		if sendRefusedForGood(err) {
+			noLinkPreviewIDs.Delete(id)
 			acc.markSendFailed(id, jidStr, text, quotedID, quotedSender)
 			return
 		}
@@ -186,11 +190,13 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 		return
 	}
 	log.Printf("Message %s sent successfully", id)
+	noLinkPreviewIDs.Delete(id)
 	acc.clearRetryState(id)
 	ts := resp.Timestamp.Unix()
 	rawBytes, _ := proto.Marshal(msg)
 
 	acc.db.Exec(`UPDATE messages SET status='sent', timestamp=?, sent_at=?, raw=? WHERE id=?`, ts, ts, rawBytes, id)
+	linkTitle, linkDesc, linkURL := messageLinkPreview(msg)
 	noteMessageExpiry(acc.db, id, ts, msg)
 	acc.noteChannelPostSent(jid, id, resp)
 	senderJID := ""
@@ -208,17 +214,20 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 		jid.String(), ts, text, senderJID)
 
 	acc.broadcastEvent("message", map[string]interface{}{
-		"jid":          jid.String(),
-		"from":         "me",
-		"id":           id,
-		"text":         text,
-		"from_me":      true,
-		"timestamp":    ts,
-		"has_media":    false,
-		"status":       "sent",
-		"quotedId":     finalQuotedID,
-		"quotedText":   quotedText,
-		"quotedSender": finalQuotedSender,
+		"jid":             jid.String(),
+		"from":            "me",
+		"id":              id,
+		"text":            text,
+		"from_me":         true,
+		"timestamp":       ts,
+		"has_media":       false,
+		"status":          "sent",
+		"quotedId":        finalQuotedID,
+		"quotedText":      quotedText,
+		"quotedSender":    finalQuotedSender,
+		"linkTitle":       linkTitle,
+		"linkDescription": linkDesc,
+		"linkUrl":         linkURL,
 	})
 	acc.broadcastChats()
 }

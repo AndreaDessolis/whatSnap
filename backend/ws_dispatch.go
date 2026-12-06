@@ -225,6 +225,8 @@ func (acc *Account) dispatchCommand(conn net.Conn, cmd Command) {
 		acc.handleGetAvatarPreviews(conn, cmd.Data)
 	case "get_thumbnails":
 		acc.handleGetThumbnails(conn, cmd.Data)
+	case "get_link_preview":
+		acc.handleGetLinkPreview(conn, cmd.Data)
 	case "get_waveforms":
 		acc.handleGetWaveforms(conn, cmd.Data)
 	case "check_contacts":

@@ -86,7 +86,8 @@ pub(crate) fn send_message(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 				"text": text,
 				"reply_to_id": reply_id,
 				"reply_to_sender": reply_sender,
-				"mentions": mentions
+				"mentions": mentions,
+				"no_link_preview": crate::ui_commands::compose_link_preview::removed_for(&text)
 			}
 		});
 		let _ = s.ws_tx.send(payload.to_string());

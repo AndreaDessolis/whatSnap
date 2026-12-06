@@ -32,6 +32,8 @@ type SendCommandData struct {
 	ReplyToID   string       `json:"reply_to_id"`
 	ReplySender string       `json:"reply_to_sender"`
 	Mentions    []MentionRef `json:"mentions"`
+	// The user removed the link preview before sending (WA Web's x on it).
+	NoLinkPreview bool `json:"no_link_preview"`
 }
 
 type ReactMessageData struct {

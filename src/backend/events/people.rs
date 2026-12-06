@@ -690,6 +690,17 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 			let msg = crate::i18n::tr_fmt("Joined {}.", &[&name]);
 			crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &msg);
 		}
+		"compose_link_preview" => {
+			if let Some(data) = val.get("data") {
+				let field = |k: &str| data.get(k).and_then(|v| v.as_str()).unwrap_or("");
+				crate::ui_commands::compose_link_preview::preview_arrived(
+					&parts.conversations_parts,
+					field("link"),
+					field("title"),
+					field("description"),
+				);
+			}
+		}
 		"avatar_previews" => {
 			if let Some(data) = val.get("data") {
 				crate::ui::avatars::on_previews(data);

@@ -1734,6 +1734,7 @@ pub fn bind_input_handlers(
 	let msg_ctrl_typing = parts.conversations_parts.message_field;
 	let state_typing = state.clone();
 	let conv_parts_typing = parts.conversations_parts;
+	crate::ui_commands::compose_link_preview::install(&state_typing, conv_parts_typing);
 	msg_ctrl_typing.on_text_changed(move |_| {
 		let replace_emoji = state_typing.try_borrow().is_ok_and(|s| s.settings.replace_text_with_emoji);
 		crate::ui::emoji_replace::text_changed(&msg_ctrl_typing, replace_emoji);
@@ -1746,6 +1747,8 @@ pub fn bind_input_handlers(
 		if let Ok(s) = state_typing.try_borrow() {
 			crate::ui::chat_ui::update_composer_buttons(&s, &conv_parts_typing);
 		}
+		crate::ui::conversations::fit_composer_height(&conv_parts_typing);
+		crate::ui_commands::compose_link_preview::text_changed(&conv_parts_typing);
 		let text = msg_ctrl_typing.get_value();
 		// set_value() fires this too - restoring a chat's saved draft on open,
 		// or entering edit mode, is not the user typing, and mustn't tell the

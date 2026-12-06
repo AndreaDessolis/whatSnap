@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"html"
 	"image"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -33,6 +35,9 @@ type linkPreview struct {
 }
 
 var (
+	// Messages sent with their link preview removed, until the send goes
+	// through (retries included).
+	noLinkPreviewIDs sync.Map
 	linkPreviewMu    sync.Mutex
 	linkPreviewCache = map[string]*linkPreview{}
 	linkPreviewOrder []string
@@ -317,4 +322,70 @@ func storedLinkPreview(text string, raw []byte) (title, description, link string
 		return "", "", ""
 	}
 	return messageLinkPreview(&msg)
+}
+
+// applyLinkPreviewEdit stores the preview a LINK_PREVIEW_ONLY edit brings
+// into the stored message, leaving its text, quote and mentions as they were
+// and not marking it edited. It returns the preview as messageLinkPreview
+// reads it.
+func (acc *Account) applyLinkPreviewEdit(id string, newContent *waE2E.Message) (title, description, link string, ok bool) {
+	fresh := unwrapMessage(newContent).GetExtendedTextMessage()
+	if fresh == nil {
+		return "", "", "", false
+	}
+	var raw []byte
+	if acc.db.QueryRow(`SELECT raw FROM messages WHERE id = ?`, id).Scan(&raw) != nil || len(raw) == 0 {
+		return "", "", "", false
+	}
+	orig := &waE2E.Message{}
+	if proto.Unmarshal(raw, orig) != nil {
+		return "", "", "", false
+	}
+	inner := unwrapMessage(orig)
+	ext := proto.Clone(fresh).(*waE2E.ExtendedTextMessage)
+	switch {
+	case inner.GetExtendedTextMessage() != nil:
+		old := inner.GetExtendedTextMessage()
+		ext.Text = old.Text
+		ext.ContextInfo = old.ContextInfo
+	case inner.Conversation != nil:
+		ext.Text = inner.Conversation
+		ext.ContextInfo = nil
+		inner.Conversation = nil
+	default:
+		return "", "", "", false
+	}
+	inner.ExtendedTextMessage = ext
+	updated, err := proto.Marshal(orig)
+	if err != nil {
+		return "", "", "", false
+	}
+	acc.db.Exec(`UPDATE messages SET raw = ? WHERE id = ?`, updated, id)
+	title, description, link = messageLinkPreview(orig)
+	return title, description, link, title != "" || description != ""
+}
+
+// handleGetLinkPreview fetches the preview of the first link in the message
+// box while it is being typed, as WA Web shows it above the composer. The
+// answer names the link it is for, so a stale one can be dropped.
+func (acc *Account) handleGetLinkPreview(conn net.Conn, raw json.RawMessage) {
+	var data struct {
+		Text string `json:"text"`
+	}
+	if json.Unmarshal(raw, &data) != nil {
+		return
+	}
+	matched, fetch := firstWebLink(data.Text)
+	if matched == "" || acc.linkPreviewsDisabled() {
+		return
+	}
+	go func() {
+		preview := fetchLinkPreview(fetch)
+		if preview == nil {
+			return
+		}
+		acc.sendEvent(conn, "compose_link_preview", map[string]interface{}{
+			"link": matched, "title": preview.title, "description": preview.description,
+		})
+	}()
 }

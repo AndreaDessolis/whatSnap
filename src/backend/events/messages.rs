@@ -120,6 +120,11 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							m.quoted_id = quote_field("quoted_id", "quotedId").to_string();
 							m.quoted_text = quote_field("quoted_text", "quotedText").to_string();
 							m.quoted_sender = quote_field("quoted_sender", "quotedSender").to_string();
+							if !field("linkTitle").is_empty() || !field("linkDescription").is_empty() {
+								m.link_title = field("linkTitle").to_string();
+								m.link_description = field("linkDescription").to_string();
+								m.link_url = field("linkUrl").to_string();
+							}
 						});
 						let updated_display = target_di
 							.and_then(|di| s.display_items.get(di))
@@ -140,6 +145,9 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							}
 							if parts.conversations_parts.messages_list.get_selection() == Some(di as u32) {
 								refresh_voice_action_button(&s, &parts.conversations_parts);
+								if update_action_buttons(&s, &parts.conversations_parts) {
+									parts.conversations_parts.conversation_panel.layout();
+								}
 							}
 						}
 					} else {
@@ -1648,6 +1656,27 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 							}
 						}
 					}
+				}
+			}
+		}
+		// A link preview that arrived after its message (WA sends it as an
+		// edit that only adds the preview): the link reads the preview from
+		// now on, with nothing announced and no "Edited".
+		"message_link_preview" => {
+			if let Some(data) = val.get("data") {
+				let field = |name: &str| data.get(name).and_then(|v| v.as_str()).unwrap_or("").to_string();
+				let target_id = field("message_id");
+				let mut s = state.borrow_mut();
+				let edited_row = update_loaded_message(&mut s, &target_id, |m| {
+					m.link_title = field("linkTitle");
+					m.link_description = field("linkDescription");
+					m.link_url = field("linkUrl");
+				});
+				if edited_row
+					.is_some_and(|di| parts.conversations_parts.messages_list.get_selection() == Some(di as u32))
+					&& update_action_buttons(&s, &parts.conversations_parts)
+				{
+					parts.conversations_parts.conversation_panel.layout();
 				}
 			}
 		}

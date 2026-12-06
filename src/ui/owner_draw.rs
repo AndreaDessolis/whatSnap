@@ -164,6 +164,9 @@ fn button_glyph(label: &str) -> Option<char> {
 	// Labels may carry a keyboard shortcut ("Pa&use").
 	let clean = label.replace('&', "");
 	let is = |k: &'static str| matches_clean_label(&clean, k);
+	if clean.starts_with(crate::i18n::tr("Link preview:")) {
+		return Some(glyph::CLOSE);
+	}
 	Some(if is("Search in conversation") {
 		glyph::SEARCH
 	} else if is("Call") {

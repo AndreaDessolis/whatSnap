@@ -78,6 +78,8 @@ pub struct ConversationsPanelParts {
 	pub reply_text_label: StaticText,
 	pub cancel_edit_btn: Button,
 	pub remove_quote_btn: Button,
+	pub link_preview_panel: Panel,
+	pub link_preview_btn: Button,
 	pub send_message_btn: Button,
 	pub record_voice_btn: Button,
 
@@ -144,6 +146,24 @@ fn skip_best_size(list: &impl WxWidget) {
 }
 
 const BORDER_NONE: i64 = 0x0020_0000;
+
+/// The message box grows with what is typed, like WA Web's, from 2 lines up to
+/// 6, then scrolls. Only its height changes: the control, its text and the
+/// caret stay as they are.
+pub fn fit_composer_height(cp: &ConversationsPanelParts) {
+	let field = &cp.message_field;
+	if !field.is_shown() {
+		return;
+	}
+	let lines = field.get_number_of_lines().clamp(2, 6);
+	let height = field.get_char_height() * lines + 6;
+	if field.get_min_size().height == height {
+		return;
+	}
+	field.set_min_size(Size::new(-1, height));
+	cp.conversation_panel.layout();
+	cp.conversation_panel.refresh(true, None);
+}
 
 #[derive(Clone, Copy)]
 pub struct RecordingClock {
@@ -877,6 +897,21 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 	emoji_btn.set_font(&theme::Fonts::body());
 	crate::ui::owner_draw::install_icon_button(&emoji_btn, composer_bg);
 	message_row.add(&emoji_btn, 0, SizerFlag::AlignCenterVertical | SizerFlag::Right, 4);
+	// The link preview of what is being typed, with its remove button. Made
+	// here, after the emoji button and ahead of the label, so Shift+Tab from
+	// the message box reaches it first and the box keeps its name; it sits
+	// above the composer like WA Web's.
+	let link_preview_panel = Panel::builder(&conversation_panel).build();
+	let link_preview_sizer = BoxSizer::builder(Orientation::Horizontal).build();
+	link_preview_sizer.add_stretch_spacer(1);
+	let link_preview_btn = Button::builder(&link_preview_panel).with_label(crate::i18n::tr("Link preview:")).build();
+	link_preview_btn.set_font(&theme::Fonts::body());
+	crate::ui::owner_draw::install_icon_button(&link_preview_btn, theme::Palette::PANEL_BG());
+	link_preview_sizer.add(&link_preview_btn, 0, SizerFlag::AlignCenterVertical | SizerFlag::All, 4);
+	link_preview_panel.set_sizer(link_preview_sizer, true);
+	crate::ui_commands::compose_link_preview::paint_card(&link_preview_panel);
+	conv_sizer.add(&link_preview_panel, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+	link_preview_panel.show(false);
 	let message_label = StaticText::builder(&conversation_panel).with_label(crate::i18n::tr("Type a message")).build();
 	theme::style_muted_label(&message_label);
 	if theme::use_custom_colours() {
@@ -1114,6 +1149,8 @@ pub fn build_conversations_panel(parent: &impl WxWidget) -> ConversationsPanelPa
 		reply_text_label,
 		cancel_edit_btn,
 		remove_quote_btn,
+		link_preview_panel,
+		link_preview_btn,
 		send_message_btn,
 		record_voice_btn,
 
