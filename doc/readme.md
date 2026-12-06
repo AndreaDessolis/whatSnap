@@ -236,6 +236,8 @@ The newest message is at the bottom. When you go up, whatSnap loads older messag
 | `F` | Forward. |
 | `V` | Vote in a poll, or answer an event. |
 | `Delete` | Delete. |
+| `Alt+Shift+R` | React, or see who reacted. |
+| `Ctrl+1` to `Ctrl+0` | React with one of your 10 quick reactions. Press it again to take the reaction back. |
 | `Ctrl+C` | Copy the text or the file of the message. |
 | `Ctrl+V` | Send the files that you copied, or a screenshot or picture that you copied. |
 | `Ctrl+Space` | Turn selection mode on or off. |
@@ -249,7 +251,16 @@ While a voice message plays, `Left Arrow` and `J` go back 5 seconds, and `Right 
 
 To stop a voice message, press `Shift+Space`. The next time you play it, it starts from the beginning. When you close the chat or open another chat, the voice message stops too.
 
-The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Reply privately`, `Forward...`, `Edit`, `Delete`, `React...`, `Reactions...`, `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, `Open in maps`, `Play sound`, `Edit poll question...`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. `Reactions...` lists who reacted and with what, with the count of each emoji first. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
+The actions menu of a message has these items, when they apply to the message: `Copy`, `Copy Link`, `Reply`, `Reply privately`, `Forward...`, `Edit`, `Delete`, `React...` (or `React / Reactions...`, or `Reactions...` when you can't react), `Star` or `Unstar`, `Retry send`, `Request again`, `Save voice message...`, `Message Info`, `Copy all photos`, `Copy Number`, `Message Number`, `Message Contact`, `View Contact...`, `Download Contact...`, `Open in maps`, `Play sound`, `Edit poll question...`, and `Report...`. `Copy Link` copies a link in the message, and asks which one when there are several. When you react, whatSnap says "Reacted with" and the emoji, or "Reaction removed". In a group, a submenu for the sender lets you message or call them. In a channel, a submenu lets you pin a post, or see who reacted or voted.
+
+### Reactions
+A message with reactions reads them after its text. In a group with 4 or more reactions, it reads how many people reacted with each emoji, for example "reactions: 👍 3 including you, ❤️ 2". Otherwise it reads each person, for example "Amir reacted with 👍". Either way it reads at most 5, then "and 3 more reactions". `How reactions are read in chats` on the Chats tab of the settings can always use counts, or always use names.
+
+When the selected message has reactions, a `View reactions` button follows the message list in the Tab order. It opens the list of who reacted.
+
+`Alt+Shift+R`, or `React...` in the actions menu, opens the Reactions dialog. When nobody has reacted yet, it has a `Search emoji` field and a `Reactions` list with your quick reactions first, then the emoji you used lately. In the list, `Enter` reacts with the selected emoji, the digits `1` to `0` react with your quick reactions, and `Delete` takes your reaction back. Choosing the emoji you already reacted with also takes it back. When people have reacted, the dialog has two tabs, `React` and `Who reacted`; `Ctrl+Tab` switches between them. `Who reacted` lists each person with their emoji and when they reacted, and `Filter by reaction` shows only one emoji. On your own row, `Delete` takes your reaction back.
+
+`Ctrl+1` to `Ctrl+0` in the message list react with your quick reactions without opening the dialog. To choose them, use `Customize Quick Reactions (Ctrl+1 to Ctrl+0)...` on the Chats tab of the settings.
 
 ### Locations
 A location shows its place name and address when it has them. Press `Enter` on it, or use `Open in maps` in its actions menu, to open it in Google Maps, like WhatsApp Web. Like WhatsApp Web, a live location can only be followed on your phone; whatSnap opens the place where the sharing started.
@@ -512,6 +523,11 @@ The choices for the "Who can" settings are Everyone, My Contacts, My Contacts Ex
 - `Open chats in the message box instead of the message list`: off by default.
 - `Up Arrow in an empty message box edits your last message`: on by default.
 - `Replace text with emoji as you type`, and `Replace Text With Emoji: See Help...` for the full list.
+- `Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions`: on by default.
+- `Show a View reactions button after messages in Tab order`: on by default.
+- `Announce incoming reactions in the open chat`: on by default.
+- `How reactions are read in chats`: counts in groups with 4 or more reactions (the default), always counts, or always each person.
+- `Customize Quick Reactions (Ctrl+1 to Ctrl+0)...`: choose the emoji for each key.
 - `Play the next voice message automatically`
 - `Default playback speed`
 - `Go back and forward in voice messages by`: from 2 seconds to 1 minute. 5 seconds by default.
