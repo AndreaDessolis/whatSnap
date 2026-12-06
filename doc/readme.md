@@ -213,7 +213,7 @@ When you open a chat, you are on the Messages list. To start in the message box 
 Press `Alt+Shift+A` to call the open chat, or `Alt+Shift+V` for a video call. In a group with a call going on, both join it. Press `Alt+M` to go to the Messages list. Press `Alt+E` to go to the message box. Press `Alt+E` again to go back to where you were. Press `Alt+T` to hear the status of the chat, for example online, or typing. Press `Alt+L` to turn reading new messages aloud on or off for the open chat. Press `Alt+I` to open the information of the chat. Press `Escape` to close the chat.
 
 ### The Messages List
-The newest message is at the bottom. When you go up, whatSnap loads older messages. Date lines between the messages tell you when each day starts.
+The newest message is at the bottom. When you go up, whatSnap loads older messages. Date lines between the messages tell you when each day starts. With the mouse, while you read older messages, the day shows at the top of the list, and a round button at the bottom right goes to the newest message, with the number of new messages that came in meanwhile. From the keyboard, `End` does the same.
 
 | Key | Action |
 |---|---|
@@ -295,6 +295,7 @@ New messages in the open chat are read aloud. To stop this for all chats, turn o
 - To answer a group message in a private chat with the person who sent it, choose `Reply privately` from the actions menu of the message. whatSnap opens your chat with that person and starts a reply that quotes the group message, like WhatsApp Web. They see the quote, and which group it came from. `Reply privately` isn't offered for your own messages. In a community's announcement group, it is only offered for people in your contacts, unless you are a community admin.
 - To edit, press `E` on your message. In the message box, when it is empty, `Up Arrow` edits your last message, like WhatsApp on phones and Windows. Only your very last message can be edited this way, and only while WhatsApp still lets you edit it. To turn this off, use `Up Arrow in an empty message box edits your last message` on the Chats tab of the settings. To stop editing, press `Escape`, or use `Cancel edit`.
 - To mention someone in a group, type `@` and the first letters of their name.
+- When you type a link, whatSnap shows its preview above the message box once you stop typing, like WA Web. Press `Shift+Tab` in the message box to reach it: it reads "Link preview:", the title and description, then "Remove". Press it to send the message without the preview. The message box grows as you type, up to six lines.
 - `Alt+Shift+E` opens the emoji panel. `Alt+Shift+S` opens the stickers. In the emoji panel, `Down Arrow` in the search field goes to the results.
 - To find an emoji while you type, like WA Web, type `:` and at least two letters of its name, for example `:smi`. You can type more than one word, with one space between them, for example `:white cane`. A list of up to 10 emoji shows below the message box. Use `Up Arrow` and `Down Arrow` to choose, and `Enter` or `Tab` to put it in. `Escape` closes the list.
 - To format text like WA Web, select it and press `Ctrl+B` for bold, `Ctrl+I` for italic, `Ctrl+Shift+X` for strikethrough, or `Ctrl+Shift+I` for inline code. Press the same keys again to take the formatting off. With nothing selected, the keys put the two marks with the cursor between them. whatSnap writes WhatsApp's own marks, like `*bold*` and `_italic_`, which everyone sees formatted.
@@ -326,7 +327,7 @@ Before you send, you can add a caption and more files. To send a photo or video 
 
 When a poll has ended, `V` says "This poll has ended." Polls that other people send say when they end, and options that other people add to a poll are listed with who added them. For 15 minutes after you send a poll, `Edit poll question...` in its actions menu changes the question for everyone, when WhatsApp lets your account edit polls.
 
-You can also paste files with `Ctrl+V` in the message box or the Messages list. A screenshot (`Print Screen` or `Windows+Shift+S`) or a picture copied with "Copy image" pastes the same way, as a PNG named after the date and time. When you copy text that comes with a picture of itself, as Word does, `Ctrl+V` pastes the text.
+You can also drag files from File Explorer onto the open chat, or paste them with `Ctrl+V` in the message box or the Messages list. A screenshot (`Print Screen` or `Windows+Shift+S`) or a picture copied with "Copy image" pastes the same way, as a PNG named after the date and time. When you copy text that comes with a picture of itself, as Word does, `Ctrl+V` pastes the text.
 
 ### Voice Messages
 
