@@ -10054,3 +10054,18 @@ msgstr "{} reazioni con {} emoji"
 msgid "{} {} including you"
 msgstr "{} {} compreso te"
 
+msgid "Click to reconnect."
+msgstr "Fai clic per riconnetterti."
+
+msgid "Computer not connected"
+msgstr "Computer non connesso"
+
+msgid "Link preview:"
+msgstr "Anteprima del link:"
+
+msgid "Link preview: {}Remove"
+msgstr "Anteprima del link: {}Rimuovi"
+
+msgid "Make sure your computer has an active Internet connection."
+msgstr "Assicurati che il computer abbia una connessione a Internet attiva."
+

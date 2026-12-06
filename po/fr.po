@@ -10054,3 +10054,18 @@ msgstr ""
 msgid "{} {} including you"
 msgstr ""
 
+msgid "Click to reconnect."
+msgstr ""
+
+msgid "Computer not connected"
+msgstr ""
+
+msgid "Link preview:"
+msgstr ""
+
+msgid "Link preview: {}Remove"
+msgstr ""
+
+msgid "Make sure your computer has an active Internet connection."
+msgstr ""
+

@@ -2054,6 +2054,9 @@ msgstr ""
 msgid "Cleared {} cached media files."
 msgstr ""
 
+msgid "Click to reconnect."
+msgstr ""
+
 msgid "Clock Format"
 msgstr ""
 
@@ -2103,6 +2106,9 @@ msgid "Completely close whatSnap, remove from tray, and stop background backend"
 msgstr ""
 
 msgid "Compose a new text status update"
+msgstr ""
+
+msgid "Computer not connected"
 msgstr ""
 
 msgid "Confirm Clear Chat"
@@ -3968,6 +3974,12 @@ msgstr ""
 msgid "Link copied."
 msgstr ""
 
+msgid "Link preview:"
+msgstr ""
+
+msgid "Link preview: {}Remove"
+msgstr ""
+
 msgid "Linked Accounts"
 msgstr ""
 
@@ -4149,6 +4161,9 @@ msgid "Make new messages in {} disappear after:"
 msgstr ""
 
 msgid "Make owner..."
+msgstr ""
+
+msgid "Make sure your computer has an active Internet connection."
 msgstr ""
 
 msgid "Make this admin an ordinary member again"
