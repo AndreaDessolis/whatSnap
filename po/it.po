@@ -9473,602 +9473,602 @@ msgid "Åland Islands"
 msgstr "Isole Åland"
 
 msgid "Export Server &Flags..."
-msgstr ""
+msgstr "Esporta i &flag del server..."
 
 msgid "Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"
-msgstr ""
+msgstr "Salva i flag delle funzioni che il server di WhatsApp invia al tuo account, accanto ai valori predefiniti di WA Web"
 
 msgid "Export server flags as"
-msgstr ""
+msgstr "Esporta i flag del server come"
 
 msgid "Text file (*.txt)|*.txt"
-msgstr ""
+msgstr "File di testo (*.txt)|*.txt"
 
 msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
-msgstr ""
+msgstr "Flag del server esportati in {}. {} flag, {} diversi dai valori predefiniti di WA Web, {} sconosciuti a WA Web."
 
 msgid "10 items"
-msgstr ""
+msgstr "10 elementi"
 
 msgid "20 items"
-msgstr ""
+msgstr "20 elementi"
 
 msgid "5 items"
-msgstr ""
+msgstr "5 elementi"
 
 msgid "50 items"
-msgstr ""
+msgstr "50 elementi"
 
 msgid "Add Username Key..."
-msgstr ""
+msgstr "Aggiungi chiave del nome utente..."
 
 msgid "Add a username key so only people who know it can message you by your username. Add one now?"
-msgstr ""
+msgstr "Aggiungi una chiave del nome utente, così solo chi la conosce può scriverti tramite il nome utente. Vuoi aggiungerla adesso?"
 
 msgid "Are you sure you want to remove your username key? Anyone who has your username will be able to message you."
-msgstr ""
+msgstr "Vuoi davvero rimuovere la chiave del nome utente? Chiunque abbia il tuo nome utente potrà scriverti."
 
 msgid "Change Username"
-msgstr ""
+msgstr "Cambia nome utente"
 
 msgid "Change Username Key..."
-msgstr ""
+msgstr "Cambia chiave del nome utente..."
 
 msgid "Change Username..."
-msgstr ""
+msgstr "Cambia nome utente..."
 
 msgid "Choose a username with at least one letter."
-msgstr ""
+msgstr "Scegli un nome utente con almeno una lettera."
 
 msgid "Contact me by username: Everyone. People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Contattami tramite nome utente: tutti. Chi non ha salvato il tuo numero vedrà il tuo nome utente."
 
 msgid "Contact me by username: People who know my key. Contacts, people who know your phone number and people you're already talking to won't need your key."
-msgstr ""
+msgstr "Contattami tramite nome utente: chi conosce la mia chiave. I contatti, chi conosce il tuo numero di telefono e le persone con cui stai già parlando non avranno bisogno della chiave."
 
 msgid "Couldn't check this username. Try again."
-msgstr ""
+msgstr "Impossibile verificare questo nome utente. Riprova."
 
 msgid "Couldn't find message"
-msgstr ""
+msgstr "Messaggio non trovato"
 
 msgid "Create Username"
-msgstr ""
+msgstr "Crea nome utente"
 
 msgid "Create Username..."
-msgstr ""
+msgstr "Crea nome utente..."
 
 msgid "Create a username for phone number privacy. People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Crea un nome utente per proteggere il tuo numero di telefono. Chi non ha salvato il tuo numero vedrà il tuo nome utente."
 
 msgid "Delete @{}? People who don't have your phone number saved won't be able to find you by it, and your username key will be removed too. Someone else may take this username."
-msgstr ""
+msgstr "Eliminare @{}? Chi non ha salvato il tuo numero di telefono non potrà più trovarti con questo nome, e verrà rimossa anche la chiave del nome utente. Qualcun altro potrebbe prendere questo nome utente."
 
 msgid "Delete Username"
-msgstr ""
+msgstr "Elimina nome utente"
 
 msgid "Delete Username..."
-msgstr ""
+msgstr "Elimina nome utente..."
 
 msgid "Enter @{}'s username key:"
-msgstr ""
+msgstr "Scrivi la chiave del nome utente di @{}:"
 
 msgid "No chat is open."
-msgstr ""
+msgstr "Nessuna chat aperta."
 
 msgid "No message there."
-msgstr ""
+msgstr "Nessun messaggio in quella posizione."
 
 msgid "One screen"
-msgstr ""
+msgstr "Una schermata"
 
 msgid "Page Up and Page Down in the chat list and message list move by"
-msgstr ""
+msgstr "Pag su e Pag giù nell'elenco chat e nell'elenco messaggi si spostano di"
 
 msgid "People can find you with @{}:<key>."
-msgstr ""
+msgstr "Le persone possono trovarti con @{}:<chiave>."
 
 msgid "People in your conversations will see your new username after you change it."
-msgstr ""
+msgstr "Le persone nelle tue conversazioni vedranno il nuovo nome utente dopo che l'avrai cambiato."
 
 msgid "People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Chi non ha salvato il tuo numero vedrà il tuo nome utente."
 
 msgid "People will be able to find you with this username."
-msgstr ""
+msgstr "Le persone potranno trovarti con questo nome utente."
 
 msgid "Press Enter to type their username key"
-msgstr ""
+msgstr "Premi Invio per scrivere la chiave del suo nome utente"
 
 msgid "Read 10th newest message"
-msgstr ""
+msgstr "Leggi il decimo messaggio più recente"
 
 msgid "Read 2nd newest message"
-msgstr ""
+msgstr "Leggi il secondo messaggio più recente"
 
 msgid "Read 3rd newest message"
-msgstr ""
+msgstr "Leggi il terzo messaggio più recente"
 
 msgid "Read 4th newest message"
-msgstr ""
+msgstr "Leggi il quarto messaggio più recente"
 
 msgid "Read 5th newest message"
-msgstr ""
+msgstr "Leggi il quinto messaggio più recente"
 
 msgid "Read 6th newest message"
-msgstr ""
+msgstr "Leggi il sesto messaggio più recente"
 
 msgid "Read 7th newest message"
-msgstr ""
+msgstr "Leggi il settimo messaggio più recente"
 
 msgid "Read 8th newest message"
-msgstr ""
+msgstr "Leggi l'ottavo messaggio più recente"
 
 msgid "Read 9th newest message"
-msgstr ""
+msgstr "Leggi il nono messaggio più recente"
 
 msgid "Read newest message"
-msgstr ""
+msgstr "Leggi il messaggio più recente"
 
 msgid "Remove Key"
-msgstr ""
+msgstr "Rimuovi chiave"
 
 msgid "Remove Username Key"
-msgstr ""
+msgstr "Rimuovi chiave del nome utente"
 
 msgid "Remove Username Key..."
-msgstr ""
+msgstr "Rimuovi chiave del nome utente..."
 
 msgid "Reply privatel&y"
-msgstr ""
+msgstr "Rispondi in &privato"
 
 msgid "Reply to this message in a chat with its sender"
-msgstr ""
+msgstr "Rispondi a questo messaggio in una chat con chi l'ha inviato"
 
 msgid "Replying privately to {}: {}. Type your reply and press Enter."
-msgstr ""
+msgstr "Risposta privata a {}: {}. Scrivi la risposta e premi Invio."
 
 msgid "Reserved Username"
-msgstr ""
+msgstr "Nome utente riservato"
 
 msgid "Save Key"
-msgstr ""
+msgstr "Salva chiave"
 
 msgid "Search name, number or @username"
-msgstr ""
+msgstr "Cerca nome, numero o @nomeutente"
 
 msgid "Search name, number or username"
-msgstr ""
+msgstr "Cerca nome, numero o nome utente"
 
 msgid "See this group's info, members and settings"
-msgstr ""
+msgstr "Mostra le info, i membri e le impostazioni del gruppo"
 
 msgid "Suggest a Different Key"
-msgstr ""
+msgstr "Suggerisci un'altra chiave"
 
 msgid "The newest messages aren't loaded. Press End in the message list first."
-msgstr ""
+msgstr "I messaggi più recenti non sono caricati. Prima premi Fine nell'elenco messaggi."
 
 msgid "This account can't be reached with their key right now. Please try again later or contact them by phone number."
-msgstr ""
+msgstr "Al momento questo account non è raggiungibile con la sua chiave. Riprova più tardi o contattalo tramite numero di telefono."
 
 msgid "This key is meant to be shared along with your username."
-msgstr ""
+msgstr "Questa chiave va condivisa insieme al tuo nome utente."
 
 msgid "This username is available."
-msgstr ""
+msgstr "Questo nome utente è disponibile."
 
 msgid "This username is not available."
-msgstr ""
+msgstr "Questo nome utente non è disponibile."
 
 msgid "This username is not on WhatsApp."
-msgstr ""
+msgstr "Questo nome utente non è su WhatsApp."
 
 msgid "Too many attempts. Try again later."
-msgstr ""
+msgstr "Troppi tentativi. Riprova più tardi."
 
 msgid "Use between {} characters for your username."
-msgstr ""
+msgstr "Il nome utente deve avere {} caratteri."
 
 msgid "Username"
-msgstr ""
+msgstr "Nome utente"
 
 msgid "Username Key"
-msgstr ""
+msgstr "Chiave del nome utente"
 
 msgid "Username deleted"
-msgstr ""
+msgstr "Nome utente eliminato"
 
 msgid "Username key"
-msgstr ""
+msgstr "Chiave del nome utente"
 
 msgid "Username key added"
-msgstr ""
+msgstr "Chiave del nome utente aggiunta"
 
 msgid "Username key changed"
-msgstr ""
+msgstr "Chiave del nome utente cambiata"
 
 msgid "Username key removed"
-msgstr ""
+msgstr "Chiave del nome utente rimossa"
 
 msgid "Username saved"
-msgstr ""
+msgstr "Nome utente salvato"
 
 msgid "Usernames"
-msgstr ""
+msgstr "Nomi utente"
 
 msgid "Usernames are coming soon. We'll let you know when yours is ready to use."
-msgstr ""
+msgstr "I nomi utente arriveranno presto. Ti avviseremo quando il tuo sarà pronto da usare."
 
 msgid "Usernames can only have a-z, 0-9, periods and underscores."
-msgstr ""
+msgstr "I nomi utente possono contenere solo a-z, 0-9, punti e trattini bassi."
 
 msgid "Usernames can't end with a domain."
-msgstr ""
+msgstr "I nomi utente non possono finire con un dominio."
 
 msgid "Usernames can't start or end with a period or have 2 periods in a row."
-msgstr ""
+msgstr "I nomi utente non possono iniziare o finire con un punto né avere 2 punti di fila."
 
 msgid "Usernames can't start with www."
-msgstr ""
+msgstr "I nomi utente non possono iniziare con www."
 
 msgid "We couldn't complete your request."
-msgstr ""
+msgstr "Non è stato possibile completare la richiesta."
 
 msgid "Wrong key entered. Try again."
-msgstr ""
+msgstr "Chiave sbagliata. Riprova."
 
 msgid "You can edit your username and key on your primary phone."
-msgstr ""
+msgstr "Puoi modificare il nome utente e la chiave sul telefono principale."
 
 msgid "You can't make changes to your username right now. Try again later."
-msgstr ""
+msgstr "Al momento non puoi modificare il nome utente. Riprova più tardi."
 
 msgid "You changed your username to @{}."
-msgstr ""
+msgstr "Hai cambiato il tuo nome utente in @{}."
 
 msgid "Your username is now @{}."
-msgstr ""
+msgstr "Il tuo nome utente ora è @{}."
 
 msgid "{} changed their username to @{}"
-msgstr ""
+msgstr "{} ha cambiato il nome utente in @{}"
 
 msgid "{} deleted their username"
-msgstr ""
+msgstr "{} ha eliminato il nome utente"
 
 msgid "{} needs a username key"
-msgstr ""
+msgstr "{} richiede una chiave del nome utente"
 
 msgid "{} needs a username key. Start a new chat to enter it."
-msgstr ""
+msgstr "{} richiede una chiave del nome utente. Avvia una nuova chat per inserirla."
 
 msgid "{} set the username @{}"
-msgstr ""
+msgstr "{} ha impostato il nome utente @{}"
 
 msgid "&Ends:"
-msgstr ""
+msgstr "&Fine:"
 
 msgid "Also send {} the group's recent messages?"
-msgstr ""
+msgstr "Inviare a {} anche i messaggi recenti del gruppo?"
 
 msgid "Change this poll's question for everyone"
-msgstr ""
+msgstr "Cambia la domanda di questo sondaggio per tutti"
 
 msgid "Couldn't download the sticker's sound."
-msgstr ""
+msgstr "Impossibile scaricare il suono dello sticker."
 
 msgid "Couldn't play the sticker's sound."
-msgstr ""
+msgstr "Impossibile riprodurre il suono dello sticker."
 
 msgid "Don't end"
-msgstr ""
+msgstr "Senza fine"
 
 msgid "Edit poll &question..."
-msgstr ""
+msgstr "Modifica la &domanda del sondaggio..."
 
 msgid "Edit poll question"
-msgstr ""
+msgstr "Modifica la domanda del sondaggio"
 
 msgid "Everyone (@all)"
-msgstr ""
+msgstr "Tutti (@all)"
 
 msgid "Hide voter names"
-msgstr ""
+msgstr "Nascondi i nomi di chi vota"
 
 msgid "In 1 hour"
-msgstr ""
+msgstr "Tra 1 ora"
 
 msgid "In 24 hours"
-msgstr ""
+msgstr "Tra 24 ore"
 
 msgid "In 3 days"
-msgstr ""
+msgstr "Tra 3 giorni"
 
 msgid "In 7 days"
-msgstr ""
+msgstr "Tra 7 giorni"
 
 msgid "In 8 hours"
-msgstr ""
+msgstr "Tra 8 ore"
 
 msgid "Message history"
-msgstr ""
+msgstr "Cronologia dei messaggi"
 
 msgid "Music"
-msgstr ""
+msgstr "Musica"
 
 msgid "Mute @a&ll mentions"
-msgstr ""
+msgstr "Silenzia le menzioni @a&ll"
 
 msgid "Never expires"
-msgstr ""
+msgstr "Senza scadenza"
 
 msgid "New question:"
-msgstr ""
+msgstr "Nuova domanda:"
 
 msgid "Not now"
-msgstr ""
+msgstr "Non ora"
 
 msgid "Only text can be scheduled on this account."
-msgstr ""
+msgstr "Su questo account si può programmare solo il testo."
 
 msgid "Only the person who made a poll can edit it."
-msgstr ""
+msgstr "Solo chi ha creato un sondaggio può modificarlo."
 
 msgid "Play &sound"
-msgstr ""
+msgstr "Riproduci &suono"
 
 msgid "Play this sound sticker's sound"
-msgstr ""
+msgstr "Riproduci il suono di questo sticker sonoro"
 
 msgid "Polls can only be edited for 15 minutes after they're sent."
-msgstr ""
+msgstr "I sondaggi si possono modificare solo nei 15 minuti dopo l'invio."
 
 msgid "Sc&hedule..."
-msgstr ""
+msgstr "&Programma..."
 
 msgid "Schedule photo or video"
-msgstr ""
+msgstr "Programma foto o video"
 
 msgid "Scheduling..."
-msgstr ""
+msgstr "Programmazione in corso..."
 
 msgid "Send history"
-msgstr ""
+msgstr "Invia cronologia"
 
 msgid "Sound sticker"
-msgstr ""
+msgstr "Sticker sonoro"
 
 msgid "Sound stickers can't be played on this account yet."
-msgstr ""
+msgstr "Su questo account non si possono ancora riprodurre gli sticker sonori."
 
 msgid "The poll needs a question."
-msgstr ""
+msgstr "Il sondaggio deve avere una domanda."
 
 msgid "The poll question is too long."
-msgstr ""
+msgstr "La domanda del sondaggio è troppo lunga."
 
 msgid "This poll can't be edited here."
-msgstr ""
+msgstr "Questo sondaggio non si può modificare qui."
 
 msgid "This poll has ended, so it can't be edited."
-msgstr ""
+msgstr "Questo sondaggio è terminato, quindi non si può modificare."
 
 msgid "This poll has ended."
-msgstr ""
+msgstr "Questo sondaggio è terminato."
 
 msgid "This sticker has no sound."
-msgstr ""
+msgstr "Questo sticker non ha suono."
 
 msgid "Unmute @a&ll mentions"
-msgstr ""
+msgstr "Riattiva le menzioni @a&ll"
 
 msgid "WhatsApp hasn't turned on editing polls for your account."
-msgstr ""
+msgstr "WhatsApp non ha ancora attivato la modifica dei sondaggi per il tuo account."
 
 msgid "Whether messages that mention everyone with @all still notify you in this muted group"
-msgstr ""
+msgstr "Se in questo gruppo silenziato i messaggi che menzionano tutti con @all ti avvisano comunque"
 
 msgid "You changed the chat theme"
-msgstr ""
+msgstr "Hai cambiato il tema della chat"
 
 msgid "You reset the chat theme"
-msgstr ""
+msgstr "Hai ripristinato il tema della chat"
 
 msgid "{} changed the chat theme"
-msgstr ""
+msgstr "{} ha cambiato il tema della chat"
 
 msgid "{} reset the chat theme"
-msgstr ""
+msgstr "{} ha ripristinato il tema della chat"
 
 msgid "&Change emoji..."
-msgstr ""
+msgstr "&Cambia emoji..."
 
 msgid "&Emojis:"
-msgstr ""
+msgstr "&Emoji:"
 
 msgid "&Filter by reaction:"
-msgstr ""
+msgstr "&Filtra per reazione:"
 
 msgid "&People:"
-msgstr ""
+msgstr "&Persone:"
 
 msgid "&Reactions..."
-msgstr ""
+msgstr "&Reazioni..."
 
 msgid "&Reactions:"
-msgstr ""
+msgstr "&Reazioni:"
 
 msgid "&Remove my reaction"
-msgstr ""
+msgstr "&Rimuovi la mia reazione"
 
 msgid "&Remove reaction"
-msgstr ""
+msgstr "&Rimuovi reazione"
 
 msgid "&Reset to defaults"
-msgstr ""
+msgstr "&Ripristina i valori predefiniti"
 
 msgid "&Search emoji:"
-msgstr ""
+msgstr "&Cerca emoji:"
 
 msgid ", and 1 more reaction"
-msgstr ""
+msgstr ", e un'altra reazione"
 
 msgid ", and {} more reactions"
-msgstr ""
+msgstr ", e altre {} reazioni"
 
 msgid ", reactions: {}"
-msgstr ""
+msgstr ", reazioni: {}"
 
 msgid "1 matching emoji."
-msgstr ""
+msgstr "1 emoji trovata."
 
 msgid "1 person reacted with {}"
-msgstr ""
+msgstr "1 persona ha reagito con {}"
 
 msgid "All ({})"
-msgstr ""
+msgstr "Tutte ({})"
 
 msgid "All reactions ({}):"
-msgstr ""
+msgstr "Tutte le reazioni ({}):"
 
 msgid "Always read every person and emoji"
-msgstr ""
+msgstr "Leggi sempre ogni persona ed emoji"
 
 msgid "Always read summary counts"
-msgstr ""
+msgstr "Leggi sempre solo i totali"
 
 msgid "Announce incoming reactions in the open chat"
-msgstr ""
+msgstr "Annuncia le reazioni in arrivo nella chat aperta"
 
 msgid "C&hange reaction"
-msgstr ""
+msgstr "&Cambia reazione"
 
 msgid "C&lear"
-msgstr ""
+msgstr "&Svuota"
 
 msgid "Can't react to this message."
-msgstr ""
+msgstr "Non puoi reagire a questo messaggio."
 
 msgid "Choose emoji for Ctrl+{}"
-msgstr ""
+msgstr "Scegli l'emoji per Ctrl+{}"
 
 msgid "Cleared Ctrl+{}."
-msgstr ""
-
-msgid "Click to reconnect."
-msgstr ""
-
-msgid "Computer not connected"
-msgstr ""
+msgstr "Ctrl+{} svuotato."
 
 msgid "Ctrl+1 to Ctrl+0 are on, but all 10 quick reaction keys are empty."
-msgstr ""
+msgstr "Ctrl+1 - Ctrl+0 sono attivi, ma tutti i 10 tasti delle reazioni rapide sono vuoti."
 
 msgid "Ctrl+{} has no quick reaction."
-msgstr ""
+msgstr "Ctrl+{} non ha una reazione rapida."
 
 msgid "Ctrl+{} set to {}."
-msgstr ""
+msgstr "Ctrl+{} impostato su {}."
 
 msgid "Ctrl+{}: (empty)"
-msgstr ""
+msgstr "Ctrl+{}: (vuoto)"
 
 msgid "Ctrl+{}: {}"
-msgstr ""
+msgstr "Ctrl+{}: {}"
 
 msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)"
-msgstr ""
+msgstr "Personalizza le reazioni rapide (Ctrl+1 - Ctrl+0)"
 
 msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)..."
-msgstr ""
+msgstr "Personalizza le reazioni rapide (Ctrl+1 - Ctrl+0)..."
 
 msgid "Delete to remove"
-msgstr ""
+msgstr "Canc per rimuovere"
 
 msgid "How reactions are read in chats"
-msgstr ""
-
-msgid "Link preview:"
-msgstr ""
-
-msgid "Link preview: {}Remove"
-msgstr ""
-
-msgid "Make sure your computer has an active Internet connection."
-msgstr ""
+msgstr "Come vengono lette le reazioni nelle chat"
 
 msgid "No emojis matching \"{}\"."
-msgstr ""
+msgstr "Nessuna emoji trovata per \"{}\"."
 
 msgid "No reactions yet."
-msgstr ""
+msgstr "Ancora nessuna reazione."
 
 msgid "People:"
-msgstr ""
+msgstr "Persone:"
 
 msgid "Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions"
-msgstr ""
+msgstr "Premi Ctrl+1 - Ctrl+0 su un messaggio per reagire con le tue reazioni rapide"
 
 msgid "Quick reactions, used with Ctrl+1 to Ctrl+0 on a message:"
-msgstr ""
+msgstr "Reazioni rapide, da usare con Ctrl+1 - Ctrl+0 su un messaggio:"
 
 msgid "R&eact"
-msgstr ""
+msgstr "R&eagisci"
 
 msgid "Re&act / Reactions..."
-msgstr ""
+msgstr "Re&agisci / Reazioni..."
 
 msgid "Re&act..."
-msgstr ""
+msgstr "Re&agisci..."
 
 msgid "React to message or see who reacted"
-msgstr ""
+msgstr "Reagisci al messaggio o guarda chi ha reagito"
 
 msgid "Reaction removed. No reactions remaining."
-msgstr ""
+msgstr "Reazione rimossa. Non ci sono altre reazioni."
 
 msgid "Reset quick reaction keys to defaults."
-msgstr ""
+msgstr "Tasti delle reazioni rapide ripristinati ai valori predefiniti."
 
 msgid "See who reacted to this message"
-msgstr ""
+msgstr "Guarda chi ha reagito a questo messaggio"
 
 msgid "Show a View reactions button after messages in Tab order"
-msgstr ""
+msgstr "Mostra un pulsante Vedi reazioni dopo i messaggi, raggiungibile con Tab"
 
 msgid "Summary when 4 or more (Recommended)"
-msgstr ""
+msgstr "Solo i totali da 4 in su (consigliato)"
 
 msgid "View reactions"
-msgstr ""
-
-msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
-msgstr ""
+msgstr "Vedi reazioni"
 
 msgid "Who reacted"
-msgstr ""
+msgstr "Chi ha reagito"
 
 msgid "Who reacted ({})"
-msgstr ""
+msgstr "Chi ha reagito ({})"
 
 msgid "recent"
-msgstr ""
+msgstr "recente"
 
 msgid "your reaction"
-msgstr ""
+msgstr "la tua reazione"
 
 msgid "{} ({}):"
-msgstr ""
+msgstr "{} ({}):"
 
 msgid "{} matching emojis."
-msgstr ""
+msgstr "{} emoji trovate."
 
 msgid "{} people reacted with {}"
-msgstr ""
+msgstr "{} persone hanno reagito con {}"
 
 msgid "{} reactions across {} emojis"
-msgstr ""
+msgstr "{} reazioni con {} emoji"
 
 msgid "{} {} including you"
+msgstr "{} {} compreso te"
+
+msgid "Click to reconnect."
+msgstr "Fai clic per riconnetterti."
+
+msgid "Computer not connected"
+msgstr "Computer non connesso"
+
+msgid "Link preview:"
+msgstr "Anteprima del link:"
+
+msgid "Link preview: {}Remove"
+msgstr "Anteprima del link: {}Rimuovi"
+
+msgid "Make sure your computer has an active Internet connection."
+msgstr "Assicurati che il computer abbia una connessione a Internet attiva."
+
+msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
 msgstr ""
 

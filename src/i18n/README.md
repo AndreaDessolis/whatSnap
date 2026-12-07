@@ -35,7 +35,7 @@ The script finds strings passed straight to `tr()`, `tr_str()` and `tr_fmt()`. S
 
 ## The user manual
 
-F1 opens `doc/readme.md`, built into the app. A language can have its own manual as `doc/readme.<code>.md`; `src/ui/user_manual.rs` picks it when that language is active. French has one, `doc/readme.fr.md`.
+F1 opens `doc/readme.md`, built into the app. A language can have its own manual as `doc/readme.<code>.md`; `src/ui/user_manual.rs` picks it when that language is active. French and Italian have one, `doc/readme.fr.md` and `doc/readme.it.md`.
 
 ## What a catalog does not cover
 
