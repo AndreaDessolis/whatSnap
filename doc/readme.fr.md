@@ -24,7 +24,8 @@ Vous utilisez whatSnap à vos propres risques. Si vous ne pouvez pas vous permet
   - Les réponses, transferts, modifications, suppressions, réactions et messages importants.
   - Les photos, vidéos, fichiers audio, documents, contacts (ouvrez un contact qu'on vous envoie pour lui écrire ou l'enregistrer), stickers et l'envoi de médias à vue unique. Comme sur WhatsApp Web, les messages à vue unique que vous recevez ne peuvent être ouverts que sur votre téléphone.
   - Les messages vocaux, que vous pouvez mettre en pause pendant l'enregistrement. whatSnap peut en retirer le bruit de fond.
-  - Les sondages, quiz et évènements.
+  - Les sondages, quiz et évènements. Les sondages peuvent se terminer à une heure choisie, masquer qui a voté et voir leur question modifiée, quand WhatsApp active ces fonctions pour votre compte.
+  - Les stickers sonores, les morceaux de musique partagés, et les messages récents qu'un membre partage avec vous quand il vous ajoute à un groupe.
   - Les mentions, aperçus de liens et messages éphémères.
   - Les réponses de Meta AI. whatSnap les affiche en texte brut, sans les symboles Markdown, et annonce une réponse dès que Meta AI a fini de l'écrire.
 - Les appels vocaux et vidéo, en discussion individuelle et en groupe :
@@ -58,9 +59,23 @@ La version contient ces fichiers :
 ## Mises à jour
 whatSnap vérifie s'il existe une nouvelle version au démarrage. S'il en trouve une, il affiche les nouveautés et vous demande si vous voulez mettre à jour. Si vous acceptez, whatSnap télécharge la mise à jour, se ferme, l'installe et redémarre. Vous n'avez pas besoin d'associer à nouveau votre téléphone.
 
-Pour vérifier vous-même, utilisez `Compte -> Rechercher des mises à jour...`. Pour désactiver la vérification au démarrage, utilisez l'onglet Général des paramètres. Depuis la version 0.2.0, whatSnap se met toujours à jour vers la version de développement la plus récente ; il n'y a pas de canal stable à choisir.
+Pour vérifier vous-même, utilisez `Aide -> Rechercher des mises à jour...`. Pour désactiver la vérification au démarrage, utilisez l'onglet Général des paramètres. Depuis la version 0.2.0, whatSnap se met toujours à jour vers la version de développement la plus récente ; il n'y a pas de canal stable à choisir.
 
 whatSnap n'installe une mise à jour que si sa signature est correcte. Une copie portable met à jour les fichiers de son propre dossier. Une copie installée lance le nouveau programme d'installation.
+
+## Indicateurs du serveur
+WhatsApp active les nouvelles fonctionnalités compte par compte, grâce à des indicateurs que son serveur envoie à chaque appareil associé. Pour les voir, utilisez `Aide -> Exporter les indicateurs du serveur...` et choisissez où enregistrer le fichier texte. Le fichier liste d'abord les indicateurs qui diffèrent des valeurs par défaut de WhatsApp Web, pour que les fonctionnalités reçues en avance par votre compte ressortent. Viennent ensuite les indicateurs que WhatsApp Web ne connaît pas encore, puis ceux qui correspondent aux valeurs par défaut.
+
+whatSnap suit ces indicateurs comme WhatsApp Web. Quand WhatsApp les active pour votre compte, vous obtenez :
+
+- Jusqu'à 4 messages épinglés dans une discussion au lieu de 3, et un choix `N'expire jamais` quand vous épinglez.
+- `@all` dans les groupes, pour mentionner tout le monde. Tapez `@` et choisissez `Tout le monde (@all)`. Dans un grand groupe, seuls les admins peuvent le faire. Dans un groupe en sourdine, `Mettre en sourdine les mentions @all`, dans le menu contextuel de la liste des discussions, empêche `@all` de vous avertir.
+- Les étiquettes de membre à côté du nom de l'expéditeur dans les groupes, par exemple `Ana (Organisatrice)`.
+- L'heure de fin des sondages et le masquage du nom des votants. Voir Sondages ci-dessous.
+- Les stickers sonores. Un sticker sonore se lit `Sticker sonore`, et `Jouer le son`, dans son menu d'actions, joue son son trois fois, comme le fait WhatsApp.
+- La programmation de photos et de vidéos. Voir Messages programmés ci-dessous.
+- Les statuts des chaînes que vous suivez, dans la section Statut.
+- Les thèmes de discussion. Le thème d'une discussion venant de WhatsApp colore vos propres messages et le fond de la discussion. Les lecteurs d'écran lisent la discussion comme avant.
 
 ## Associer votre téléphone
 Au premier démarrage, whatSnap vous demande d'associer votre téléphone. Il y a deux façons de le faire :
@@ -148,7 +163,7 @@ Quand rien n'est trouvé, la liste indique « Aucune discussion, aucun contact n
 La liste `Filtres` n'affiche que certaines discussions : Toutes les discussions, Non lues, Favoris, Groupes, et vos propres listes de discussions. Pour créer, renommer ou supprimer des listes, utilisez `Discussions -> Gérer les listes...`. Vos listes de discussions sont synchronisées avec votre téléphone.
 
 ### Nouvelles discussions et nouveaux groupes
-- `Ctrl+N` démarre une nouvelle discussion. Vous pouvez choisir un contact ou saisir un numéro de téléphone.
+- `Ctrl+N` démarre une nouvelle discussion. Vous pouvez choisir un contact ou saisir un numéro de téléphone. Si WhatsApp a activé les noms d'utilisateur pour votre compte, vous pouvez aussi taper `@nomdutilisateur`, ou `@nomdutilisateur:clé` pour une personne qui utilise une clé de nom d'utilisateur. Si elle a besoin d'une clé que vous n'avez pas tapée, appuyez sur `Entrée` sur la ligne et saisissez-la.
 - `Ctrl+Maj+N` crée un nouveau groupe.
 - `Discussions -> Nouvelle communauté...` crée une nouvelle communauté.
 
@@ -200,12 +215,12 @@ Quand vous ouvrez une discussion, vous êtes dans la liste Messages. Pour arrive
 Appuyez sur `Alt+Maj+A` pour appeler la discussion ouverte, ou sur `Alt+Maj+V` pour un appel vidéo. Dans un groupe où un appel est en cours, ces deux raccourcis rejoignent l'appel. Appuyez sur `Alt+M` pour aller à la liste Messages. Appuyez sur `Alt+E` pour aller au champ de message, et à nouveau sur `Alt+E` pour revenir là où vous étiez. Appuyez sur `Alt+T` pour entendre l'état de la discussion, par exemple en ligne ou en train d'écrire. Appuyez sur `Alt+L` pour activer ou désactiver la lecture à voix haute des nouveaux messages dans la discussion ouverte. Appuyez sur `Alt+I` pour ouvrir les informations de la discussion. Appuyez sur `Échap` pour fermer la discussion.
 
 ### La liste des messages
-Le message le plus récent est en bas. Quand vous remontez, whatSnap charge les messages plus anciens. Des lignes de date entre les messages indiquent le début de chaque jour.
+Le message le plus récent est en bas. Quand vous remontez, whatSnap charge les messages plus anciens. Des lignes de date entre les messages indiquent le début de chaque jour. À la souris, pendant que vous lisez des messages plus anciens, le jour s'affiche en haut de la liste, et un bouton rond en bas à droite va au message le plus récent, avec le nombre de nouveaux messages arrivés entre-temps. Au clavier, `Fin` fait la même chose.
 
 | Touche | Action |
 |---|---|
 | `Flèche haut` et `Flèche bas` | Se déplacer d'un message. |
-| `Page précédente` et `Page suivante` | Se déplacer d'une page. |
+| `Page précédente` et `Page suivante` | Se déplacer d'une page, ou du nombre de messages choisi dans `Page précédente et Page suivante dans la liste des discussions et la liste des messages se déplacent de`, dans l'onglet Discussions des paramètres. |
 | `Début` | Aller au message le plus ancien de la discussion. |
 | `Fin` | Aller au message le plus récent. |
 | `Entrée` | Lire un message vocal. Sur un appel, rappeler ou rejoindre l'appel. Sur une fiche contact, l'ouvrir. Sur une position, l'ouvrir dans Google Maps. |
@@ -213,7 +228,7 @@ Le message le plus récent est en bas. Quand vous remontez, whatSnap charge les 
 | `Maj+Espace` | Arrêter le message vocal en cours de lecture ou en pause. |
 | `Maj+Entrée` | Afficher le texte complet du message dans une fenêtre. |
 | `Flèche gauche` | Sur une réponse, lire le message auquel elle répond. |
-| `Flèche gauche` deux fois | Sur une réponse, aller au message auquel elle répond. |
+| `Flèche gauche` deux fois | Sur une réponse, aller au message auquel elle répond. Quand la réponse cite un message d'une autre discussion, par exemple une réponse privée à un message de groupe, whatSnap ouvre cette discussion au message cité, comme WhatsApp Web. |
 | `Flèche droite` | Sur un message qui a des réponses, lire la réponse suivante. |
 | `Flèche droite` deux fois | Aller à la réponse suivante au message sélectionné. Après être allé à un message cité avec `Flèche gauche` deux fois, cela vous ramène à la réponse. |
 | `T` | Annoncer uniquement l'état et l'heure du message, par exemple « Lu, envoyé à 10:42 ». |
@@ -223,10 +238,14 @@ Le message le plus récent est en bas. Quand vous remontez, whatSnap charge les 
 | `F` | Transférer. |
 | `V` | Voter à un sondage, ou répondre à un évènement. |
 | `Suppr` | Supprimer. |
+| `Alt+Maj+R` | Réagir, ou voir qui a réagi. |
+| `Ctrl+1` à `Ctrl+0` | Réagir avec l'une de vos 10 réactions rapides. Appuyez à nouveau pour retirer la réaction. |
 | `Ctrl+C` | Copier le texte ou le fichier du message. |
-| `Ctrl+V` | Envoyer les fichiers que vous avez copiés. |
+| `Ctrl+V` | Envoyer les fichiers que vous avez copiés, ou une capture d'écran ou une image que vous avez copiée. |
 | `Ctrl+Espace` | Activer ou désactiver le mode sélection. |
 | Touche `Applications` ou `Maj+F10` | Ouvrir le menu d'actions du message. |
+
+Partout dans une discussion ouverte, `Alt+Maj+1` lit le message le plus récent, `Alt+Maj+2` celui d'avant, et ainsi de suite jusqu'à `Alt+Maj+0` pour le 10e plus récent, sans déplacer le curseur dans la liste des messages. Appuyez deux fois rapidement sur la même touche pour ouvrir ce message dans la fenêtre `Afficher le texte du message`. Si les messages les plus récents ne sont pas chargés parce que vous êtes remonté dans la discussion, appuyez d'abord sur `Fin` dans la liste des messages.
 
 Si `Taper une lettre dans la liste des messages commence un message` est activé dans les paramètres, taper une lettre, un chiffre ou un signe de ponctuation dans la liste vous amène dans le champ de message avec ce caractère. Les touches-lettres de la liste nécessitent alors `Alt` : `Alt+R` répond, `Alt+F` transfère, `Alt+S` marque comme important, `Alt+V` vote et `Alt+J` recule. `Alt+E`, `Alt+L` et `Alt+T` restent `Aller au champ de message` et `Lire à voix haute les nouveaux messages` ; pour modifier, avancer ou entendre l'état depuis la liste, attribuez donc d'autres touches à ces actions dans `Raccourcis clavier...`.
 
@@ -234,7 +253,16 @@ Pendant la lecture d'un message vocal, `Flèche gauche` et `J` reculent de 5 sec
 
 Pour arrêter un message vocal, appuyez sur `Maj+Espace`. La prochaine fois que vous le lirez, il repartira du début. Quand vous fermez la discussion ou en ouvrez une autre, le message vocal s'arrête aussi.
 
-Le menu d'actions d'un message contient ces éléments, quand ils s'appliquent au message : `Copier`, `Copier le lien`, `Répondre`, `Transférer...`, `Modifier`, `Supprimer`, `Réagir...`, `Réactions...`, `Marquer comme important` ou `Retirer des importants`, `Réessayer l'envoi`, `Redemander`, `Enregistrer le message vocal...`, `Infos du message`, `Copier toutes les photos`, `Copier le numéro`, `Écrire au numéro`, `Écrire au contact`, `Voir le contact...`, `Télécharger le contact...`, `Ouvrir dans Maps` et `Signaler...`. `Copier le lien` copie un lien du message, et demande lequel s'il y en a plusieurs. `Réactions...` liste qui a réagi et avec quoi, en commençant par le nombre de chaque émoji. Quand vous réagissez, whatSnap annonce « Réaction avec » suivi de l'émoji, ou « Réaction retirée ». Dans un groupe, un sous-menu pour l'expéditeur vous permet de lui écrire ou de l'appeler. Dans une chaîne, un sous-menu permet d'épingler une publication, ou de voir qui a réagi ou voté.
+Le menu d'actions d'un message contient ces éléments, quand ils s'appliquent au message : `Copier`, `Copier le lien`, `Répondre`, `Répondre en privé`, `Transférer...`, `Modifier`, `Supprimer`, `Réagir...` (ou `Réactions...` quand vous ne pouvez pas réagir), `Marquer comme important` ou `Retirer des importants`, `Réessayer l'envoi`, `Redemander`, `Enregistrer le message vocal...`, `Infos du message`, `Copier toutes les photos`, `Copier le numéro`, `Écrire au numéro`, `Écrire au contact`, `Voir le contact...`, `Télécharger le contact...`, `Ouvrir dans Maps`, `Jouer le son`, `Modifier la question du sondage...` et `Signaler...`. `Copier le lien` copie un lien du message, et demande lequel s'il y en a plusieurs. Quand vous réagissez, whatSnap annonce « Réaction avec » suivi de l'émoji, ou « Réaction retirée ». Dans un groupe, un sous-menu pour l'expéditeur vous permet de lui écrire ou de l'appeler. Dans une chaîne, un sous-menu permet d'épingler une publication, ou de voir qui a réagi ou voté.
+
+### Réactions
+Un message qui a des réactions les lit après son texte. Dans un groupe avec 4 réactions ou plus, il lit combien de personnes ont réagi avec chaque émoji, par exemple « réactions : 👍 3 dont vous, ❤️ 2 ». Sinon, il lit chaque personne, par exemple « Amir a réagi avec 👍 ». Dans les deux cas, il en lit 5 au maximum, puis « et 3 autres réactions ». `Comment les réactions sont lues dans les discussions`, dans l'onglet Discussions des paramètres, permet de toujours utiliser le décompte, ou toujours les noms.
+
+Quand le message sélectionné a des réactions, un bouton `Voir les réactions` suit la liste des messages dans l'ordre de tabulation. Il ouvre la liste des personnes qui ont réagi.
+
+`Alt+Maj+R`, ou `Réagir...` dans le menu d'actions, ouvre la fenêtre des réactions. Quand personne n'a encore réagi, elle contient un champ `Rechercher un émoji` et une liste `Réactions` avec vos réactions rapides en premier, puis les émojis utilisés récemment. Dans la liste, `Entrée` réagit avec l'émoji sélectionné, les chiffres `1` à `0` réagissent avec vos réactions rapides, et `Suppr` retire votre réaction. Choisir l'émoji avec lequel vous avez déjà réagi le retire aussi. Quand des personnes ont réagi, la fenêtre a deux onglets, `Réagir` et `Qui a réagi` ; `Ctrl+Tab` passe de l'un à l'autre. `Qui a réagi` liste chaque personne avec son émoji et le moment de sa réaction, et `Filtrer par réaction` n'affiche qu'un seul émoji. Sur votre propre ligne, `Suppr` retire votre réaction.
+
+`Ctrl+1` à `Ctrl+0` dans la liste des messages réagissent avec vos réactions rapides sans ouvrir la fenêtre. Pour les choisir, utilisez `Personnaliser les réactions rapides (Ctrl+1 à Ctrl+0)...` dans l'onglet Discussions des paramètres.
 
 ### Positions
 Une position affiche le nom du lieu et son adresse quand elle les a. Appuyez sur `Entrée` dessus, ou utilisez `Ouvrir dans Maps` dans son menu d'actions, pour l'ouvrir dans Google Maps, comme sur WhatsApp Web. Comme sur WhatsApp Web, une position en direct ne peut être suivie que sur votre téléphone ; whatSnap ouvre l'endroit où le partage a commencé.
@@ -249,14 +277,14 @@ Un contact qui n'a qu'un nom et un numéro tient sur une seule ligne. Sinon, la 
 - `Copier` copie le numéro, l'adresse ou le nom sélectionné.
 - `Enregistrer le contact` ouvre le formulaire de contact avec le nom et le numéro déjà remplis, pour que vous puissiez enregistrer la personne dans vos contacts. Si elle est déjà enregistrée, le bouton devient `Modifier le contact`. Le contact doit comporter un numéro WhatsApp.
 - `Voir l'entreprise` apparaît pour un contact d'entreprise. Il ouvre la discussion et les infos de l'entreprise.
-- `Ajouter au groupe` apparaît dans un groupe dont vous êtes admin, si la personne n'en est pas encore membre. Il demande confirmation avant de l'ajouter.
+- `Ajouter au groupe` apparaît dans un groupe dont vous êtes admin, si la personne n'en est pas encore membre. Il demande confirmation avant de l'ajouter. Quand WhatsApp active cette fonction pour votre compte, il demande ensuite s'il faut aussi lui envoyer les messages récents du groupe.
 
 Seuls les numéros que le téléphone de l'expéditeur a marqués comme numéros WhatsApp peuvent recevoir un message, comme sur WhatsApp Web. Les autres numéros sont seulement listés.
 
 Le menu d'actions d'une fiche contact contient `Écrire au contact`, `Voir le contact...` et `Télécharger le contact...`, qui enregistre le contact dans un fichier `.vcf`. Si whatSnap ne parvient pas à lire un contact, il propose de le télécharger pour que vous puissiez l'ouvrir avec une autre application.
 
 ### Mode sélection
-En mode sélection, `Espace` sélectionne ou désélectionne un message. whatSnap annonce « Mode sélection » quand vous y entrez, puis « 1 message sélectionné », « 2 messages sélectionnés », etc. chaque fois que vous sélectionnez ou désélectionnez un message. Une barre indique combien de messages vous avez sélectionnés, avec les boutons `Supprimer` et `Annuler`. Pour quitter le mode sélection, appuyez sur `Ctrl+Espace` ou `Échap`.
+En mode sélection, `Espace` sélectionne ou désélectionne un message. whatSnap annonce « Mode sélection » quand vous y entrez, puis « 1 message sélectionné », « 2 messages sélectionnés », etc. chaque fois que vous sélectionnez ou désélectionnez un message. Une barre indique combien de messages vous avez sélectionnés, avec les boutons `Supprimer` et `Annuler`. Pour quitter le mode sélection, appuyez sur `Ctrl+Espace` ou `Échap`. `Échap` fonctionne aussi sur les boutons de la barre.
 
 Les photos et vidéos envoyées en album apparaissent comme un seul élément, tout comme quatre photos ou vidéos sans légende ou plus, envoyées à la suite par une même personne à moins de dix minutes d'intervalle, comme sur WhatsApp Web. Un album se présente ainsi : `Album : 4 photos`, avec les réactions à toutes ses photos. Appuyez sur Entrée dessus, ou utilisez `Ouvrir l'album`, pour lister les éléments sous la forme `Photo 2 sur 4`. Dans cette liste, Flèche haut et Flèche bas passent d'un élément à l'autre, Entrée ouvre l'élément (ou le télécharge), `Enregistrer sous...` l'enregistre, et Échap revient à la liste des messages.
 
@@ -266,10 +294,12 @@ Saisissez votre message dans le champ de message. Si `Entrée pour envoyer` est 
 Les nouveaux messages de la discussion ouverte sont lus à voix haute. Pour arrêter cela dans toutes les discussions, désactivez `Lire à voix haute les nouveaux messages dans la discussion ouverte` dans l'onglet Notifications des paramètres. Pour le modifier dans une seule discussion, utilisez les paramètres de notification de cette discussion, ou appuyez sur `Alt+L` dans celle-ci. Les messages que vous envoyez vous-même ne sont pas lus, sauf si vous activez `Lire aussi à voix haute vos propres messages envoyés` ; ils sont alors lus une fois envoyés.
 
 - Pour répondre, appuyez sur `R` sur un message. La réponse s'affiche au-dessus du champ de message. Pour la retirer, utilisez `Retirer la citation` ou appuyez sur `Échap`.
+- Pour répondre à un message de groupe dans une discussion privée avec la personne qui l'a envoyé, choisissez `Répondre en privé` dans le menu d'actions du message. whatSnap ouvre votre discussion avec cette personne et commence une réponse qui cite le message du groupe, comme WhatsApp Web. Elle voit la citation, et de quel groupe elle vient. `Répondre en privé` n'est pas proposé pour vos propres messages. Dans le groupe d'annonces d'une communauté, il n'est proposé que pour les personnes de vos contacts, sauf si vous êtes admin de la communauté.
 - Pour modifier, appuyez sur `E` sur votre message. Dans le champ de message vide, `Flèche haut` modifie votre dernier message, comme WhatsApp sur téléphone et sur Windows. Seul votre tout dernier message peut être modifié de cette façon, et seulement tant que WhatsApp permet encore de le modifier. Pour désactiver cela, utilisez `Flèche haut dans un champ de message vide modifie votre dernier message` dans l'onglet Discussions des paramètres. Pour arrêter la modification, appuyez sur `Échap` ou utilisez `Annuler la modification`.
 - Pour mentionner quelqu'un dans un groupe, tapez `@` puis les premières lettres de son nom.
+- Quand vous tapez un lien, whatSnap affiche son aperçu au-dessus du champ de message dès que vous arrêtez de taper, comme WhatsApp Web. Appuyez sur `Maj+Tab` dans le champ de message pour l'atteindre : il lit « Aperçu du lien : », le titre et la description, puis « Retirer ». Appuyez dessus pour envoyer le message sans l'aperçu. Le champ de message s'agrandit pendant la saisie, jusqu'à six lignes.
 - `Alt+Maj+E` ouvre le panneau des émojis. `Alt+Maj+S` ouvre les stickers. Dans le panneau des émojis, `Flèche bas` dans le champ de recherche va aux résultats.
-- Pour trouver un émoji pendant la saisie, comme sur WhatsApp Web, tapez `:` puis au moins deux lettres de son nom anglais, par exemple `:smi`. Une liste de 10 émojis au maximum apparaît sous le champ de message. Utilisez `Flèche haut` et `Flèche bas` pour choisir, et `Entrée` ou `Tab` pour l'insérer. `Échap` ferme la liste.
+- Pour trouver un émoji pendant la saisie, comme sur WhatsApp Web, tapez `:` puis au moins deux lettres de son nom anglais, par exemple `:smi`. Vous pouvez taper plusieurs mots, séparés par une espace, par exemple `:white cane`. Une liste de 10 émojis au maximum apparaît sous le champ de message. Utilisez `Flèche haut` et `Flèche bas` pour choisir, et `Entrée` ou `Tab` pour l'insérer. `Échap` ferme la liste.
 - Pour mettre en forme du texte comme sur WhatsApp Web, sélectionnez-le et appuyez sur `Ctrl+B` pour le gras, `Ctrl+I` pour l'italique, `Ctrl+Maj+X` pour le barré, ou `Ctrl+Maj+I` pour le code en ligne. Appuyez à nouveau sur les mêmes touches pour retirer la mise en forme. Sans sélection, ces touches insèrent les deux marques avec le curseur entre elles. whatSnap écrit les marques propres à WhatsApp, comme `*gras*` et `_italique_`, que tout le monde voit mises en forme.
 
 ### Vérification orthographique
@@ -289,9 +319,17 @@ Appuyez sur `Joindre un fichier`, ou sur `Alt+A` comme sur WhatsApp Web, pour ou
 - `Évènement`
 - `Sticker`
 
-Avant l'envoi, vous pouvez ajouter une légende et d'autres fichiers. Pour envoyer une photo ou une vidéo qui ne pourra être ouverte qu'une fois, cochez `Vue unique`.
+Avant l'envoi, vous pouvez ajouter une légende et d'autres fichiers. Pour envoyer une photo ou une vidéo qui ne pourra être ouverte qu'une fois, cochez `Vue unique`. Avec une seule photo ou vidéo, `Programmer...` l'envoie plus tard, quand WhatsApp permet à votre compte de programmer des photos et des vidéos.
 
-Vous pouvez aussi coller des fichiers avec `Ctrl+V` dans le champ de message ou dans la liste Messages.
+### Sondages
+`Joindre un fichier -> Sondage` ouvre la fenêtre `Créer un sondage`. Saisissez la question et les options, une par ligne. `Autoriser plusieurs réponses` est activé par défaut. `Quiz` crée un quiz avec une seule bonne réponse. Quand WhatsApp les active pour votre compte, deux autres choix apparaissent, sauf dans les chaînes et les quiz :
+
+- `Masquer le nom des votants` : les gens voient le nombre de votes, mais pas qui a voté.
+- `Fin :` arrête le sondage après 1 heure, 8 heures, 24 heures, 3 jours ou 7 jours. Dans une discussion avec des messages éphémères, le sondage doit se terminer avant de disparaître.
+
+Quand un sondage est terminé, `V` annonce « Ce sondage est terminé. ». Les sondages envoyés par d'autres personnes indiquent quand ils se terminent, et les options ajoutées par d'autres personnes sont listées avec le nom de qui les a ajoutées. Pendant 15 minutes après l'envoi d'un sondage, `Modifier la question du sondage...`, dans son menu d'actions, change la question pour tout le monde, quand WhatsApp permet à votre compte de modifier les sondages.
+
+Vous pouvez aussi faire glisser des fichiers depuis l'Explorateur de fichiers sur la discussion ouverte, ou les coller avec `Ctrl+V` dans le champ de message ou dans la liste Messages. Une capture d'écran (`Impr écran` ou `Windows+Maj+S`) ou une image copiée avec « Copier l'image » se colle de la même façon, en PNG nommé d'après la date et l'heure. Quand vous copiez du texte accompagné d'une image de lui-même, comme le fait Word, `Ctrl+V` colle le texte.
 
 ### Messages vocaux
 
@@ -331,7 +369,8 @@ Comme sur WhatsApp Web, vous pouvez écrire un message maintenant et le faire en
 - `Conversation -> Messages programmés...` (`Ctrl+Maj+K`) liste les messages programmés de la discussion, avec la date d'envoi de chacun. Sélectionnez-en un et utilisez `Envoyer maintenant`, `Supprimer` (ou la touche `Suppr`) pour annuler sa programmation, ou `Copier le texte`. Un message dont l'envoi a échoué indique `Non envoyé`.
 - Une discussion peut avoir jusqu'à 30 messages programmés en attente. Dans les groupes, les personnes qui rejoignent le groupe après la programmation d'un message ne le recevront pas.
 - Les messages que d'autres personnes programment apparaissent dans la discussion quand WhatsApp les envoie.
-- whatSnap ne programme que des messages texte. Si WhatsApp n'a pas activé la programmation pour votre compte, whatSnap l'indique, et masque les éléments de menu quand WhatsApp signale que la fonctionnalité est désactivée.
+- Si WhatsApp permet à votre compte de programmer des photos et des vidéos, joignez une photo ou une vidéo et appuyez sur `Programmer...` dans la fenêtre de pièce jointe. La légende est facultative.
+- Si WhatsApp n'a pas activé la programmation pour votre compte, whatSnap l'indique, et masque les éléments de menu quand WhatsApp signale que la fonctionnalité est désactivée.
 
 ### Onglet Vue d'ensemble
 Infos du contact (`Alt+I` dans une discussion individuelle) et Infos du groupe s'ouvrent tous deux sur un onglet `Vue d'ensemble`, le premier onglet, comme la page d'infos de WhatsApp Web. Dans un groupe, il commence par les champs `Nom du groupe` et `Description du groupe`, un bouton `Enregistrer le nom et la description`, et les boutons `Changer la photo du groupe...` et `Supprimer la photo du groupe...`. Si seuls les admins peuvent modifier les infos du groupe et que vous n'êtes pas admin, les deux champs sont en lecture seule et les boutons sont masqués. Viennent ensuite un court résumé de la discussion et uniquement les éléments qui s'appliquent à cette discussion :
@@ -405,6 +444,8 @@ Appuyez sur `Entrée` sur une ligne pour ouvrir la visionneuse de statuts. Elle 
 
 Dans la visionneuse, vous pouvez aimer, répondre, réagir, ouvrir la discussion et mettre la personne en sourdine. `J'aime` envoie un cœur vert que seule la personne qui a publié le statut voit, comme le bouton J'aime de WhatsApp Web. Les autres émojis envoient une réponse dans la discussion avec la personne. Pour vos propres statuts, vous pouvez voir qui les a vus et les supprimer. Le menu contextuel d'une ligne propose les mêmes actions. Sur `Mon statut`, si vous avez plusieurs statuts, `Vu par...` et `Supprimer...` vous demandent de quel statut il s'agit.
 
+Quand WhatsApp active les statuts de chaînes pour votre compte, les statuts des chaînes que vous suivez viennent après les personnes, une ligne par chaîne, avec `(chaîne)` après son nom. Ils affichent leur texte et leurs légendes.
+
 Pour publier un statut, utilisez `Publier un statut...` et choisissez texte, photo ou vidéo, ou vocal, ou utilisez `Publier un statut photo ou vidéo...`. Un statut vocal s'enregistre dans sa propre fenêtre : appuyez sur `Enregistrer`, parlez jusqu'à 30 secondes, appuyez sur `Arrêter`, choisissez une couleur de fond si vous le souhaitez, puis `Publier le statut` (ou `Ctrl+Entrée`). WhatsApp Web ne peut pas publier de statuts vocaux, whatSnap les envoie donc comme le fait le téléphone.
 
 ## Chaînes et communautés
@@ -454,6 +495,7 @@ Les paramètres ont neuf onglets : Général, Compte et profil, Confidentialité
 - `Nom affiché`
 - `Infos`, avec `Effacer les infos après`.
 - `Numéro de téléphone`
+- `Nom d'utilisateur` : affiché dès que WhatsApp active les noms d'utilisateur pour votre compte. `Créer un nom d'utilisateur...` ou `Modifier le nom d'utilisateur...` vérifie chaque nom pendant la saisie et indique s'il est libre. `Supprimer le nom d'utilisateur...` le supprime. `Ajouter une clé de nom d'utilisateur...`, `Modifier la clé de nom d'utilisateur...` et `Supprimer la clé de nom d'utilisateur...` définissent la clé dont ont besoin les personnes qui n'ont pas votre numéro pour vous écrire par nom d'utilisateur. Un nom d'utilisateur réservé, ou lié à un compte associé, ne peut être modifié que sur votre téléphone. Les personnes qui n'ont pas enregistré votre numéro voient votre nom d'utilisateur à sa place, et les noms d'utilisateur de vos contacts apparaissent de la même façon dans les discussions, les infos des contacts et les listes de membres des groupes.
 - `Afficher les notifications de sécurité` : indiquer dans la discussion quand le code de sécurité d'un contact change.
 - `Comptes associés` : vos comptes, avec `Basculer`, `Ajouter un compte...`, `Renommer...`, `Notifications...` et `Retirer...`. Voir [Plusieurs comptes](#plusieurs-comptes).
 - `Déconnecter le compte actif...` : déconnecte de WhatsApp sur cet ordinateur le compte affiché, comme `Compte -> Se déconnecter`. Une confirmation est d'abord demandée.
@@ -479,10 +521,16 @@ Les choix des réglages « Qui peut » sont Tout le monde, Mes contacts, Mes con
 - `Entrée pour envoyer`
 - `Masquer les numéros dans les groupes` : quand une personne d'un groupe n'a ni nom enregistré ni nom de profil WhatsApp, whatSnap annonce `Membre inconnu` au lieu de lire son numéro de téléphone. Les messages, les réponses, la liste des discussions et les notifications suivent ce réglage. Il est désactivé par défaut. Les personnes qui ont un nom de profil affichent toujours ce nom.
 - `Taper une lettre dans la liste des messages commence un message` : les touches-lettres de la liste Messages nécessitent alors `Alt`.
-- `Garder ma position dans la liste des messages au lieu d'aller au message le plus récent` : quand vous envoyez ou supprimez un message, la liste reste là où vous étiez.
+- `Garder ma position dans la liste des messages au lieu d'aller au message le plus récent` : quand vous envoyez ou supprimez un message, la liste reste là où vous étiez. Quand vous quittez une discussion puis la rouvrez, whatSnap revient au message où vous étiez, sauf si vous étiez sur le message le plus récent ou si de nouveaux messages sont arrivés depuis, auquel cas vous allez toujours au premier non lu. Les positions sont mémorisées jusqu'à la fermeture de whatSnap.
+- `Page précédente et Page suivante dans la liste des discussions et la liste des messages se déplacent de` : un écran (par défaut), ou 5, 10, 20 ou 50 éléments.
 - `Ouvrir les discussions dans le champ de message plutôt que dans la liste des messages` : désactivé par défaut.
 - `Flèche haut dans un champ de message vide modifie votre dernier message` : activé par défaut.
 - `Remplacer le texte par des émojis pendant la saisie`, et `Remplacer le texte par des émojis : voir l'aide...` pour la liste complète.
+- `Appuyez sur Ctrl+1 à Ctrl+0 sur un message pour réagir avec vos réactions rapides` : activé par défaut.
+- `Afficher un bouton Voir les réactions après les messages dans l'ordre de tabulation` : activé par défaut.
+- `Annoncer les réactions reçues dans la discussion ouverte` : activé par défaut.
+- `Comment les réactions sont lues dans les discussions` : décompte dans les groupes avec 4 réactions ou plus (par défaut), toujours le décompte, ou toujours chaque personne.
+- `Personnaliser les réactions rapides (Ctrl+1 à Ctrl+0)...` : choisir l'émoji de chaque touche.
 - `Lire automatiquement le message vocal suivant`
 - `Vitesse de lecture par défaut`
 - `Reculer et avancer dans les messages vocaux de` : de 2 secondes à 1 minute. 5 secondes par défaut.
@@ -678,6 +726,7 @@ Ces touches ne peuvent pas être modifiées :
 | Message vocal : plus rapide | Messages | `]` |
 | Activer ou désactiver le mode sélection | Messages | `Ctrl+Espace` |
 | Afficher le texte du message | Messages | `Maj+Entrée` |
+| Lire le message le plus récent à Lire le 10e message le plus récent | Conversation | `Alt+Maj+1` à `Alt+Maj+9`, et `Alt+Maj+0` pour le 10e |
 
 Les touches de la liste Messages ne fonctionnent que quand la liste a le focus. Elles demandent exactement les bons modificateurs. Par exemple, `R` répond, mais `Ctrl+R` ne le fait pas.
 

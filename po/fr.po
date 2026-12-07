@@ -8690,1385 +8690,1385 @@ msgid "{} of {} blocked contacts shown."
 msgstr "{} contacts bloqués affichés sur {}."
 
 msgid "Export Server &Flags..."
-msgstr ""
+msgstr "Exporter les &indicateurs du serveur..."
 
 msgid "Save the feature flags WhatsApp's server sends your account, next to WA Web's defaults"
-msgstr ""
+msgstr "Enregistrer les indicateurs de fonctionnalités que le serveur de WhatsApp envoie à votre compte, à côté des valeurs par défaut de WhatsApp Web"
 
 msgid "Export server flags as"
-msgstr ""
+msgstr "Exporter les indicateurs du serveur sous"
 
 msgid "Text file (*.txt)|*.txt"
-msgstr ""
+msgstr "Fichier texte (*.txt)|*.txt"
 
 msgid "Server flags exported to {}. {} flags, {} differ from WA Web's defaults, {} unknown to WA Web."
-msgstr ""
+msgstr "Indicateurs du serveur exportés dans {}. {} indicateurs, {} diffèrent des valeurs par défaut de WhatsApp Web, {} inconnus de WhatsApp Web."
 
 msgid "10 items"
-msgstr ""
+msgstr "10 éléments"
 
 msgid "20 items"
-msgstr ""
+msgstr "20 éléments"
 
 msgid "5 items"
-msgstr ""
+msgstr "5 éléments"
 
 msgid "50 items"
-msgstr ""
+msgstr "50 éléments"
 
 msgid "Add Username Key..."
-msgstr ""
+msgstr "Ajouter une clé de nom d'utilisateur..."
 
 msgid "Add a username key so only people who know it can message you by your username. Add one now?"
-msgstr ""
+msgstr "Ajoutez une clé de nom d'utilisateur pour que seules les personnes qui la connaissent puissent vous écrire grâce à votre nom d'utilisateur. En ajouter une maintenant ?"
 
 msgid "Afghanistan"
-msgstr ""
+msgstr "Afghanistan"
 
 msgid "Albania"
-msgstr ""
+msgstr "Albanie"
 
 msgid "Algeria"
-msgstr ""
+msgstr "Algérie"
 
 msgid "American Samoa"
-msgstr ""
+msgstr "Samoa américaines"
 
 msgid "Andorra"
-msgstr ""
+msgstr "Andorre"
 
 msgid "Angola"
-msgstr ""
+msgstr "Angola"
 
 msgid "Anguilla"
-msgstr ""
+msgstr "Anguilla"
 
 msgid "Antigua & Barbuda"
-msgstr ""
+msgstr "Antigua-et-Barbuda"
 
 msgid "Antigua and Barbuda"
-msgstr ""
+msgstr "Antigua-et-Barbuda"
 
 msgid "Are you sure you want to remove your username key? Anyone who has your username will be able to message you."
-msgstr ""
+msgstr "Voulez-vous vraiment supprimer votre clé de nom d'utilisateur ? Toute personne qui connaît votre nom d'utilisateur pourra vous écrire."
 
 msgid "Argentina"
-msgstr ""
+msgstr "Argentine"
 
 msgid "Armenia"
-msgstr ""
+msgstr "Arménie"
 
 msgid "Aruba"
-msgstr ""
+msgstr "Aruba"
 
 msgid "Ascension Island"
-msgstr ""
+msgstr "Île de l'Ascension"
 
 msgid "Australia"
-msgstr ""
+msgstr "Australie"
 
 msgid "Austria"
-msgstr ""
+msgstr "Autriche"
 
 msgid "Azerbaijan"
-msgstr ""
+msgstr "Azerbaïdjan"
 
 msgid "Bahamas"
-msgstr ""
+msgstr "Bahamas"
 
 msgid "Bahrain"
-msgstr ""
+msgstr "Bahreïn"
 
 msgid "Bangladesh"
-msgstr ""
+msgstr "Bangladesh"
 
 msgid "Barbados"
-msgstr ""
+msgstr "Barbade"
 
 msgid "Belarus"
-msgstr ""
+msgstr "Biélorussie"
 
 msgid "Belgium"
-msgstr ""
+msgstr "Belgique"
 
 msgid "Belize"
-msgstr ""
+msgstr "Belize"
 
 msgid "Benin"
-msgstr ""
+msgstr "Bénin"
 
 msgid "Bermuda"
-msgstr ""
+msgstr "Bermudes"
 
 msgid "Bhutan"
-msgstr ""
+msgstr "Bhoutan"
 
 msgid "Bolivia"
-msgstr ""
+msgstr "Bolivie"
 
 msgid "Bosnia & Herzegovina"
-msgstr ""
+msgstr "Bosnie-Herzégovine"
 
 msgid "Bosnia and Herzegovina"
-msgstr ""
+msgstr "Bosnie-Herzégovine"
 
 msgid "Botswana"
-msgstr ""
+msgstr "Botswana"
 
 msgid "Brazil"
-msgstr ""
+msgstr "Brésil"
 
 msgid "British Indian Ocean Territory"
-msgstr ""
+msgstr "Territoire britannique de l'océan Indien"
 
 msgid "British Virgin Islands"
-msgstr ""
+msgstr "Îles Vierges britanniques"
 
 msgid "Brunei"
-msgstr ""
+msgstr "Brunei"
 
 msgid "Bulgaria"
-msgstr ""
+msgstr "Bulgarie"
 
 msgid "Burkina Faso"
-msgstr ""
+msgstr "Burkina Faso"
 
 msgid "Burundi"
-msgstr ""
+msgstr "Burundi"
 
 msgid "Cambodia"
-msgstr ""
+msgstr "Cambodge"
 
 msgid "Cameroon"
-msgstr ""
+msgstr "Cameroun"
 
 msgid "Canada"
-msgstr ""
+msgstr "Canada"
 
 msgid "Cape Verde"
-msgstr ""
+msgstr "Cap-Vert"
 
 msgid "Caribbean Netherlands"
-msgstr ""
+msgstr "Pays-Bas caribéens"
 
 msgid "Cayman Islands"
-msgstr ""
+msgstr "Îles Caïmans"
 
 msgid "Central African Republic"
-msgstr ""
+msgstr "République centrafricaine"
 
 msgid "Chad"
-msgstr ""
+msgstr "Tchad"
 
 msgid "Change Username"
-msgstr ""
+msgstr "Modifier le nom d'utilisateur"
 
 msgid "Change Username Key..."
-msgstr ""
+msgstr "Modifier la clé de nom d'utilisateur..."
 
 msgid "Change Username..."
-msgstr ""
+msgstr "Modifier le nom d'utilisateur..."
 
 msgid "Chile"
-msgstr ""
+msgstr "Chili"
 
 msgid "China"
-msgstr ""
+msgstr "Chine"
 
 msgid "Choose a username with at least one letter."
-msgstr ""
+msgstr "Choisissez un nom d'utilisateur contenant au moins une lettre."
 
 msgid "Christmas Island"
-msgstr ""
+msgstr "Île Christmas"
 
 msgid "Cocos (Keeling) Islands"
-msgstr ""
+msgstr "Îles Cocos (Keeling)"
 
 msgid "Colombia"
-msgstr ""
+msgstr "Colombie"
 
 msgid "Comoros"
-msgstr ""
+msgstr "Comores"
 
 msgid "Congo - Brazzaville"
-msgstr ""
+msgstr "Congo-Brazzaville"
 
 msgid "Congo - Kinshasa"
-msgstr ""
+msgstr "Congo-Kinshasa"
 
 msgid "Contact me by username: Everyone. People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Me contacter par nom d'utilisateur : tout le monde. Les personnes qui n'ont pas enregistré votre numéro verront votre nom d'utilisateur."
 
 msgid "Contact me by username: People who know my key. Contacts, people who know your phone number and people you're already talking to won't need your key."
-msgstr ""
+msgstr "Me contacter par nom d'utilisateur : les personnes qui connaissent ma clé. Vos contacts, les personnes qui connaissent votre numéro de téléphone et celles avec qui vous discutez déjà n'auront pas besoin de votre clé."
 
 msgid "Cook Islands"
-msgstr ""
+msgstr "Îles Cook"
 
 msgid "Costa Rica"
-msgstr ""
+msgstr "Costa Rica"
 
 msgid "Couldn't add {}: WhatsApp didn't let this call reach them."
-msgstr ""
+msgstr "Impossible d'ajouter {} : WhatsApp n'a pas laissé cet appel lui parvenir."
 
 msgid "Couldn't change that privacy setting on WhatsApp."
-msgstr ""
+msgstr "Impossible de modifier ce paramètre de confidentialité sur WhatsApp."
 
 msgid "Couldn't change the group photo: {}"
-msgstr ""
+msgstr "Impossible de modifier la photo du groupe : {}"
 
 msgid "Couldn't check this username. Try again."
-msgstr ""
+msgstr "Impossible de vérifier ce nom d'utilisateur. Réessayez."
 
 msgid "Couldn't find message"
-msgstr ""
+msgstr "Message introuvable"
 
 msgid "Create Username"
-msgstr ""
+msgstr "Créer un nom d'utilisateur"
 
 msgid "Create Username..."
-msgstr ""
+msgstr "Créer un nom d'utilisateur..."
 
 msgid "Create a username for phone number privacy. People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Créez un nom d'utilisateur pour protéger votre numéro de téléphone. Les personnes qui n'ont pas enregistré votre numéro verront votre nom d'utilisateur."
 
 msgid "Croatia"
-msgstr ""
+msgstr "Croatie"
 
 msgid "Cuba"
-msgstr ""
+msgstr "Cuba"
 
 msgid "Curaçao"
-msgstr ""
+msgstr "Curaçao"
 
 msgid "Cyprus"
-msgstr ""
+msgstr "Chypre"
 
 msgid "Czechia"
-msgstr ""
+msgstr "Tchéquie"
 
 msgid "Côte d’Ivoire"
-msgstr ""
+msgstr "Côte d’Ivoire"
 
 msgid "Delete @{}? People who don't have your phone number saved won't be able to find you by it, and your username key will be removed too. Someone else may take this username."
-msgstr ""
+msgstr "Supprimer @{} ? Les personnes qui n'ont pas enregistré votre numéro de téléphone ne pourront plus vous trouver avec, et votre clé de nom d'utilisateur sera aussi supprimée. Quelqu'un d'autre pourra prendre ce nom d'utilisateur."
 
 msgid "Delete Username"
-msgstr ""
+msgstr "Supprimer le nom d'utilisateur"
 
 msgid "Delete Username..."
-msgstr ""
+msgstr "Supprimer le nom d'utilisateur..."
 
 msgid "Denmark"
-msgstr ""
+msgstr "Danemark"
 
 msgid "Djibouti"
-msgstr ""
+msgstr "Djibouti"
 
 msgid "Dominica"
-msgstr ""
+msgstr "Dominique"
 
 msgid "Dominican Republic"
-msgstr ""
+msgstr "République dominicaine"
 
 msgid "Ecuador"
-msgstr ""
+msgstr "Équateur"
 
 msgid "Egypt"
-msgstr ""
+msgstr "Égypte"
 
 msgid "El Salvador"
-msgstr ""
+msgstr "Salvador"
 
 msgid "Enter @{}'s username key:"
-msgstr ""
+msgstr "Saisissez la clé de nom d'utilisateur de @{} :"
 
 msgid "Equatorial Guinea"
-msgstr ""
+msgstr "Guinée équatoriale"
 
 msgid "Eritrea"
-msgstr ""
+msgstr "Érythrée"
 
 msgid "Estonia"
-msgstr ""
+msgstr "Estonie"
 
 msgid "Eswatini"
-msgstr ""
+msgstr "Eswatini"
 
 msgid "Ethiopia"
-msgstr ""
+msgstr "Éthiopie"
 
 msgid "Falkland Islands"
-msgstr ""
+msgstr "Îles Malouines"
 
 msgid "Faroe Islands"
-msgstr ""
+msgstr "Îles Féroé"
 
 msgid "Fiji"
-msgstr ""
+msgstr "Fidji"
 
 msgid "Finland"
-msgstr ""
+msgstr "Finlande"
 
 msgid "France"
-msgstr ""
+msgstr "France"
 
 msgid "French Guiana"
-msgstr ""
+msgstr "Guyane française"
 
 msgid "French Polynesia"
-msgstr ""
+msgstr "Polynésie française"
 
 msgid "Gabon"
-msgstr ""
+msgstr "Gabon"
 
 msgid "Gambia"
-msgstr ""
+msgstr "Gambie"
 
 msgid "Georgia"
-msgstr ""
+msgstr "Géorgie"
 
 msgid "Germany"
-msgstr ""
+msgstr "Allemagne"
 
 msgid "Ghana"
-msgstr ""
+msgstr "Ghana"
 
 msgid "Gibraltar"
-msgstr ""
+msgstr "Gibraltar"
 
 msgid "Greece"
-msgstr ""
+msgstr "Grèce"
 
 msgid "Greenland"
-msgstr ""
+msgstr "Groenland"
 
 msgid "Grenada"
-msgstr ""
+msgstr "Grenade"
 
 msgid "Guadeloupe"
-msgstr ""
+msgstr "Guadeloupe"
 
 msgid "Guam"
-msgstr ""
+msgstr "Guam"
 
 msgid "Guatemala"
-msgstr ""
+msgstr "Guatemala"
 
 msgid "Guernsey"
-msgstr ""
+msgstr "Guernesey"
 
 msgid "Guinea"
-msgstr ""
+msgstr "Guinée"
 
 msgid "Guinea-Bissau"
-msgstr ""
+msgstr "Guinée-Bissau"
 
 msgid "Guyana"
-msgstr ""
+msgstr "Guyana"
 
 msgid "Haiti"
-msgstr ""
+msgstr "Haïti"
 
 msgid "Honduras"
-msgstr ""
+msgstr "Honduras"
 
 msgid "Hong Kong SAR China"
-msgstr ""
+msgstr "Hong Kong (R.A.S. Chine)"
 
 msgid "Hungary"
-msgstr ""
+msgstr "Hongrie"
 
 msgid "Iceland"
-msgstr ""
+msgstr "Islande"
 
 msgid "India"
-msgstr ""
+msgstr "Inde"
 
 msgid "Indonesia"
-msgstr ""
+msgstr "Indonésie"
 
 msgid "Iran"
-msgstr ""
+msgstr "Iran"
 
 msgid "Iraq"
-msgstr ""
+msgstr "Irak"
 
 msgid "Ireland"
-msgstr ""
+msgstr "Irlande"
 
 msgid "Isle of Man"
-msgstr ""
+msgstr "Île de Man"
 
 msgid "Israel"
-msgstr ""
+msgstr "Israël"
 
 msgid "Italy"
-msgstr ""
+msgstr "Italie"
 
 msgid "Jamaica"
-msgstr ""
+msgstr "Jamaïque"
 
 msgid "Japan"
-msgstr ""
+msgstr "Japon"
 
 msgid "Jersey"
-msgstr ""
+msgstr "Jersey"
 
 msgid "Jordan"
-msgstr ""
+msgstr "Jordanie"
 
 msgid "Kazakhstan"
-msgstr ""
+msgstr "Kazakhstan"
 
 msgid "Kenya"
-msgstr ""
+msgstr "Kenya"
 
 msgid "Kiribati"
-msgstr ""
+msgstr "Kiribati"
 
 msgid "Kosovo"
-msgstr ""
+msgstr "Kosovo"
 
 msgid "Kuwait"
-msgstr ""
+msgstr "Koweït"
 
 msgid "Kyrgyzstan"
-msgstr ""
+msgstr "Kirghizistan"
 
 msgid "Laos"
-msgstr ""
+msgstr "Laos"
 
 msgid "Latvia"
-msgstr ""
+msgstr "Lettonie"
 
 msgid "Lebanon"
-msgstr ""
+msgstr "Liban"
 
 msgid "Lesotho"
-msgstr ""
+msgstr "Lesotho"
 
 msgid "Liberia"
-msgstr ""
+msgstr "Libéria"
 
 msgid "Libya"
-msgstr ""
+msgstr "Libye"
 
 msgid "Liechtenstein"
-msgstr ""
+msgstr "Liechtenstein"
 
 msgid "Lithuania"
-msgstr ""
+msgstr "Lituanie"
 
 msgid "Luxembourg"
-msgstr ""
+msgstr "Luxembourg"
 
 msgid "Macao SAR China"
-msgstr ""
+msgstr "Macao (R.A.S. Chine)"
 
 msgid "Madagascar"
-msgstr ""
+msgstr "Madagascar"
 
 msgid "Malawi"
-msgstr ""
+msgstr "Malawi"
 
 msgid "Malaysia"
-msgstr ""
+msgstr "Malaisie"
 
 msgid "Maldives"
-msgstr ""
+msgstr "Maldives"
 
 msgid "Mali"
-msgstr ""
+msgstr "Mali"
 
 msgid "Malta"
-msgstr ""
+msgstr "Malte"
 
 msgid "Marshall Islands"
-msgstr ""
+msgstr "Îles Marshall"
 
 msgid "Martinique"
-msgstr ""
+msgstr "Martinique"
 
 msgid "Mauritania"
-msgstr ""
+msgstr "Mauritanie"
 
 msgid "Mauritius"
-msgstr ""
+msgstr "Maurice"
 
 msgid "Mayotte"
-msgstr ""
+msgstr "Mayotte"
 
 msgid "Messages you receive in this chat will be read aloud."
-msgstr ""
+msgstr "Les messages que vous recevez dans cette discussion seront lus à voix haute."
 
 msgid "Messages you send and receive in this chat will be read aloud."
-msgstr ""
+msgstr "Les messages que vous envoyez et recevez dans cette discussion seront lus à voix haute."
 
 msgid "Mexico"
-msgstr ""
+msgstr "Mexique"
 
 msgid "Micronesia"
-msgstr ""
+msgstr "Micronésie"
 
 msgid "Moldova"
-msgstr ""
+msgstr "Moldavie"
 
 msgid "Monaco"
-msgstr ""
+msgstr "Monaco"
 
 msgid "Mongolia"
-msgstr ""
+msgstr "Mongolie"
 
 msgid "Montenegro"
-msgstr ""
+msgstr "Monténégro"
 
 msgid "Montserrat"
-msgstr ""
+msgstr "Montserrat"
 
 msgid "Morocco"
-msgstr ""
+msgstr "Maroc"
 
 msgid "Mozambique"
-msgstr ""
+msgstr "Mozambique"
 
 msgid "Myanmar (Burma)"
-msgstr ""
+msgstr "Myanmar (Birmanie)"
 
 msgid "Namibia"
-msgstr ""
+msgstr "Namibie"
 
 msgid "Nauru"
-msgstr ""
+msgstr "Nauru"
 
 msgid "Nepal"
-msgstr ""
+msgstr "Népal"
 
 msgid "Netherlands"
-msgstr ""
+msgstr "Pays-Bas"
 
 msgid "New Caledonia"
-msgstr ""
+msgstr "Nouvelle-Calédonie"
 
 msgid "New Zealand"
-msgstr ""
+msgstr "Nouvelle-Zélande"
 
 msgid "Nicaragua"
-msgstr ""
+msgstr "Nicaragua"
 
 msgid "Niger"
-msgstr ""
+msgstr "Niger"
 
 msgid "Nigeria"
-msgstr ""
+msgstr "Nigeria"
 
 msgid "Niue"
-msgstr ""
+msgstr "Niue"
 
 msgid "No chat is open."
-msgstr ""
+msgstr "Aucune discussion n'est ouverte."
 
 msgid "No message there."
-msgstr ""
+msgstr "Aucun message à cet endroit."
 
 msgid "Norfolk Island"
-msgstr ""
+msgstr "Île Norfolk"
 
 msgid "North Korea"
-msgstr ""
+msgstr "Corée du Nord"
 
 msgid "North Macedonia"
-msgstr ""
+msgstr "Macédoine du Nord"
 
 msgid "Northern Mariana Islands"
-msgstr ""
+msgstr "Îles Mariannes du Nord"
 
 msgid "Norway"
-msgstr ""
+msgstr "Norvège"
 
 msgid "Oman"
-msgstr ""
+msgstr "Oman"
 
 msgid "One screen"
-msgstr ""
+msgstr "Un écran"
 
 msgid "Page Up and Page Down in the chat list and message list move by"
-msgstr ""
+msgstr "Page précédente et Page suivante dans la liste des discussions et la liste des messages se déplacent de"
 
 msgid "Pakistan"
-msgstr ""
+msgstr "Pakistan"
 
 msgid "Palau"
-msgstr ""
+msgstr "Palaos"
 
 msgid "Palestinian Territories"
-msgstr ""
+msgstr "Territoires palestiniens"
 
 msgid "Panama"
-msgstr ""
+msgstr "Panama"
 
 msgid "Papua New Guinea"
-msgstr ""
+msgstr "Papouasie-Nouvelle-Guinée"
 
 msgid "Paraguay"
-msgstr ""
+msgstr "Paraguay"
 
 msgid "People can find you with @{}:<key>."
-msgstr ""
+msgstr "On peut vous trouver avec @{}:<clé>."
 
 msgid "People in your conversations will see your new username after you change it."
-msgstr ""
+msgstr "Les personnes de vos conversations verront votre nouveau nom d'utilisateur une fois que vous l'aurez modifié."
 
 msgid "People who don't have your number saved will see your username."
-msgstr ""
+msgstr "Les personnes qui n'ont pas enregistré votre numéro verront votre nom d'utilisateur."
 
 msgid "People will be able to find you with this username."
-msgstr ""
+msgstr "On pourra vous trouver avec ce nom d'utilisateur."
 
 msgid "Peru"
-msgstr ""
+msgstr "Pérou"
 
 msgid "Philippines"
-msgstr ""
+msgstr "Philippines"
 
 msgid "Poland"
-msgstr ""
+msgstr "Pologne"
 
 msgid "Portugal"
-msgstr ""
+msgstr "Portugal"
 
 msgid "Press Enter to type their username key"
-msgstr ""
+msgstr "Appuyez sur Entrée pour saisir sa clé de nom d'utilisateur"
 
 msgid "Puerto Rico"
-msgstr ""
+msgstr "Porto Rico"
 
 msgid "Qatar"
-msgstr ""
+msgstr "Qatar"
 
 msgid "Read 10th newest message"
-msgstr ""
+msgstr "Lire le 10e message le plus récent"
 
 msgid "Read 2nd newest message"
-msgstr ""
+msgstr "Lire le 2e message le plus récent"
 
 msgid "Read 3rd newest message"
-msgstr ""
+msgstr "Lire le 3e message le plus récent"
 
 msgid "Read 4th newest message"
-msgstr ""
+msgstr "Lire le 4e message le plus récent"
 
 msgid "Read 5th newest message"
-msgstr ""
+msgstr "Lire le 5e message le plus récent"
 
 msgid "Read 6th newest message"
-msgstr ""
+msgstr "Lire le 6e message le plus récent"
 
 msgid "Read 7th newest message"
-msgstr ""
+msgstr "Lire le 7e message le plus récent"
 
 msgid "Read 8th newest message"
-msgstr ""
+msgstr "Lire le 8e message le plus récent"
 
 msgid "Read 9th newest message"
-msgstr ""
+msgstr "Lire le 9e message le plus récent"
 
 msgid "Read newest message"
-msgstr ""
+msgstr "Lire le message le plus récent"
 
 msgid "Remove Key"
-msgstr ""
+msgstr "Supprimer la clé"
 
 msgid "Remove Username Key"
-msgstr ""
+msgstr "Supprimer la clé de nom d'utilisateur"
 
 msgid "Remove Username Key..."
-msgstr ""
+msgstr "Supprimer la clé de nom d'utilisateur..."
 
 msgid "Reply privatel&y"
-msgstr ""
+msgstr "Répondre en &privé"
 
 msgid "Reply to this message in a chat with its sender"
-msgstr ""
+msgstr "Répondre à ce message dans une discussion avec son expéditeur"
 
 msgid "Replying privately to {}: {}. Type your reply and press Enter."
-msgstr ""
+msgstr "Réponse privée à {} : {}. Saisissez votre réponse et appuyez sur Entrée."
 
 msgid "Reserved Username"
-msgstr ""
+msgstr "Nom d'utilisateur réservé"
 
 msgid "Romania"
-msgstr ""
+msgstr "Roumanie"
 
 msgid "Russia"
-msgstr ""
+msgstr "Russie"
 
 msgid "Rwanda"
-msgstr ""
+msgstr "Rwanda"
 
 msgid "Réunion"
-msgstr ""
+msgstr "La Réunion"
 
 msgid "Samoa"
-msgstr ""
+msgstr "Samoa"
 
 msgid "San Marino"
-msgstr ""
+msgstr "Saint-Marin"
 
 msgid "Saudi Arabia"
-msgstr ""
+msgstr "Arabie saoudite"
 
 msgid "Save Key"
-msgstr ""
+msgstr "Enregistrer la clé"
 
 msgid "Search name, number or @username"
-msgstr ""
+msgstr "Rechercher un nom, un numéro ou un @nom d'utilisateur"
 
 msgid "Search name, number or username"
-msgstr ""
+msgstr "Rechercher un nom, un numéro ou un nom d'utilisateur"
 
 msgid "See this group's info, members and settings"
-msgstr ""
+msgstr "Voir les infos, les membres et les paramètres de ce groupe"
 
 msgid "See you soon!"
-msgstr ""
+msgstr "À bientôt !"
 
 msgid "Senegal"
-msgstr ""
+msgstr "Sénégal"
 
 msgid "Serbia"
-msgstr ""
+msgstr "Serbie"
 
 msgid "Seychelles"
-msgstr ""
+msgstr "Seychelles"
 
 msgid "Sierra Leone"
-msgstr ""
+msgstr "Sierra Leone"
 
 msgid "Singapore"
-msgstr ""
+msgstr "Singapour"
 
 msgid "Sint Maarten"
-msgstr ""
+msgstr "Saint-Martin (partie néerlandaise)"
 
 msgid "Slovakia"
-msgstr ""
+msgstr "Slovaquie"
 
 msgid "Slovenia"
-msgstr ""
+msgstr "Slovénie"
 
 msgid "Solomon Islands"
-msgstr ""
+msgstr "Îles Salomon"
 
 msgid "Somalia"
-msgstr ""
+msgstr "Somalie"
 
 msgid "Sound files (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|All files (*.*)|*.*"
-msgstr ""
+msgstr "Fichiers son (*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac)|*.wav;*.mp3;*.ogg;*.opus;*.m4a;*.aac;*.wma;*.flac|Tous les fichiers (*.*)|*.*"
 
 msgid "South Africa"
-msgstr ""
+msgstr "Afrique du Sud"
 
 msgid "South Korea"
-msgstr ""
+msgstr "Corée du Sud"
 
 msgid "South Sudan"
-msgstr ""
+msgstr "Soudan du Sud"
 
 msgid "Spain"
-msgstr ""
+msgstr "Espagne"
 
 msgid "Sri Lanka"
-msgstr ""
+msgstr "Sri Lanka"
 
 msgid "St. Barthélemy"
-msgstr ""
+msgstr "Saint-Barthélemy"
 
 msgid "St. Helena"
-msgstr ""
+msgstr "Sainte-Hélène"
 
 msgid "St. Kitts & Nevis"
-msgstr ""
+msgstr "Saint-Christophe-et-Niévès"
 
 msgid "St. Kitts and Nevis"
-msgstr ""
+msgstr "Saint-Christophe-et-Niévès"
 
 msgid "St. Lucia"
-msgstr ""
+msgstr "Sainte-Lucie"
 
 msgid "St. Martin"
-msgstr ""
+msgstr "Saint-Martin"
 
 msgid "St. Pierre & Miquelon"
-msgstr ""
+msgstr "Saint-Pierre-et-Miquelon"
 
 msgid "St. Pierre and Miquelon"
-msgstr ""
+msgstr "Saint-Pierre-et-Miquelon"
 
 msgid "St. Vincent & Grenadines"
-msgstr ""
+msgstr "Saint-Vincent-et-les-Grenadines"
 
 msgid "St. Vincent and Grenadines"
-msgstr ""
+msgstr "Saint-Vincent-et-les-Grenadines"
 
 msgid "Sudan"
-msgstr ""
+msgstr "Soudan"
 
 msgid "Suggest a Different Key"
-msgstr ""
+msgstr "Proposer une autre clé"
 
 msgid "Suriname"
-msgstr ""
+msgstr "Suriname"
 
 msgid "Svalbard & Jan Mayen"
-msgstr ""
+msgstr "Svalbard et Jan Mayen"
 
 msgid "Svalbard and Jan Mayen"
-msgstr ""
+msgstr "Svalbard et Jan Mayen"
 
 msgid "Sweden"
-msgstr ""
+msgstr "Suède"
 
 msgid "Switzerland"
-msgstr ""
+msgstr "Suisse"
 
 msgid "Syria"
-msgstr ""
+msgstr "Syrie"
 
 msgid "São Tomé & Príncipe"
-msgstr ""
+msgstr "Sao Tomé-et-Principe"
 
 msgid "São Tomé and Príncipe"
-msgstr ""
+msgstr "Sao Tomé-et-Principe"
 
 msgid "Taiwan"
-msgstr ""
+msgstr "Taïwan"
 
 msgid "Tajikistan"
-msgstr ""
+msgstr "Tadjikistan"
 
 msgid "Tanzania"
-msgstr ""
+msgstr "Tanzanie"
 
 msgid "Thailand"
-msgstr ""
+msgstr "Thaïlande"
 
 msgid "The newest messages aren't loaded. Press End in the message list first."
-msgstr ""
+msgstr "Les messages les plus récents ne sont pas chargés. Appuyez d'abord sur Fin dans la liste des messages."
 
 msgid "This account can't be reached with their key right now. Please try again later or contact them by phone number."
-msgstr ""
+msgstr "Ce compte ne peut pas être joint avec sa clé pour le moment. Réessayez plus tard ou contactez cette personne par son numéro de téléphone."
 
 msgid "This key is meant to be shared along with your username."
-msgstr ""
+msgstr "Cette clé est destinée à être partagée avec votre nom d'utilisateur."
 
 msgid "This username is available."
-msgstr ""
+msgstr "Ce nom d'utilisateur est disponible."
 
 msgid "This username is not available."
-msgstr ""
+msgstr "Ce nom d'utilisateur n'est pas disponible."
 
 msgid "This username is not on WhatsApp."
-msgstr ""
+msgstr "Ce nom d'utilisateur n'est pas sur WhatsApp."
 
 msgid "Timor-Leste"
-msgstr ""
+msgstr "Timor oriental"
 
 msgid "Togo"
-msgstr ""
+msgstr "Togo"
 
 msgid "Tokelau"
-msgstr ""
+msgstr "Tokelau"
 
 msgid "Tonga"
-msgstr ""
+msgstr "Tonga"
 
 msgid "Too many attempts. Try again later."
-msgstr ""
+msgstr "Trop de tentatives. Réessayez plus tard."
 
 msgid "Trinidad & Tobago"
-msgstr ""
+msgstr "Trinité-et-Tobago"
 
 msgid "Trinidad and Tobago"
-msgstr ""
+msgstr "Trinité-et-Tobago"
 
 msgid "Tunisia"
-msgstr ""
+msgstr "Tunisie"
 
 msgid "Turkey"
-msgstr ""
+msgstr "Turquie"
 
 msgid "Turkmenistan"
-msgstr ""
+msgstr "Turkménistan"
 
 msgid "Turks & Caicos Islands"
-msgstr ""
+msgstr "Îles Turques-et-Caïques"
 
 msgid "Turks and Caicos Islands"
-msgstr ""
+msgstr "Îles Turques-et-Caïques"
 
 msgid "Tuvalu"
-msgstr ""
+msgstr "Tuvalu"
 
 msgid "U.S. Virgin Islands"
-msgstr ""
+msgstr "Îles Vierges des États-Unis"
 
 msgid "Uganda"
-msgstr ""
+msgstr "Ouganda"
 
 msgid "Ukraine"
-msgstr ""
+msgstr "Ukraine"
 
 msgid "United Arab Emirates"
-msgstr ""
+msgstr "Émirats arabes unis"
 
 msgid "United Kingdom"
-msgstr ""
+msgstr "Royaume-Uni"
 
 msgid "United States"
-msgstr ""
+msgstr "États-Unis"
 
 msgid "Uruguay"
-msgstr ""
+msgstr "Uruguay"
 
 msgid "Use between {} characters for your username."
-msgstr ""
+msgstr "Votre nom d'utilisateur doit contenir entre {} caractères."
 
 msgid "Username"
-msgstr ""
+msgstr "Nom d'utilisateur"
 
 msgid "Username Key"
-msgstr ""
+msgstr "Clé de nom d'utilisateur"
 
 msgid "Username deleted"
-msgstr ""
+msgstr "Nom d'utilisateur supprimé"
 
 msgid "Username key"
-msgstr ""
+msgstr "Clé de nom d'utilisateur"
 
 msgid "Username key added"
-msgstr ""
+msgstr "Clé de nom d'utilisateur ajoutée"
 
 msgid "Username key changed"
-msgstr ""
+msgstr "Clé de nom d'utilisateur modifiée"
 
 msgid "Username key removed"
-msgstr ""
+msgstr "Clé de nom d'utilisateur supprimée"
 
 msgid "Username saved"
-msgstr ""
+msgstr "Nom d'utilisateur enregistré"
 
 msgid "Usernames"
-msgstr ""
+msgstr "Noms d'utilisateur"
 
 msgid "Usernames are coming soon. We'll let you know when yours is ready to use."
-msgstr ""
+msgstr "Les noms d'utilisateur arrivent bientôt. Nous vous préviendrons quand le vôtre sera prêt."
 
 msgid "Usernames can only have a-z, 0-9, periods and underscores."
-msgstr ""
+msgstr "Les noms d'utilisateur ne peuvent contenir que a-z, 0-9, des points et des tirets bas."
 
 msgid "Usernames can't end with a domain."
-msgstr ""
+msgstr "Les noms d'utilisateur ne peuvent pas se terminer par un nom de domaine."
 
 msgid "Usernames can't start or end with a period or have 2 periods in a row."
-msgstr ""
+msgstr "Les noms d'utilisateur ne peuvent pas commencer ni se terminer par un point, ni contenir deux points à la suite."
 
 msgid "Usernames can't start with www."
-msgstr ""
+msgstr "Les noms d'utilisateur ne peuvent pas commencer par www."
 
 msgid "Uzbekistan"
-msgstr ""
+msgstr "Ouzbékistan"
 
 msgid "Vanuatu"
-msgstr ""
+msgstr "Vanuatu"
 
 msgid "Vatican City"
-msgstr ""
+msgstr "Vatican"
 
 msgid "Venezuela"
-msgstr ""
+msgstr "Venezuela"
 
 msgid "Vietnam"
-msgstr ""
+msgstr "Viêt Nam"
 
 msgid "Wallis & Futuna"
-msgstr ""
+msgstr "Wallis-et-Futuna"
 
 msgid "Wallis and Futuna"
-msgstr ""
+msgstr "Wallis-et-Futuna"
 
 msgid "We couldn't complete your request."
-msgstr ""
+msgstr "Impossible de traiter votre demande."
 
 msgid "WhatsApp doesn't allow Nobody for Groups privacy."
-msgstr ""
+msgstr "WhatsApp n'autorise pas Personne pour la confidentialité des groupes."
 
 msgid "Wrong key entered. Try again."
-msgstr ""
+msgstr "Clé incorrecte. Réessayez."
 
 msgid "Yemen"
-msgstr ""
+msgstr "Yémen"
 
 msgid "You can edit your username and key on your primary phone."
-msgstr ""
+msgstr "Vous pouvez modifier votre nom d'utilisateur et votre clé sur votre téléphone principal."
 
 msgid "You can't make changes to your username right now. Try again later."
-msgstr ""
+msgstr "Vous ne pouvez pas modifier votre nom d'utilisateur pour le moment. Réessayez plus tard."
 
 msgid "You changed your username to @{}."
-msgstr ""
+msgstr "Vous avez changé votre nom d'utilisateur en @{}."
 
 msgid "Your username is now @{}."
-msgstr ""
+msgstr "Votre nom d'utilisateur est maintenant @{}."
 
 msgid "Zambia"
-msgstr ""
+msgstr "Zambie"
 
 msgid "Zimbabwe"
-msgstr ""
+msgstr "Zimbabwe"
 
 msgid "{} changed their username to @{}"
-msgstr ""
+msgstr "{} a changé son nom d'utilisateur en @{}"
 
 msgid "{} deleted their username"
-msgstr ""
+msgstr "{} a supprimé son nom d'utilisateur"
 
 msgid "{} needs a username key"
-msgstr ""
+msgstr "{} nécessite une clé de nom d'utilisateur"
 
 msgid "{} needs a username key. Start a new chat to enter it."
-msgstr ""
+msgstr "{} nécessite une clé de nom d'utilisateur. Démarrez une nouvelle discussion pour la saisir."
 
 msgid "{} set the username @{}"
-msgstr ""
+msgstr "{} a défini le nom d'utilisateur @{}"
 
 msgid "Åland Islands"
-msgstr ""
+msgstr "Îles Åland"
 
 msgid "&Ends:"
-msgstr ""
+msgstr "&Fin :"
 
 msgid "Also send {} the group's recent messages?"
-msgstr ""
+msgstr "Envoyer aussi à {} les messages récents du groupe ?"
 
 msgid "Change this poll's question for everyone"
-msgstr ""
+msgstr "Modifier la question de ce sondage pour tout le monde"
 
 msgid "Couldn't download the sticker's sound."
-msgstr ""
+msgstr "Impossible de télécharger le son du sticker."
 
 msgid "Couldn't play the sticker's sound."
-msgstr ""
+msgstr "Impossible de lire le son du sticker."
 
 msgid "Don't end"
-msgstr ""
+msgstr "Ne pas terminer"
 
 msgid "Edit poll &question..."
-msgstr ""
+msgstr "Modifier la &question du sondage..."
 
 msgid "Edit poll question"
-msgstr ""
+msgstr "Modifier la question du sondage"
 
 msgid "Everyone (@all)"
-msgstr ""
+msgstr "Tout le monde (@all)"
 
 msgid "Hide voter names"
-msgstr ""
+msgstr "Masquer le nom des votants"
 
 msgid "In 1 hour"
-msgstr ""
+msgstr "Dans 1 heure"
 
 msgid "In 24 hours"
-msgstr ""
+msgstr "Dans 24 heures"
 
 msgid "In 3 days"
-msgstr ""
+msgstr "Dans 3 jours"
 
 msgid "In 7 days"
-msgstr ""
+msgstr "Dans 7 jours"
 
 msgid "In 8 hours"
-msgstr ""
+msgstr "Dans 8 heures"
 
 msgid "Message history"
-msgstr ""
+msgstr "Historique des messages"
 
 msgid "Music"
-msgstr ""
+msgstr "Musique"
 
 msgid "Mute @a&ll mentions"
-msgstr ""
+msgstr "Mettre en sourdine les mentions @a&ll"
 
 msgid "Never expires"
-msgstr ""
+msgstr "N'expire jamais"
 
 msgid "New question:"
-msgstr ""
+msgstr "Nouvelle question :"
 
 msgid "Not now"
-msgstr ""
+msgstr "Pas maintenant"
 
 msgid "Only text can be scheduled on this account."
-msgstr ""
+msgstr "Seul du texte peut être programmé sur ce compte."
 
 msgid "Only the person who made a poll can edit it."
-msgstr ""
+msgstr "Seule la personne qui a créé un sondage peut le modifier."
 
 msgid "Play &sound"
-msgstr ""
+msgstr "&Jouer le son"
 
 msgid "Play this sound sticker's sound"
-msgstr ""
+msgstr "Jouer le son de ce sticker sonore"
 
 msgid "Polls can only be edited for 15 minutes after they're sent."
-msgstr ""
+msgstr "Les sondages ne peuvent être modifiés que pendant 15 minutes après leur envoi."
 
 msgid "Sc&hedule..."
-msgstr ""
+msgstr "Pro&grammer..."
 
 msgid "Schedule photo or video"
-msgstr ""
+msgstr "Programmer une photo ou une vidéo"
 
 msgid "Scheduling..."
-msgstr ""
+msgstr "Programmation..."
 
 msgid "Send history"
-msgstr ""
+msgstr "Envoyer l'historique"
 
 msgid "Sound sticker"
-msgstr ""
+msgstr "Sticker sonore"
 
 msgid "Sound stickers can't be played on this account yet."
-msgstr ""
+msgstr "Les stickers sonores ne peuvent pas encore être lus sur ce compte."
 
 msgid "The poll needs a question."
-msgstr ""
+msgstr "Le sondage nécessite une question."
 
 msgid "The poll question is too long."
-msgstr ""
+msgstr "La question du sondage est trop longue."
 
 msgid "This poll can't be edited here."
-msgstr ""
+msgstr "Ce sondage ne peut pas être modifié ici."
 
 msgid "This poll has ended, so it can't be edited."
-msgstr ""
+msgstr "Ce sondage est terminé, il ne peut donc pas être modifié."
 
 msgid "This poll has ended."
-msgstr ""
+msgstr "Ce sondage est terminé."
 
 msgid "This sticker has no sound."
-msgstr ""
+msgstr "Ce sticker n'a pas de son."
 
 msgid "Unmute @a&ll mentions"
-msgstr ""
+msgstr "Réactiver les mentions @a&ll"
 
 msgid "WhatsApp hasn't turned on editing polls for your account."
-msgstr ""
+msgstr "WhatsApp n'a pas activé la modification des sondages pour votre compte."
 
 msgid "Whether messages that mention everyone with @all still notify you in this muted group"
-msgstr ""
+msgstr "Si les messages qui mentionnent tout le monde avec @all vous avertissent quand même dans ce groupe en sourdine"
 
 msgid "You changed the chat theme"
-msgstr ""
+msgstr "Vous avez modifié le thème de la discussion"
 
 msgid "You reset the chat theme"
-msgstr ""
+msgstr "Vous avez réinitialisé le thème de la discussion"
 
 msgid "{} changed the chat theme"
-msgstr ""
+msgstr "{} a modifié le thème de la discussion"
 
 msgid "{} reset the chat theme"
-msgstr ""
+msgstr "{} a réinitialisé le thème de la discussion"
 
 msgid "&Change emoji..."
-msgstr ""
+msgstr "&Changer l'émoji..."
 
 msgid "&Emojis:"
-msgstr ""
+msgstr "&Émojis :"
 
 msgid "&Filter by reaction:"
-msgstr ""
+msgstr "&Filtrer par réaction :"
 
 msgid "&People:"
-msgstr ""
+msgstr "&Personnes :"
 
 msgid "&Reactions..."
-msgstr ""
+msgstr "&Réactions..."
 
 msgid "&Reactions:"
-msgstr ""
+msgstr "&Réactions :"
 
 msgid "&Remove my reaction"
-msgstr ""
+msgstr "&Retirer ma réaction"
 
 msgid "&Remove reaction"
-msgstr ""
+msgstr "&Retirer la réaction"
 
 msgid "&Reset to defaults"
-msgstr ""
+msgstr "&Rétablir les valeurs par défaut"
 
 msgid "&Search emoji:"
-msgstr ""
+msgstr "&Rechercher un émoji :"
 
 msgid ", and 1 more reaction"
-msgstr ""
+msgstr ", et 1 autre réaction"
 
 msgid ", and {} more reactions"
-msgstr ""
+msgstr ", et {} autres réactions"
 
 msgid ", reactions: {}"
-msgstr ""
+msgstr ", réactions : {}"
 
 msgid "1 matching emoji."
-msgstr ""
+msgstr "1 émoji correspondant."
 
 msgid "1 person reacted with {}"
-msgstr ""
+msgstr "1 personne a réagi avec {}"
 
 msgid "All ({})"
-msgstr ""
+msgstr "Toutes ({})"
 
 msgid "All reactions ({}):"
-msgstr ""
+msgstr "Toutes les réactions ({}) :"
 
 msgid "Always read every person and emoji"
-msgstr ""
+msgstr "Toujours lire chaque personne et chaque émoji"
 
 msgid "Always read summary counts"
-msgstr ""
+msgstr "Toujours lire le décompte résumé"
 
 msgid "Announce incoming reactions in the open chat"
-msgstr ""
+msgstr "Annoncer les réactions reçues dans la discussion ouverte"
 
 msgid "C&hange reaction"
-msgstr ""
+msgstr "C&hanger de réaction"
 
 msgid "C&lear"
-msgstr ""
+msgstr "E&ffacer"
 
 msgid "Can't react to this message."
-msgstr ""
+msgstr "Impossible de réagir à ce message."
 
 msgid "Choose emoji for Ctrl+{}"
-msgstr ""
+msgstr "Choisir l'émoji pour Ctrl+{}"
 
 msgid "Cleared Ctrl+{}."
-msgstr ""
+msgstr "Ctrl+{} effacé."
 
 msgid "Click to reconnect."
-msgstr ""
+msgstr "Cliquez pour vous reconnecter."
 
 msgid "Computer not connected"
-msgstr ""
+msgstr "Ordinateur non connecté"
 
 msgid "Ctrl+1 to Ctrl+0 are on, but all 10 quick reaction keys are empty."
-msgstr ""
+msgstr "Ctrl+1 à Ctrl+0 sont activés, mais les 10 touches de réaction rapide sont vides."
 
 msgid "Ctrl+{} has no quick reaction."
-msgstr ""
+msgstr "Ctrl+{} n'a pas de réaction rapide."
 
 msgid "Ctrl+{} set to {}."
-msgstr ""
+msgstr "Ctrl+{} défini sur {}."
 
 msgid "Ctrl+{}: (empty)"
-msgstr ""
+msgstr "Ctrl+{} : (vide)"
 
 msgid "Ctrl+{}: {}"
-msgstr ""
+msgstr "Ctrl+{} : {}"
 
 msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)"
-msgstr ""
+msgstr "Personnaliser les réactions rapides (Ctrl+1 à Ctrl+0)"
 
 msgid "Customize Quick Reactions (Ctrl+1 to Ctrl+0)..."
-msgstr ""
+msgstr "Personnaliser les réactions rapides (Ctrl+1 à Ctrl+0)..."
 
 msgid "Delete to remove"
-msgstr ""
+msgstr "Suppr pour retirer"
 
 msgid "How reactions are read in chats"
-msgstr ""
+msgstr "Comment les réactions sont lues dans les discussions"
 
 msgid "Link preview:"
-msgstr ""
+msgstr "Aperçu du lien :"
 
 msgid "Link preview: {}Remove"
-msgstr ""
+msgstr "Aperçu du lien : {}Retirer"
 
 msgid "Make sure your computer has an active Internet connection."
-msgstr ""
+msgstr "Vérifiez que votre ordinateur est connecté à Internet."
 
 msgid "No emojis matching \"{}\"."
-msgstr ""
+msgstr "Aucun émoji ne correspond à « {} »."
 
 msgid "No reactions yet."
-msgstr ""
+msgstr "Aucune réaction pour l'instant."
 
 msgid "People:"
-msgstr ""
+msgstr "Personnes :"
 
 msgid "Press Ctrl+1 to Ctrl+0 on a message to react with your quick reactions"
-msgstr ""
+msgstr "Appuyez sur Ctrl+1 à Ctrl+0 sur un message pour réagir avec vos réactions rapides"
 
 msgid "Quick reactions, used with Ctrl+1 to Ctrl+0 on a message:"
-msgstr ""
+msgstr "Réactions rapides, utilisées avec Ctrl+1 à Ctrl+0 sur un message :"
 
 msgid "R&eact"
-msgstr ""
+msgstr "Ré&agir"
 
 msgid "Re&act / Reactions..."
-msgstr ""
+msgstr "Ré&agir..."
 
 msgid "Re&act..."
-msgstr ""
+msgstr "Ré&agir..."
 
 msgid "React to message or see who reacted"
-msgstr ""
+msgstr "Réagir au message ou voir qui a réagi"
 
 msgid "Reaction removed. No reactions remaining."
-msgstr ""
+msgstr "Réaction retirée. Il ne reste aucune réaction."
 
 msgid "Reset quick reaction keys to defaults."
-msgstr ""
+msgstr "Rétablir les touches de réaction rapide par défaut."
 
 msgid "See who reacted to this message"
-msgstr ""
+msgstr "Voir qui a réagi à ce message"
 
 msgid "Show a View reactions button after messages in Tab order"
-msgstr ""
+msgstr "Afficher un bouton Voir les réactions après les messages dans l'ordre de tabulation"
 
 msgid "Summary when 4 or more (Recommended)"
-msgstr ""
+msgstr "Résumé à partir de 4 (recommandé)"
 
 msgid "View reactions"
-msgstr ""
+msgstr "Voir les réactions"
 
 msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
-msgstr ""
+msgstr "WhatsApp ne permet pas encore à ce compte de créer un nom d'utilisateur. Quand ce sera possible, vous pourrez en créer un sur votre téléphone."
 
 msgid "Who reacted"
-msgstr ""
+msgstr "Qui a réagi"
 
 msgid "Who reacted ({})"
-msgstr ""
+msgstr "Qui a réagi ({})"
 
 msgid "recent"
-msgstr ""
+msgstr "récent"
 
 msgid "your reaction"
-msgstr ""
+msgstr "votre réaction"
 
 msgid "{} ({}):"
-msgstr ""
+msgstr "{} ({}) :"
 
 msgid "{} matching emojis."
-msgstr ""
+msgstr "{} émojis correspondants."
 
 msgid "{} people reacted with {}"
-msgstr ""
+msgstr "{} personnes ont réagi avec {}"
 
 msgid "{} reactions across {} emojis"
-msgstr ""
+msgstr "{} réactions avec {} émojis"
 
 msgid "{} {} including you"
-msgstr ""
+msgstr "{} {} dont vous"
 
