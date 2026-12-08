@@ -1,4 +1,7 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{
+	cell::{Cell, RefCell},
+	rc::Rc,
+};
 
 use wxdragon::prelude::*;
 
@@ -394,6 +397,7 @@ pub fn show_reaction_panel(
 	current_my_reaction: Option<&str>,
 	on_apply_reaction: impl Fn(String) + 'static,
 ) {
+	let opened_with_enter = crate::ui::window::enter_key_held();
 	let mut reactions = reactions;
 	reactions.retain(|r| !r.emoji.is_empty());
 	let has_reactions_initially = !is_channel && !reactions.is_empty();
@@ -743,14 +747,11 @@ pub fn show_reaction_panel(
 					event.skip(false);
 					return;
 				}
-				if keys::is_enter(code) && !key.control_down() && !key.alt_down() && !key.shift_down() {
-					activate_enter();
-					event.skip(false);
-					return;
-				}
 			}
 			event.skip(true);
 		});
+		let emoji_enter_guard = Rc::new(Cell::new(opened_with_enter && !show_viewer_initially));
+		keys::on_enter(&r_ui.emoji_list, emoji_enter_guard, move || activate_enter());
 
 		let activate_dbl = activate_selected.clone();
 		r_ui.emoji_list.on_item_double_clicked(move |_| activate_dbl());
@@ -772,7 +773,7 @@ pub fn show_reaction_panel(
 			if let WindowEventData::Keyboard(ref key) = event {
 				let code = key.get_key_code();
 				let no_mods = !key.control_down() && !key.alt_down() && !key.shift_down();
-				if no_mods && (keys::is_delete(code) || keys::is_enter(code)) {
+				if no_mods && keys::is_delete(code) {
 					let sel_is_own = people_list
 						.get_selection()
 						.and_then(|i| shown_people_keys.borrow().get(i as usize).map(|r| r.is_own))
@@ -785,6 +786,19 @@ pub fn show_reaction_panel(
 				}
 			}
 			event.skip(true);
+		});
+
+		let rm_people_enter = do_remove_live.clone();
+		let shown_people_enter = shown_people.clone();
+		let people_enter_guard = Rc::new(Cell::new(opened_with_enter && show_viewer_initially));
+		keys::on_enter(&people_list, people_enter_guard, move || {
+			let sel_is_own = people_list
+				.get_selection()
+				.and_then(|i| shown_people_enter.borrow().get(i as usize).map(|r| r.is_own))
+				.unwrap_or(false);
+			if sel_is_own && can_react {
+				rm_people_enter(true);
+			}
 		});
 
 		let rm_people_dbl = do_remove_live.clone();
