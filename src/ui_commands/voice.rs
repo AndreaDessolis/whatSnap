@@ -303,6 +303,12 @@ pub(crate) fn voice_recording_ready(state: &Rc<RefCell<AppState>>, parts: &Rc<Wi
 					crate::ui_commands::messaging::mark_composing(&mut s, &jid, "audio");
 				}
 
+				let cp = &parts.conversations_parts;
+				let refocus = cp.message_field.has_focus()
+					|| cp.add_attachment_btn.has_focus()
+					|| cp.emoji_btn.has_focus()
+					|| cp.send_message_btn.has_focus()
+					|| cp.record_voice_btn.has_focus();
 				parts.conversations_parts.message_field.show(false);
 				parts.conversations_parts.add_attachment_btn.show(false);
 				parts.conversations_parts.emoji_btn.show(false);
@@ -317,7 +323,9 @@ pub(crate) fn voice_recording_ready(state: &Rc<RefCell<AppState>>, parts: &Rc<Wi
 				parts.conversations_parts.send_voice_btn.show(true);
 				parts.conversations_parts.pause_resume_btn.set_label(crate::i18n::tr("Pause recording"));
 				parts.conversations_parts.conversation_panel.layout();
-				parts.conversations_parts.send_voice_btn.set_focus();
+				if refocus {
+					parts.conversations_parts.send_voice_btn.set_focus();
+				}
 				crate::platform::announce::announce(
 					parts.conversations_parts.messages_announcer,
 					crate::i18n::tr("Recording voice message..."),
