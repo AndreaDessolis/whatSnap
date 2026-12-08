@@ -2435,6 +2435,10 @@ pub fn bind_input_handlers(
 	let keypad_announcer = parts.call_parts.announcer;
 	parts.call_parts.frame.on_char_hook(move |event| {
 		if let WindowEventData::Keyboard(ref key_event) = event {
+			if keys::is_arrow_on_button(key_event) {
+				event.skip(false);
+				return;
+			}
 			let key_code = key_event.get_key_code();
 			let keymap = state_call_key.borrow().keymap.clone();
 			let menu_command = if keymap.is_pressed("call_mute", key_event) {
@@ -3233,6 +3237,10 @@ pub fn bind_input_handlers(
 	let attach_key_btn = parts.conversations_parts.add_attachment_btn;
 	parts.frame.on_char_hook(move |event| {
 		if let WindowEventData::Keyboard(ref key_event) = event {
+			if keys::is_arrow_on_button(key_event) {
+				event.skip(false);
+				return;
+			}
 			let chat_command = unbound_shortcut(&state_voice_keys.borrow(), key_event, &frame_voice_keys);
 			if let Some(id) = chat_command {
 				unsafe {
@@ -5005,7 +5013,8 @@ pub fn bind_input_handlers(
 			return;
 		};
 		if !(key.control_down() && key.shift_down()) || key.alt_down() {
-			event.skip(true);
+			// A vertical list: Left and Right would only repeat Up and Down.
+			event.skip(key.control_down() || key.shift_down() || key.alt_down());
 			return;
 		}
 		event.skip(false);
@@ -5821,6 +5830,15 @@ pub fn bind_input_handlers(
 			}
 			if keys::is_context_menu_key(key_event) {
 				open_chat_menu_key.as_ref()(true);
+				event.skip(false);
+				return;
+			}
+			// A vertical list: Left and Right would only repeat Up and Down.
+			if (keys::is_left(key_event.get_key_code()) || keys::is_right(key_event.get_key_code()))
+				&& !key_event.control_down()
+				&& !key_event.shift_down()
+				&& !key_event.alt_down()
+			{
 				event.skip(false);
 				return;
 			}

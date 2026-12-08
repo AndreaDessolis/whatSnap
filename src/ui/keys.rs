@@ -61,6 +61,37 @@ pub fn is_context_menu_key(key: &KeyboardEvent) -> bool {
 	}
 }
 
+/// An arrow key that would only move focus to the next or previous control:
+/// one pressed on a push button or check box, where Windows' dialog
+/// navigation treats arrows like Tab. Buttons are reached with Tab, as in a
+/// browser, so the window's char hook swallows these. Radio buttons keep
+/// their arrows, and so does every control that wants them (lists, sliders,
+/// text fields).
+pub fn is_arrow_on_button(key: &KeyboardEvent) -> bool {
+	use windows::Win32::UI::WindowsAndMessaging::{
+		BS_3STATE, BS_AUTO3STATE, BS_AUTOCHECKBOX, BS_CHECKBOX, BS_DEFPUSHBUTTON, BS_OWNERDRAW, BS_PUSHBUTTON,
+		BS_TYPEMASK, GWL_STYLE, GetClassNameW, GetWindowLongW,
+	};
+
+	let code = key.get_key_code();
+	if key.control_down() || key.alt_down() || !(is_left(code) || is_right(code) || is_up(code) || is_down(code)) {
+		return false;
+	}
+	let focus = unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetFocus() };
+	if focus.is_invalid() {
+		return false;
+	}
+	let mut class = [0u16; 16];
+	let len = unsafe { GetClassNameW(focus, &mut class) } as usize;
+	if !String::from_utf16_lossy(&class[..len]).eq_ignore_ascii_case("Button") {
+		return false;
+	}
+	let kind = unsafe { GetWindowLongW(focus, GWL_STYLE) } & BS_TYPEMASK;
+	[BS_PUSHBUTTON, BS_DEFPUSHBUTTON, BS_OWNERDRAW, BS_CHECKBOX, BS_AUTOCHECKBOX, BS_3STATE, BS_AUTO3STATE]
+		.iter()
+		.any(|style| *style == kind)
+}
+
 pub fn on_enter<W: WindowEvents>(target: &W, release_handled: Rc<Cell<bool>>, action: impl Fn() + 'static) {
 	let action = Rc::new(action);
 	let action_down = action.clone();
