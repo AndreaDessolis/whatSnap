@@ -93,6 +93,7 @@ func (acc *Account) handleGetGroupInfo(conn net.Conn, raw json.RawMessage) {
 		if info.IsParent {
 			participants = append(slices.Clone(participants), acc.communityMembers(jid, participants)...)
 		}
+		participants = acc.sortGroupParticipants(participants)
 		// WA Web lists Meta AI first when it's a member of the group
 		// (WAWebParticipantListUtils), named Meta AI with no number.
 		if i := slices.IndexFunc(participants, func(p types.GroupParticipant) bool {

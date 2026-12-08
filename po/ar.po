@@ -10333,3 +10333,12 @@ msgstr ""
 msgid "{} {} including you"
 msgstr ""
 
+msgid " (Community admin)"
+msgstr " (مشرف المجتمع)"
+
+msgid " (Community owner)"
+msgstr " (مالك المجتمع)"
+
+msgid " (Group admin)"
+msgstr " (مشرف المجموعة)"
+

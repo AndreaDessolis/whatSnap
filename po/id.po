@@ -10071,3 +10071,12 @@ msgstr ""
 msgid "{} {} including you"
 msgstr ""
 
+msgid " (Community admin)"
+msgstr " (Admin komunitas)"
+
+msgid " (Community owner)"
+msgstr " (Pemilik komunitas)"
+
+msgid " (Group admin)"
+msgstr " (Admin grup)"
+

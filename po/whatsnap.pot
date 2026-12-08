@@ -14,10 +14,13 @@ msgstr ""
 msgid "  {} voted {}"
 msgstr ""
 
-msgid " (Admin)"
+msgid " (Community admin)"
 msgstr ""
 
-msgid " (Super Admin)"
+msgid " (Community owner)"
+msgstr ""
+
+msgid " (Group admin)"
 msgstr ""
 
 msgid " (including "

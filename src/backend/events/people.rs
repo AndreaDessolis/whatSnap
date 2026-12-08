@@ -224,6 +224,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					}
 				}
 
+				let is_announcements = info.get("IsDefaultSubGroup").and_then(|t| t.as_bool()).unwrap_or(false);
 				let s = state.borrow();
 				let mut member_strings = Vec::new();
 				let mut member_jids = Vec::new();
@@ -261,12 +262,18 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 								crate::i18n::tr("Unknown member").to_string()
 							};
 
-							let mut role = "";
-							if is_super {
-								role = crate::i18n::tr(" (Super Admin)");
-							} else if is_admin {
-								role = crate::i18n::tr(" (Admin)");
-							}
+							// WA Web's row tags (WAWebChatParticipant): communities
+							// name their owner and admins, an announcement group
+							// its community admins, any other group every admin.
+							let role = if is_community && is_super {
+								crate::i18n::tr(" (Community owner)")
+							} else if !(is_admin || is_super) {
+								""
+							} else if is_community || is_announcements {
+								crate::i18n::tr(" (Community admin)")
+							} else {
+								crate::i18n::tr(" (Group admin)")
+							};
 
 							let tagged = if tag.is_empty() {
 								local_name.clone()
@@ -301,7 +308,31 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					}
 				}
 				drop(s);
+				// The backend sends WA Web's name order. The header lists that
+				// order with you last (WAWebParticipantListUtils); Group Info
+				// lists you, then admins, then everyone else, each keeping it
+				// (WAWebGroupInfoParticipantsSection).
+				let header_names: Vec<String> = member_info
+					.iter()
+					.filter(|m| !m.me)
+					.chain(member_info.iter().filter(|m| m.me))
+					.map(|m| if m.me { crate::i18n::tr("You").to_string() } else { m.name.clone() })
+					.collect();
+				let mut order: Vec<usize> = (0..member_info.len()).collect();
+				order.sort_by_key(|&i| match &member_info[i] {
+					m if m.me => 0,
+					m if m.admin => 1,
+					_ => 2,
+				});
+				let member_strings: Vec<String> = order.iter().map(|&i| member_strings[i].clone()).collect();
+				let member_jids: Vec<String> = order.iter().map(|&i| member_jids[i].clone()).collect();
+				let member_info: Vec<crate::GroupMember> = order.iter().map(|&i| member_info[i].clone()).collect();
 				let mut s_mut = state.borrow_mut();
+				let focused_jid = parts
+					.group_data_dialog
+					.members_list
+					.get_selection()
+					.and_then(|i| s_mut.group_data_visible_member_jids.get(i as usize).cloned());
 				s_mut.group_data_members = member_strings;
 				s_mut.group_data_member_jids = member_jids;
 				s_mut.group_data_member_info = member_info;
@@ -320,6 +351,11 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 						parts.group_data_dialog.members_list.append(member);
 						visible_jids.push(s_mut.group_data_member_jids[i].clone());
 					}
+				}
+				// A refresh (someone joined, left or became admin) keeps the
+				// member the user was on selected.
+				if let Some(at) = focused_jid.and_then(|j| visible_jids.iter().position(|v| *v == j)) {
+					parts.group_data_dialog.members_list.set_selection(at as u32, true);
 				}
 				s_mut.group_data_visible_member_jids = visible_jids;
 				let member_count = s_mut.group_data_members.len();
@@ -375,12 +411,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 
 				let full_jid_opt = json_jid(info.get("JID"));
 				if let Some(jid) = &full_jid_opt {
-					let names = s_mut
-						.group_data_member_info
-						.iter()
-						.map(|m| if m.me { crate::i18n::tr("You").to_string() } else { m.name.clone() })
-						.collect();
-					s_mut.group_header_members.insert(jid.clone(), names);
+					s_mut.group_header_members.insert(jid.clone(), header_names);
 				}
 				let local_name = full_jid_opt.as_ref().and_then(|j| s_mut.contacts.get(j).cloned()).unwrap_or_default();
 				let locked = full_jid_opt.as_ref().is_some_and(|j| s_mut.is_chat_locked(j));
@@ -848,8 +879,12 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 fn header_member_names(s: &AppState, payload: &serde_json::Value) -> Vec<String> {
 	let text = |p: &serde_json::Value, k: &str| p.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
 	let Some(participants) = payload.get("Participants").and_then(|p| p.as_array()) else { return Vec::new() };
+	let is_me = |p: &&serde_json::Value| p.get("IsMe").and_then(|v| v.as_bool()).unwrap_or(false);
+	// WA Web's header names everyone in name order, you last.
 	participants
 		.iter()
+		.filter(|p| !is_me(p))
+		.chain(participants.iter().filter(is_me))
 		.filter(|p| p.get("JID").and_then(|j| j.as_str()).is_some())
 		.map(|p| {
 			if p.get("IsMe").and_then(|v| v.as_bool()).unwrap_or(false) {

@@ -10072,3 +10072,12 @@ msgstr "{} réactions avec {} émojis"
 msgid "{} {} including you"
 msgstr "{} {} dont vous"
 
+msgid " (Community admin)"
+msgstr " (Admin de la communauté)"
+
+msgid " (Community owner)"
+msgstr " (Propriétaire de la communauté)"
+
+msgid " (Group admin)"
+msgstr " (Admin du groupe)"
+

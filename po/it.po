@@ -10072,3 +10072,12 @@ msgstr "Assicurati che il computer abbia una connessione a Internet attiva."
 msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
 msgstr ""
 
+msgid " (Community admin)"
+msgstr " (Amministratore della community)"
+
+msgid " (Community owner)"
+msgstr " (Proprietario della community)"
+
+msgid " (Group admin)"
+msgstr " (Amministratore del gruppo)"
+
