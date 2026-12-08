@@ -309,6 +309,8 @@ func (acc *Account) setChatRestricted(jid string, enabled bool, ts int64) (chang
 	}
 	if n, _ := res.RowsAffected(); n > 0 {
 		acc.broadcastEvent("chat_limit_sharing", map[string]interface{}{"jid": jid, "enabled": acc.chatSharingLimited(jid)})
+		// The chat list carries the restriction the composer follows.
+		acc.broadcastChats()
 		return true
 	}
 	return false

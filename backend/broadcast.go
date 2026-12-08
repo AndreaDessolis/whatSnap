@@ -128,10 +128,13 @@ type ChatListEntry struct {
 	UnreadCount    int
 	UnreadMentions int
 	// The chat's disappearing messages timer in seconds, 0 when off.
-	Ephemeral            int `json:",omitempty"`
-	Pinned               bool
-	Muted                bool
-	MentionAllMuted      bool   `json:",omitempty"`
+	Ephemeral       int `json:",omitempty"`
+	Pinned          bool
+	Muted           bool
+	MentionAllMuted bool `json:",omitempty"`
+	// Restricted chat is on and applies here: the composer gives way to
+	// WA Web's notice.
+	Restricted           bool   `json:",omitempty"`
 	ChatTheme            string `json:",omitempty"`
 	WallpaperLight       uint32 `json:",omitempty"`
 	WallpaperDark        uint32 `json:",omitempty"`
@@ -182,6 +185,19 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 			}
 		}
 		muteRows.Close()
+	}
+
+	restricted := map[string]bool{}
+	if acc.serverFlagOn(flagAcp2) {
+		if restrictedRows, restrictedErr := acc.db.Query(`SELECT jid FROM chats WHERE COALESCE(restricted, 0) = 1`); restrictedErr == nil {
+			for restrictedRows.Next() {
+				var rj string
+				if restrictedRows.Scan(&rj) == nil {
+					restricted[rj] = true
+				}
+			}
+			restrictedRows.Close()
+		}
 	}
 
 	type chatTheme struct {
@@ -339,6 +355,7 @@ func (acc *Account) buildChatsList() []ChatListEntry {
 			Pinned:               pinned == 1,
 			Muted:                muted == 1,
 			MentionAllMuted:      muted == 1 && mentionAllMuted[jid],
+			Restricted:           restricted[jid] && acc.acp2EnabledFor(jid),
 			ChatTheme:            themes[jid].id,
 			WallpaperLight:       themes[jid].light,
 			WallpaperDark:        themes[jid].dark,

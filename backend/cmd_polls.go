@@ -145,7 +145,7 @@ func (acc *Account) finishSendingBuiltMessage(conn net.Conn, id string, jid type
 	acc.db.QueryRow(`SELECT COALESCE(quoted_id,''), COALESCE(quoted_text,''), COALESCE(quoted_sender,'') FROM messages WHERE id = ?`, id).
 		Scan(&quotedID, &quotedText, &quotedSender)
 	msg = acc.applyDisappearingTimer(jid, msg)
-	resp, err := acc.wa().SendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, CheckPermissions: true})
+	resp, err := acc.sendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, CheckPermissions: true})
 	if err != nil {
 		acc.db.Exec(`UPDATE messages SET status = 'failed' WHERE id = ?`, id)
 		if conn != nil {

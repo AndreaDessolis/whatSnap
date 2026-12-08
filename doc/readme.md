@@ -375,7 +375,7 @@ Contact Info (`Alt+I` in a one-to-one chat) and Group Info both open on an `Over
 
 - `Contact details...` (one person only): opens a window with their name, phone number, about text and the `Voice call`, `Video call`, `Edit contact` and `Delete contact` buttons.
 - `Lock this chat`: a switch for locking the chat.
-- `Restricted chat (changed on your phone)`: shown only when the chat is restricted. Like in WhatsApp Web it is always dimmed, because only your phone can change it.
+- `Restricted chat (changed on your phone)`: shown only when the chat is restricted. Like in WhatsApp Web it is always dimmed, because only your phone can change it. While a chat is restricted, its new messages stay on your phone, as in WhatsApp Web: whatSnap doesn't show them or send to the chat, and the message box is replaced by a `To send and receive new messages in this chat, use your primary phone. Learn more` button, which opens WhatsApp's help page.
 - `Notification settings...`, `Disappearing messages...` (not in channels) and `Advanced chat privacy...` (not in channels or broadcast lists).
 - `Starred messages`: goes to the Starred Messages list.
 - `Export chat...`, `Clear chat...`, `Block contact...` or `Unblock contact` (one person only), `Report...` and `Delete chat...`.

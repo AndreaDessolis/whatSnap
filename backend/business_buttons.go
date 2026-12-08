@@ -304,7 +304,7 @@ func (acc *Account) handleSendMessageOption(conn net.Conn, raw json.RawMessage) 
 		}
 		reply := acc.applyDisappearingTimer(chat, buildOptionReply(option, ctx))
 		id := acc.wa().GenerateMessageID()
-		resp, err := acc.wa().SendMessage(context.Background(), chat, reply, whatsmeow.SendRequestExtra{ID: id})
+		resp, err := acc.sendMessage(context.Background(), chat, reply, whatsmeow.SendRequestExtra{ID: id})
 		if err != nil {
 			fail(sendErrorText(err))
 			return

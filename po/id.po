@@ -10080,3 +10080,9 @@ msgstr " (Pemilik komunitas)"
 msgid " (Group admin)"
 msgstr " (Admin grup)"
 
+msgid "Learn more"
+msgstr ""
+
+msgid "To send and receive new messages in this chat, use your primary phone."
+msgstr ""
+

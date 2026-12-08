@@ -119,7 +119,7 @@ func (acc *Account) handleSetMemberLabel(conn net.Conn, raw json.RawMessage) {
 			return
 		}
 		label := strings.TrimSpace(data.Label)
-		if _, err := acc.wa().SendMessage(context.Background(), group, acc.wa().BuildGroupMemberLabel(label), whatsmeow.SendRequestExtra{}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), group, acc.wa().BuildGroupMemberLabel(label), whatsmeow.SendRequestExtra{}); err != nil {
 			fail("Couldn't change your tag: " + err.Error())
 			return
 		}

@@ -216,6 +216,8 @@ struct AppState {
 	muted_jids: std::collections::HashSet<String>,
 	/// Muted groups whose "@all" mentions are muted too.
 	mention_all_muted_jids: std::collections::HashSet<String>,
+	/// Chats with restricted chat on: WA Web swaps the composer for a notice.
+	restricted_jids: std::collections::HashSet<String>,
 	/// Each chat's theme from WhatsApp: (scheme ID, wallpaper light ARGB, dark ARGB).
 	chat_themes: std::collections::HashMap<String, (String, u32, u32)>,
 	/// The theme for chats without their own (the synced chatThemeID).
@@ -1053,6 +1055,7 @@ pub(crate) fn new_app_state(
 		pinned_jids: std::collections::HashSet::new(),
 		muted_jids: std::collections::HashSet::new(),
 		mention_all_muted_jids: std::collections::HashSet::new(),
+		restricted_jids: std::collections::HashSet::new(),
 		chat_themes: std::collections::HashMap::new(),
 		default_chat_theme: String::new(),
 		group_quiet_until: std::collections::HashMap::new(),

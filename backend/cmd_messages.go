@@ -175,7 +175,7 @@ func (acc *Account) sendPendingTextMessage(conn net.Conn, id, jidStr, text, quot
 		msg = acc.withLinkPreview(msg)
 	}
 	msg = acc.applyDisappearingTimer(jid, msg)
-	resp, err := acc.wa().SendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, InlineBotJID: invokedBot(mentionJIDs), CheckPermissions: true})
+	resp, err := acc.sendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, InlineBotJID: invokedBot(mentionJIDs), CheckPermissions: true})
 	if err != nil {
 		log.Printf("Error sending message %s: %v", id, err)
 		if conn != nil {
@@ -262,7 +262,7 @@ func (acc *Account) handleReactMessage(raw json.RawMessage) {
 			}
 		}
 		msg := acc.wa().BuildReaction(chatJID, senderJID, data.MessageID, data.Emoji)
-		resp, err := acc.wa().SendMessage(context.Background(), chatJID, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()})
+		resp, err := acc.sendMessage(context.Background(), chatJID, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()})
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
 			return
@@ -308,7 +308,7 @@ func (acc *Account) handleEditMessage(raw json.RawMessage) {
 			acc.recordEditStanza(editStanzaID, data.MessageID, data.JID, time.Now().Unix())
 		}
 
-		_, err := acc.wa().SendMessage(context.Background(), chatJID, msg, whatsmeow.SendRequestExtra{ID: editStanzaID})
+		_, err := acc.sendMessage(context.Background(), chatJID, msg, whatsmeow.SendRequestExtra{ID: editStanzaID})
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": err.Error()})
 			return
@@ -429,7 +429,7 @@ func (acc *Account) revokeMessage(target storedDeleteTarget, item DeleteMessageI
 		}
 	}
 	msg := acc.wa().BuildRevoke(target.chat, senderJID, item.MessageID)
-	if _, err := acc.wa().SendMessage(context.Background(), target.chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
+	if _, err := acc.sendMessage(context.Background(), target.chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
 		errMsg := err.Error()
 		if strings.Contains(errMsg, "479") {
 			errMsg = "WhatsApp error 479: Failed to delete for everyone. The message key mismatch or the revoke time limit expired."
@@ -1110,7 +1110,7 @@ func (acc *Account) forwardOneMessage(conn net.Conn, messageID string, toJIDs []
 			if !toChannel {
 				outgoing = acc.applyDisappearingTimer(targetJID, proto.Clone(outgoing).(*waE2E.Message))
 			}
-			resp, sendErr := acc.wa().SendMessage(context.Background(), targetJID, outgoing, extra)
+			resp, sendErr := acc.sendMessage(context.Background(), targetJID, outgoing, extra)
 			if sendErr != nil {
 				log.Printf("Error forwarding message to %s: %v", toJIDStr, sendErr)
 				continue

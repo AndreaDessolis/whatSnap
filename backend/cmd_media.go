@@ -1390,7 +1390,7 @@ func (acc *Account) sendUploadedAttachment(conn net.Conn, id string, jid types.J
 	if viewOnce {
 		msg = &waE2E.Message{ViewOnceMessage: &waE2E.FutureProofMessage{Message: msg}}
 	}
-	resp, err := acc.wa().SendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, MediaHandle: uploaded.Handle, CheckPermissions: true})
+	resp, err := acc.sendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, MediaHandle: uploaded.Handle, CheckPermissions: true})
 	if err != nil {
 		fail(sendErrorText(err))
 		return
@@ -1579,7 +1579,7 @@ func (acc *Account) sendUploadedVoiceMessage(conn net.Conn, id string, jid types
 	if viewOnce {
 		msg = &waE2E.Message{ViewOnceMessageV2Extension: &waE2E.FutureProofMessage{Message: msg}}
 	}
-	resp, err := acc.wa().SendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, MediaHandle: uploaded.Handle, CheckPermissions: true})
+	resp, err := acc.sendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: id, MediaHandle: uploaded.Handle, CheckPermissions: true})
 	if err != nil {
 		fail(sendErrorText(err))
 		return

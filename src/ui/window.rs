@@ -2164,7 +2164,13 @@ pub fn bind_input_handlers(
 	let tx_unblock_banner = ui_tx.clone();
 	let state_unblock_banner = state.clone();
 	parts.conversations_parts.blocked_banner_btn.on_click(move |_| {
-		let Some(jid) = state_unblock_banner.borrow().selected_chat.clone() else { return };
+		let s = state_unblock_banner.borrow();
+		let Some(jid) = s.selected_chat.clone() else { return };
+		if !crate::ui_commands::blocking::is_blocked(&s, &jid) && s.restricted_jids.contains(&jid) {
+			crate::platform::shell_open::open_url(crate::ui::chat_ui::RESTRICTED_CHAT_FAQ_URL);
+			return;
+		}
+		drop(s);
 		let _ = tx_unblock_banner.send(UiCommand::ToggleBlockChat { jid });
 	});
 

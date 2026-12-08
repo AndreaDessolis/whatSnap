@@ -97,7 +97,7 @@ func (acc *Account) handlePostVoiceStatus(raw json.RawMessage) {
 		}
 		msg := voiceStatusMessage(uploaded, data.Duration, voiceWaveformBytes(data.Waveform), data.BackgroundArgb)
 		recipients := acc.statusRecipients(context.Background())
-		resp, err := acc.wa().SendMessage(context.Background(), types.StatusBroadcastJID, msg, whatsmeow.SendRequestExtra{
+		resp, err := acc.sendMessage(context.Background(), types.StatusBroadcastJID, msg, whatsmeow.SendRequestExtra{
 			ID: id, MediaHandle: uploaded.Handle, StatusRecipients: recipients, StatusSetting: acc.statusSetting(context.Background()),
 		})
 		if err != nil {

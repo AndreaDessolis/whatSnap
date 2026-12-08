@@ -104,7 +104,7 @@ func (acc *Account) handlePinMessage(raw json.RawMessage) {
 				MessageAddOnDurationInSecs: proto.Uint32(uint32(seconds)),
 			},
 		}
-		if _, err := acc.wa().SendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
 			verb := "unpin"
 			if data.Pin {
 				verb = "pin"
@@ -255,7 +255,7 @@ func (acc *Account) handleKeepMessage(raw json.RawMessage) {
 			KeepType:    keepType.Enum(),
 			TimestampMS: proto.Int64(time.Now().UnixMilli()),
 		}}
-		if _, err := acc.wa().SendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Couldn't keep the message: " + sendErrorText(err)})
 			return
 		}
@@ -334,7 +334,7 @@ func (acc *Account) handleSetChatPrivacy(raw json.RawMessage) {
 					},
 				},
 			}}}
-			if _, err := acc.wa().SendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
+			if _, err := acc.sendMessage(context.Background(), jid, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
 				acc.broadcastEvent("error", map[string]string{"message": "Couldn't change advanced chat privacy: " + sendErrorText(err)})
 				return
 			}
@@ -351,9 +351,10 @@ func (acc *Account) noteRestrictedChatChange(jid string, by types.JID, enabled b
 	if !by.IsEmpty() && !acc.isOwnJID(by) {
 		who = acc.nameToken(by)
 	}
-	text := who + " turned off restricted chat"
+	// WA Web's WAWebAcp2SystemText wording.
+	text := who + " turned off restricted chat."
 	if enabled {
-		text = who + " turned on restricted chat. New messages in this chat won't appear on linked devices like this one"
+		text = who + " turned on restricted chat. As a result, messages in this chat can only be sent and received on your primary phone. Linked devices will be restricted for everyone in this chat who is on the latest version of WhatsApp."
 	}
 	acc.insertGroupSystemMessage(jid, fmt.Sprintf("system_restricted_%d", ts.UnixMilli()), text, ts, false)
 }

@@ -407,7 +407,7 @@ func (acc *Account) handleSendPollVote(conn net.Conn, raw json.RawMessage) {
 			return
 		}
 		msg.PollUpdateMessage.SenderTimestampMS = proto.Int64(time.Now().UnixMilli())
-		if _, err := acc.wa().SendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
 			fail("Couldn't send the vote: " + err.Error())
 			return
 		}

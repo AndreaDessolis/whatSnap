@@ -10342,3 +10342,9 @@ msgstr " (مالك المجتمع)"
 msgid " (Group admin)"
 msgstr " (مشرف المجموعة)"
 
+msgid "Learn more"
+msgstr ""
+
+msgid "To send and receive new messages in this chat, use your primary phone."
+msgstr ""
+

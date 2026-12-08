@@ -3914,6 +3914,9 @@ msgstr ""
 msgid "Latvia"
 msgstr ""
 
+msgid "Learn more"
+msgstr ""
+
 msgid "Leave &group..."
 msgstr ""
 
@@ -7347,6 +7350,9 @@ msgid "Timeout waiting for phone to re-upload media"
 msgstr ""
 
 msgid "Timor-Leste"
+msgstr ""
+
+msgid "To send and receive new messages in this chat, use your primary phone."
 msgstr ""
 
 msgid "Today"

@@ -496,7 +496,7 @@ func (acc *Account) handleSendSticker(conn net.Conn, raw json.RawMessage) {
 			msg = acc.applyDisappearingTimer(jid, msg)
 		}
 		extra.ID = acc.wa().GenerateMessageID()
-		resp, err := acc.wa().SendMessage(ctx, jid, msg, extra)
+		resp, err := acc.sendMessage(ctx, jid, msg, extra)
 		if err != nil {
 			acc.sendEvent(conn, "error", map[string]string{"message": "Couldn't send the sticker: " + sendErrorText(err)})
 			return

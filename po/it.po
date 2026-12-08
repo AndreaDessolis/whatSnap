@@ -10081,3 +10081,9 @@ msgstr " (Proprietario della community)"
 msgid " (Group admin)"
 msgstr " (Amministratore del gruppo)"
 
+msgid "Learn more"
+msgstr ""
+
+msgid "To send and receive new messages in this chat, use your primary phone."
+msgstr ""
+

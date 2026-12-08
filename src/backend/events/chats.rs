@@ -20,6 +20,8 @@ pub(super) struct ChatRow<'a> {
 	pub(super) muted: bool,
 	#[serde(rename = "MentionAllMuted", default)]
 	pub(super) mention_all_muted: bool,
+	#[serde(rename = "Restricted", default)]
+	pub(super) restricted: bool,
 	#[serde(rename = "ChatTheme", default)]
 	pub(super) chat_theme: String,
 	#[serde(rename = "WallpaperLight", default)]
@@ -119,6 +121,7 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 	let mut pinned_jids = std::collections::HashSet::new();
 	let mut muted_jids = std::collections::HashSet::new();
 	let mut mention_all_muted_jids = std::collections::HashSet::new();
+	let mut restricted_jids = std::collections::HashSet::new();
 	let mut chat_themes = std::collections::HashMap::new();
 	let mut admin_group_jids = std::collections::HashSet::new();
 	let mut admins_only_jids = std::collections::HashSet::new();
@@ -150,6 +153,9 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 			let muted = chat.muted;
 			if chat.mention_all_muted {
 				mention_all_muted_jids.insert(chat.jid.to_string());
+			}
+			if chat.restricted {
+				restricted_jids.insert(chat.jid.to_string());
 			}
 			if !chat.chat_theme.is_empty() || chat.wallpaper_light != 0 || chat.wallpaper_dark != 0 {
 				chat_themes
@@ -384,8 +390,14 @@ pub(super) fn apply_chats(chats: Vec<ChatRow>, state: &Rc<RefCell<AppState>>, pa
 		s.business_jids = business_jids;
 		crate::ui::window::refresh_menu_bar(&s, &parts.frame);
 	}
+	let restriction_changed =
+		s.selected_chat.as_deref().is_some_and(|jid| s.restricted_jids.contains(jid) != restricted_jids.contains(jid));
+	s.restricted_jids = restricted_jids;
 	if let Some(jid) = s.selected_chat.clone() {
 		crate::ui::chat_ui::apply_composer_access(&s, parts, &jid);
+		if restriction_changed {
+			crate::ui::chat_ui::on_restriction_changed(&s, parts);
+		}
 	}
 	for (jid, old) in &s.unread_counts {
 		if *old > 0 && unread_counts.get(jid).is_none_or(|new| *new == 0) {

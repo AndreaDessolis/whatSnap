@@ -241,7 +241,7 @@ func (acc *Account) handleSendEventResponse(conn net.Conn, raw json.RawMessage) 
 			fail("Couldn't answer the event: " + err.Error())
 			return
 		}
-		if _, err := acc.wa().SendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
 			fail("Couldn't send your answer: " + err.Error())
 			return
 		}

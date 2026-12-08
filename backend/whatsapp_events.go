@@ -1623,6 +1623,9 @@ func (acc *Account) eventHandler(evt interface{}) {
 				return
 			}
 		}
+		if acc.hideInRestrictedChat(v) {
+			return
+		}
 		if v.Info.Chat.Server == types.NewsletterServer {
 			switch v.Info.Edit {
 			case types.EditAttributeAdminRevoke:

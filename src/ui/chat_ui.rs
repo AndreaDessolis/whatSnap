@@ -191,10 +191,14 @@ pub(crate) fn update_composer_buttons(s: &AppState, cp: &crate::ui::conversation
 	let is_group_admins_only =
 		jid.ends_with("@g.us") && s.admins_only_jids.contains(jid) && !s.admin_group_jids.contains(jid);
 
-	let can_write = !is_blocked && !is_channel_readonly && !is_group_not_member && !is_group_admins_only;
+	let is_restricted = s.restricted_jids.contains(jid);
+
+	let can_write =
+		!is_blocked && !is_restricted && !is_channel_readonly && !is_group_not_member && !is_group_admins_only;
 	if !can_write {
 		let mut changed = false;
-		if is_blocked {
+		if is_blocked || is_restricted {
+			set_banner_label(cp, is_blocked);
 			if !cp.blocked_banner_btn.is_shown() {
 				cp.blocked_banner_btn.show(true);
 				changed = true;
@@ -702,6 +706,44 @@ pub(crate) fn message_box_label(s: &AppState, jid: &str) -> String {
 	}
 }
 
+/// WA Web's restricted chat composer notice (WAWebAcp2ComposerNotice) and
+/// its Learn more page.
+pub(crate) fn restricted_notice() -> &'static str {
+	crate::i18n::tr("To send and receive new messages in this chat, use your primary phone.")
+}
+
+pub(crate) const RESTRICTED_CHAT_FAQ_URL: &str = "https://faq.whatsapp.com/715385484388016/";
+
+/// The banner in place of the composer: unblock for a blocked contact, else
+/// the restricted chat notice whose button opens Learn more.
+fn set_banner_label(cp: &crate::ui::conversations::ConversationsPanelParts, is_blocked: bool) {
+	let label = if is_blocked {
+		crate::i18n::tr("You blocked this contact. Click to unblock.").to_string()
+	} else {
+		format!("{} {}", restricted_notice(), crate::i18n::tr("Learn more"))
+	};
+	if cp.blocked_banner_btn.get_label() != label {
+		cp.blocked_banner_btn.set_label(&label);
+	}
+}
+
+/// Restricted chat turned on or off in the open chat: swap the composer and
+/// the notice, keeping keyboard focus in the composer area.
+pub(crate) fn on_restriction_changed(s: &AppState, parts: &WindowParts) {
+	let cp = &parts.conversations_parts;
+	let composer_focused = cp.message_field.has_focus() || cp.blocked_banner_btn.has_focus();
+	update_composer_buttons(s, cp);
+	cp.conversation_panel.layout();
+	crate::ui::window::refresh_menu_bar(s, &parts.frame);
+	if composer_focused {
+		if cp.blocked_banner_btn.is_shown() {
+			cp.blocked_banner_btn.set_focus();
+		} else if cp.message_field.is_shown() {
+			cp.message_field.set_focus();
+		}
+	}
+}
+
 pub(crate) fn group_send_block_reason(s: &AppState, jid: &str) -> Option<&'static str> {
 	if !jid.ends_with("@g.us") {
 		None
@@ -720,8 +762,11 @@ pub(crate) fn group_send_block_reason(s: &AppState, jid: &str) -> Option<&'stati
 pub(crate) fn apply_composer_access(s: &AppState, parts: &WindowParts, jid: &str) {
 	let is_blocked = crate::ui_commands::blocking::is_blocked(s, jid);
 	let is_channel_readonly = jid.ends_with("@newsletter") && !crate::ui_commands::links::can_post_in_channel(s, jid);
+	let is_restricted = s.restricted_jids.contains(jid);
 	let reason = if is_blocked {
 		Some(crate::i18n::tr("You blocked this contact. Click to unblock."))
+	} else if is_restricted {
+		Some(restricted_notice())
 	} else if is_channel_readonly {
 		Some(crate::i18n::tr("Channels are read-only. Only admins can post updates."))
 	} else {
@@ -734,7 +779,8 @@ pub(crate) fn apply_composer_access(s: &AppState, parts: &WindowParts, jid: &str
 	cp.add_attachment_btn.enable(enabled);
 	cp.emoji_btn.enable(enabled);
 	cp.record_voice_btn.enable(enabled);
-	if is_blocked {
+	if is_blocked || is_restricted {
+		set_banner_label(cp, is_blocked);
 		cp.blocked_banner_btn.show(true);
 		cp.message_field.show(false);
 		cp.message_label.show(false);

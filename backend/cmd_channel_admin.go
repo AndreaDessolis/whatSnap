@@ -362,7 +362,7 @@ func (acc *Account) sendChannelAdminInvite(channel types.JID, channelName string
 		invite.InviteExpiration = proto.Int64(expiration.Unix())
 	}
 	msg := &waE2E.Message{NewsletterAdminInviteMessage: invite}
-	resp, err := acc.wa().SendMessage(ctx, chat, msg)
+	resp, err := acc.sendMessage(ctx, chat, msg)
 	if err != nil {
 		return err
 	}

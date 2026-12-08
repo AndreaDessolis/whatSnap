@@ -165,7 +165,7 @@ func (acc *Account) handleReactStatus(raw json.RawMessage) {
 			QuotedMessage: quoted,
 		}
 		msg := &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{Text: proto.String(data.Emoji), ContextInfo: ctxInfo}}
-		if _, err := acc.wa().SendMessage(context.Background(), poster, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), poster, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Couldn't react to the status: " + sendErrorText(err)})
 			return
 		}
@@ -246,7 +246,7 @@ func (acc *Account) handleDeleteStatus(raw json.RawMessage) {
 			recipients = acc.withStatusViewers(data.ID, acc.statusRecipients(context.Background()))
 		}
 		extra := whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID(), StatusRecipients: recipients}
-		if _, err := acc.wa().SendMessage(context.Background(), types.StatusBroadcastJID, msg, extra); err != nil {
+		if _, err := acc.sendMessage(context.Background(), types.StatusBroadcastJID, msg, extra); err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Couldn't delete the status: " + sendErrorText(err)})
 			return
 		}

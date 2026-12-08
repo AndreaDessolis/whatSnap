@@ -331,7 +331,7 @@ func (acc *Account) handleEditPoll(conn net.Conn, raw json.RawMessage) {
 			fail("Couldn't edit the poll: " + err.Error())
 			return
 		}
-		if _, err := acc.wa().SendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
+		if _, err := acc.sendMessage(context.Background(), chat, msg, whatsmeow.SendRequestExtra{}); err != nil {
 			fail("Couldn't send the poll edit: " + sendErrorText(err))
 			return
 		}
