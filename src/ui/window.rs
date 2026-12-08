@@ -5019,8 +5019,7 @@ pub fn bind_input_handlers(
 			return;
 		};
 		if !(key.control_down() && key.shift_down()) || key.alt_down() {
-			// A vertical list: Left and Right would only repeat Up and Down.
-			event.skip(key.control_down() || key.shift_down() || key.alt_down());
+			event.skip(true);
 			return;
 		}
 		event.skip(false);
