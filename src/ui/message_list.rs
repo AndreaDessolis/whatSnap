@@ -230,6 +230,8 @@ struct Shared {
 	on_scrolled: RefCell<Option<Rc<dyn Fn(u32, u32)>>>,
 	date_source: RefCell<Option<Rc<dyn Fn(usize) -> Option<String>>>>,
 	on_jump: RefCell<Option<Rc<dyn Fn()>>>,
+	on_cursor_placed: RefCell<Option<Rc<dyn Fn()>>>,
+	cursor_placed_pending: Cell<bool>,
 	/// Where the view was at the last paint, and where the list itself last
 	/// put it: a paint finding the view moved somewhere else means the user
 	/// scrolled it (wheel, scrollbar).
@@ -343,6 +345,8 @@ impl MessageList {
 			on_context_menu: RefCell::new(None),
 			on_media_action: RefCell::new(None),
 			on_scrolled: RefCell::new(None),
+			on_cursor_placed: RefCell::new(None),
+			cursor_placed_pending: Cell::new(false),
 			date_source: RefCell::new(None),
 			on_jump: RefCell::new(None),
 			view_painted: Cell::new(0),
@@ -423,6 +427,25 @@ impl MessageList {
 			}
 		}
 		self.after_cursor_move(&shared);
+		self.notify_cursor_placed(&shared);
+	}
+
+	/// Runs the `on_cursor_placed` callback once the caller is done, since
+	/// callers often hold app state that the callback reads.
+	fn notify_cursor_placed(&self, shared: &Rc<Shared>) {
+		if shared.on_cursor_placed.borrow().is_none() || shared.cursor_placed_pending.replace(true) {
+			return;
+		}
+		let slot = self.slot;
+		wxdragon::call_after(Box::new(move || {
+			let Some(list) = MessageList::from_slot(slot) else { return };
+			let shared = list.shared();
+			shared.cursor_placed_pending.set(false);
+			let callback = shared.on_cursor_placed.borrow().clone();
+			if let Some(callback) = callback {
+				callback();
+			}
+		}));
 	}
 
 	pub fn set_string(&self, index: u32, text: &str) {
@@ -687,6 +710,12 @@ impl MessageList {
 	/// (keys, mouse, a screen reader), not when the app calls `set_selection`.
 	pub fn on_selection_changed(&self, callback: impl Fn(u32) + 'static) {
 		*self.shared().on_selection_changed.borrow_mut() = Some(Rc::new(callback));
+	}
+
+	/// Runs `callback` soon after the app moves the cursor with
+	/// `set_selection`, so what goes with the selected row can follow it.
+	pub fn on_cursor_placed(&self, callback: impl Fn() + 'static) {
+		*self.shared().on_cursor_placed.borrow_mut() = Some(Rc::new(callback));
 	}
 
 	pub fn set_look_source(&self, source: impl Fn(usize, &str) -> Option<super::message_art::Look> + 'static) {

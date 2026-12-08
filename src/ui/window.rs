@@ -7900,6 +7900,18 @@ pub fn bind_input_handlers(
 		}
 	});
 
+	// The app moving the cursor itself (jumping to a quoted message, a
+	// search result, Home/End, a reload) brings that message's buttons too.
+	let state_placed = state.clone();
+	let conv_parts_placed = parts.conversations_parts;
+	parts.conversations_parts.messages_list.on_cursor_placed(move || {
+		let Ok(s) = state_placed.try_borrow() else { return };
+		if crate::ui::message_display::update_action_buttons(&s, &conv_parts_placed) {
+			conv_parts_placed.action_panel.layout();
+			conv_parts_placed.conversation_panel.layout();
+		}
+	});
+
 	let tx_toggle_search = ui_tx.clone();
 	parts.conversations_parts.search_in_conv_btn.on_click(move |_| {
 		let _ = tx_toggle_search.send(UiCommand::ToggleSearchPanel);
