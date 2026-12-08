@@ -89,7 +89,9 @@ func (acc *Account) noteOfflineMissedCall(evt interface{}) {
 		return
 	}
 	silent := isSilentLightweightOffer(offer)
-	if !offer.Offline && !silent {
+	// An offer held past WA's expiry is not rung either; it is a missed call.
+	expired := offer.OfferExpired(offer.Group != nil)
+	if !offer.Offline && !silent && !expired {
 		return
 	}
 	chatJID := offer.CallCreator
