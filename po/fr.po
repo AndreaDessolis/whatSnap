@@ -10087,3 +10087,12 @@ msgstr ""
 msgid "To send and receive new messages in this chat, use your primary phone."
 msgstr ""
 
+msgid "Couldn't copy to clipboard: {}"
+msgstr ""
+
+msgid "This file has expired. Asking the sender's phone for it..."
+msgstr ""
+
+msgid "{} couldn't be downloaded."
+msgstr ""
+

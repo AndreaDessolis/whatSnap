@@ -92,6 +92,66 @@ func (acc *Account) ensureMediaCached(messageID string) (path, mediaType, mimety
 	return path, mt, mime, fn, nil
 }
 
+// fetchMediaAskingPhone gets a message's file the way a download the user
+// asked for does (WA Web's downloadEvenIfExpensive): when the file has
+// expired or its bytes don't match, it asks the sender's phone to upload it
+// again, waits for the answer and downloads the fresh copy. onAsking runs
+// when the phone is asked. Errors read like the Download button's.
+func (acc *Account) fetchMediaAskingPhone(ctx context.Context, messageID string, onProgress func(int), onAsking func()) (path, mediaType, mimetype, filename string, err error) {
+	var cached string
+	acc.db.QueryRow("SELECT COALESCE(media_path, '') FROM messages WHERE id = ?", messageID).Scan(&cached)
+	if cached != "" {
+		if _, statErr := os.Stat(cached); statErr == nil {
+			acc.db.QueryRow("SELECT COALESCE(media_type,''), COALESCE(media_mimetype,''), COALESCE(media_filename,'') FROM messages WHERE id = ?", messageID).
+				Scan(&mediaType, &mimetype, &filename)
+			return cached, mediaType, mimetype, sanitizeFilename(filename), nil
+		}
+	}
+	ctx = whatsmeow.WithMediaDownloadMode(ctx, true)
+	for attempt := 0; attempt < 2; attempt++ {
+		path, mediaType, mimetype, filename, err = acc.downloadMessageMediaToFile(ctx, messageID, onProgress)
+		if err == nil || attempt != 0 {
+			return
+		}
+		hashMismatch := errors.Is(err, whatsmeow.ErrInvalidMediaEncSHA256) || errors.Is(err, whatsmeow.ErrInvalidMediaSHA256) || errors.Is(err, whatsmeow.ErrInvalidMediaHMAC)
+		if !hashMismatch && !whatsmeow.IsMediaExpired(err) {
+			return
+		}
+		log.Printf("Media for %s expired or damaged; asking the sender's phone for it", messageID)
+		ch, removeWaiter := acc.addMediaRetryWaiter(messageID)
+		defer removeWaiter()
+		if retryErr := acc.requestMediaRetry(ctx, messageID); retryErr != nil {
+			err = fmt.Errorf("URL expired and retry request failed: %v", retryErr)
+			return
+		}
+		if onAsking != nil {
+			onAsking()
+		}
+		select {
+		case success := <-ch:
+			if !success {
+				err = errors.New(acc.takeMediaRetryFailure(messageID))
+				return
+			}
+		case <-time.After(45 * time.Second):
+			err = errors.New("Timeout waiting for phone to re-upload media")
+			return
+		case <-ctx.Done():
+			err = ctx.Err()
+			return
+		}
+	}
+	return
+}
+
+// askingPhoneNotice tells the window that a file it asked for is being
+// requested from the sender's phone, so the wait isn't silent.
+func (acc *Account) askingPhoneNotice(conn net.Conn, messageID string) func() {
+	return func() {
+		acc.sendEvent(conn, "media_asking_phone", map[string]string{"message_id": messageID})
+	}
+}
+
 // autoDownloadFailed caches auto_download_failed, the messages whose
 // automatic download failed (guarded by activeDownloadsMu). It's kept in
 // the database too, so the startup sticker pass doesn't try the same
@@ -559,7 +619,14 @@ func (acc *Account) handleSaveMediaAs(conn net.Conn, raw json.RawMessage) {
 		return
 	}
 	go func() {
-		path, _, _, _, err := acc.ensureMediaCached(data.MessageID)
+		onProgress := func(percent int) {
+			acc.broadcastEvent("media_download_progress", map[string]interface{}{
+				"message_id": data.MessageID,
+				"jid":        data.JID,
+				"percent":    percent,
+			})
+		}
+		path, _, _, _, err := acc.fetchMediaAskingPhone(acc.ctx, data.MessageID, onProgress, acc.askingPhoneNotice(conn, data.MessageID))
 		if err != nil {
 			acc.sendEvent(conn, "error", map[string]string{"message": friendlyMediaError(err)})
 			return
@@ -1655,14 +1722,10 @@ func (acc *Account) handlePlayVoiceMessage(conn net.Conn, raw json.RawMessage) {
 			}
 		}
 
-		path, _, _, _, err := acc.ensureMediaCached(data.ID)
+		path, _, _, _, err := acc.fetchMediaAskingPhone(acc.ctx, data.ID, nil, acc.askingPhoneNotice(conn, data.ID))
 		if err != nil {
-			if strings.Contains(err.Error(), "URL expired") {
-				acc.storePendingAutoOpen(data.ID, conn, "play_audio")
-				return
-			}
-			fmt.Println("Error downloading audio:", err)
-			acc.sendEvent(conn, "error", map[string]string{"message": err.Error()})
+			log.Printf("Voice message %s didn't download: %v", data.ID, err)
+			acc.sendEvent(conn, "error", map[string]string{"message": friendlyMediaError(err)})
 			return
 		}
 		acc.sendEvent(conn, "play_audio", map[string]interface{}{"path": path, "message_id": data.ID})
@@ -1686,13 +1749,19 @@ func (acc *Account) handleCopyAlbumToClipboard(conn net.Conn, raw json.RawMessag
 		os.MkdirAll(tempDir, 0755)
 
 		var paths []string
+		failed := 0
+		lastErr := ""
 		for _, msgID := range data.MessageIDs {
 			if msg := acc.viewOnceBlocked(msgID); msg != "" {
-				acc.sendEvent(conn, "error", map[string]string{"message": msg})
+				failed++
+				lastErr = msg
 				continue
 			}
-			path, mediaType, mimetype, filename, err := acc.ensureMediaCached(msgID)
+			path, mediaType, mimetype, filename, err := acc.fetchMediaAskingPhone(acc.ctx, msgID, nil, acc.askingPhoneNotice(conn, msgID))
 			if err != nil {
+				log.Printf("Copy to clipboard: media for %s didn't download: %v", msgID, err)
+				failed++
+				lastErr = friendlyMediaError(err)
 				continue
 			}
 
@@ -1704,28 +1773,40 @@ func (acc *Account) handleCopyAlbumToClipboard(conn net.Conn, raw json.RawMessag
 			}
 
 			tempPath := uniqueFileForDir(tempDir, destFilename)
-			if copyFileStreaming(path, tempPath) == nil {
-				paths = append(paths, tempPath)
+			if cErr := copyFileStreaming(path, tempPath); cErr != nil {
+				failed++
+				lastErr = cErr.Error()
+				continue
 			}
+			paths = append(paths, tempPath)
 		}
 
-		if len(paths) > 0 {
-			var psPaths []string
-			for _, p := range paths {
-				psPaths = append(psPaths, fmt.Sprintf("'%s'", strings.ReplaceAll(p, "'", "''")))
-			}
-			psPathsStr := strings.Join(psPaths, ",")
-			script := fmt.Sprintf("Add-Type -AssemblyName System.Windows.Forms; $files = @(%s); $sc = New-Object System.Collections.Specialized.StringCollection; foreach ($f in $files) { $sc.Add($f) | Out-Null }; [System.Windows.Forms.Clipboard]::SetFileDropList($sc)", psPathsStr)
+		if len(paths) == 0 {
+			acc.sendEvent(conn, "copy_album_to_clipboard_failed", map[string]interface{}{
+				"message_ids": data.MessageIDs,
+				"message":     lastErr,
+			})
+			return
+		}
+		var psPaths []string
+		for _, p := range paths {
+			psPaths = append(psPaths, fmt.Sprintf("'%s'", strings.ReplaceAll(p, "'", "''")))
+		}
+		psPathsStr := strings.Join(psPaths, ",")
+		script := fmt.Sprintf("Add-Type -AssemblyName System.Windows.Forms; $files = @(%s); $sc = New-Object System.Collections.Specialized.StringCollection; foreach ($f in $files) { $sc.Add($f) | Out-Null }; [System.Windows.Forms.Clipboard]::SetFileDropList($sc)", psPathsStr)
 
-			cmd := exec.Command("powershell", "-NoProfile", "-Command", script)
-			if err := cmd.Run(); err == nil {
-				acc.sendEvent(conn, "copied_album_to_clipboard", map[string]interface{}{
-					"message_ids": data.MessageIDs,
-					"count":       len(paths),
-				})
-			} else {
-				acc.sendEvent(conn, "error", map[string]string{"message": err.Error()})
-			}
+		cmd := exec.Command("powershell", "-NoProfile", "-Command", script)
+		if err := cmd.Run(); err == nil {
+			acc.sendEvent(conn, "copied_album_to_clipboard", map[string]interface{}{
+				"message_ids": data.MessageIDs,
+				"count":       len(paths),
+				"failed":      failed,
+			})
+		} else {
+			acc.sendEvent(conn, "copy_album_to_clipboard_failed", map[string]interface{}{
+				"message_ids": data.MessageIDs,
+				"message":     err.Error(),
+			})
 		}
 	}()
 }

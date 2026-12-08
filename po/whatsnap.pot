@@ -2369,6 +2369,9 @@ msgstr ""
 msgid "Couldn't copy to clipboard."
 msgstr ""
 
+msgid "Couldn't copy to clipboard: {}"
+msgstr ""
+
 msgid "Couldn't create the call link: {}"
 msgstr ""
 
@@ -7223,6 +7226,9 @@ msgstr ""
 msgid "This event was cancelled."
 msgstr ""
 
+msgid "This file has expired. Asking the sender's phone for it..."
+msgstr ""
+
 msgid "This group"
 msgstr ""
 
@@ -8937,6 +8943,9 @@ msgid "{} contacts selected."
 msgstr ""
 
 msgid "{} copied: {}"
+msgstr ""
+
+msgid "{} couldn't be downloaded."
 msgstr ""
 
 msgid "{} created the group"

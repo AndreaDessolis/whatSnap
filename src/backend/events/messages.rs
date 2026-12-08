@@ -1927,18 +1927,50 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 						is_voice = true;
 					}
 				}
-				if is_voice {
+				let count = data.get("count").and_then(|c| c.as_u64()).unwrap_or(msg_ids.len() as u64);
+				let failed = data.get("failed").and_then(|f| f.as_u64()).unwrap_or(0);
+				let copied = if is_voice && count == 1 {
 					crate::i18n::tr("Copied voice message to clipboard.").to_string()
-				} else if msg_ids.len() <= 1 {
+				} else if count <= 1 {
 					crate::i18n::tr("Copied file to clipboard.").to_string()
 				} else {
-					crate::i18n::tr_fmt("Copied {} files to clipboard.", &[&msg_ids.len()])
+					crate::i18n::tr_fmt("Copied {} files to clipboard.", &[&count])
+				};
+				if failed > 0 {
+					format!("{} {}", copied, crate::i18n::tr_fmt("{} couldn't be downloaded.", &[&failed]))
+				} else {
+					copied
 				}
 			} else {
 				crate::i18n::tr("Copied file to clipboard.").to_string()
 			};
 
 			crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &ann_text);
+		}
+		"copy_album_to_clipboard_failed" => {
+			if let Some(data) = val.get("data") {
+				let mut s = state.borrow_mut();
+				if let Some(ids) = data.get("message_ids").and_then(|ids| ids.as_array()) {
+					for id in ids.iter().filter_map(|v| v.as_str()) {
+						s.pending_copy_announcements.remove(id);
+					}
+				}
+				drop(s);
+				let reason = data
+					.get("message")
+					.and_then(|m| m.as_str())
+					.filter(|m| !m.is_empty())
+					.map(crate::i18n::translate_backend_message)
+					.unwrap_or_else(|| crate::i18n::tr("unknown error").to_string());
+				let msg = crate::i18n::tr_fmt("Couldn't copy to clipboard: {}", &[&reason]);
+				crate::platform::announce::announce(parts.conversations_parts.messages_announcer, &msg);
+			}
+		}
+		"media_asking_phone" => {
+			crate::platform::announce::announce(
+				parts.conversations_parts.messages_announcer,
+				crate::i18n::tr("This file has expired. Asking the sender's phone for it..."),
+			);
 		}
 		"media_downloaded" => {
 			if let Some(data) = val.get("data") {
