@@ -24,6 +24,12 @@ func (acc *Account) handleSend(conn net.Conn, raw json.RawMessage) {
 	if err := json.Unmarshal(raw, &data); err != nil {
 		return
 	}
+	acc.sendText(conn, data)
+}
+
+// sendText stores, shows and sends a text message the way the chat's own
+// message box does.
+func (acc *Account) sendText(conn net.Conn, data SendCommandData) {
 	// Never the text itself: backend.log is a plain file on disk.
 	debugf("Sending message to %s (%d chars)", data.To, len(data.Text))
 	jid, err := types.ParseJID(data.To)

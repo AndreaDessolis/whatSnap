@@ -147,31 +147,26 @@ func (acc *Account) handleReactStatus(raw json.RawMessage) {
 		acc.likeStatus(data.ID, false)
 		return
 	}
+	if data.Emoji == "" {
+		return
+	}
+	// WA Web sends these as a normal text message quoting the status
+	// (sendTextMsgToChat with quotedMsg), so they show in the poster's chat.
 	go func() {
 		poster, ok := acc.statusPoster(data.ID)
 		if !ok {
 			acc.broadcastEvent("error", map[string]string{"message": "That status update isn't here any more."})
 			return
 		}
-		now := time.Now()
-		quoted, _, _, qErr := acc.getMessageForQuote(data.ID)
-		if qErr != nil {
-			quoted = nil
-		}
-		ctxInfo := &waE2E.ContextInfo{
-			StanzaID:      proto.String(data.ID),
-			Participant:   proto.String(poster.String()),
-			RemoteJID:     proto.String(types.StatusBroadcastJID.String()),
-			QuotedMessage: quoted,
-		}
-		msg := &waE2E.Message{ExtendedTextMessage: &waE2E.ExtendedTextMessage{Text: proto.String(data.Emoji), ContextInfo: ctxInfo}}
-		if _, err := acc.sendMessage(context.Background(), poster, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID()}); err != nil {
-			acc.broadcastEvent("error", map[string]string{"message": "Couldn't react to the status: " + sendErrorText(err)})
-			return
-		}
 		acc.db.Exec(`INSERT INTO status_viewers (status_id, viewer, viewed_at, reaction) VALUES (?, 'me', ?, ?)
-			ON CONFLICT(status_id, viewer) DO UPDATE SET reaction = excluded.reaction`, data.ID, now.Unix(), data.Emoji)
+			ON CONFLICT(status_id, viewer) DO UPDATE SET reaction = excluded.reaction`, data.ID, time.Now().Unix(), data.Emoji)
 		acc.broadcastEvent("status_reacted", map[string]interface{}{"id": data.ID, "emoji": data.Emoji})
+		acc.sendText(nil, SendCommandData{
+			To:          acc.preferPN(poster).String(),
+			Text:        data.Emoji,
+			ReplyToID:   data.ID,
+			ReplySender: poster.String(),
+		})
 	}()
 }
 
