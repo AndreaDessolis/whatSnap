@@ -695,6 +695,22 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				}
 			}
 		}
+		"backend_restarted" => {
+			let call_id = {
+				let mut s = state.borrow_mut();
+				if s.call_waiting.is_some() {
+					crate::ui_commands::calls::clear_waiting_call(&mut s, parts);
+				}
+				s.active_call_id.clone()
+			};
+			if let Some(call_id) = call_id {
+				let ended = serde_json::json!({
+					"type": "call_ended",
+					"data": { "call_id": call_id, "reason": "connection_lost" }
+				});
+				handle("call_ended", &ended, state, parts);
+			}
+		}
 		"call_answer_failed" => {
 			if let Some(data) = val.get("data")
 				&& let Some(call_id) = data.get("call_id").and_then(|c| c.as_str())

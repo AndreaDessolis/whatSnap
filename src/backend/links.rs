@@ -205,6 +205,9 @@ fn pipe_loop(ui_tx: UiCommandSender, alive: Arc<AtomicBool>, out_rx: Arc<Mutex<m
 		if backend.process.as_ref().is_some_and(|b| b.restart_if_dead()) {
 			let accounts: Vec<Arc<str>> = open_list().clone();
 			for account in accounts {
+				// Any call lived in the process that died: end it in the UI
+				// before the offline notice, so its controls reset.
+				deliver(&account, r#"{"type":"backend_restarted"}"#.to_string());
 				let notice = serde_json::json!({
 					"type": "connection_state",
 					"data": {
