@@ -68,6 +68,20 @@ func (acc *Account) hidePhoneInGroup(chatJID, name string) string {
 	return unknownMemberName
 }
 
+// senderDisplayName is resolveDisplayName with the push name the message
+// itself carries as a fallback: whatsmeow stores that name in a goroutine, so
+// someone's first message or reaction can arrive before the store knows it.
+func (acc *Account) senderDisplayName(jid types.JID, pushName string) string {
+	name := acc.resolveDisplayName(jid)
+	if pushName == "" || pushName == "-" {
+		return name
+	}
+	if name == jid.ToNonAD().String() || looksLikePhoneLabel(name) {
+		return pushName
+	}
+	return name
+}
+
 func (acc *Account) displayNameForJIDString(jidStr string) string {
 	parsed, err := types.ParseJID(jidStr)
 	if err != nil {

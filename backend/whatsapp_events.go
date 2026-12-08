@@ -95,7 +95,7 @@ func (acc *Account) applyReaction(v *events.Message, reaction *waE2E.ReactionMes
 	emoji := reaction.GetText()
 
 	reactorJID := senderJID.ToNonAD().String()
-	reactorName := acc.resolveDisplayName(senderJID)
+	reactorName := acc.senderDisplayName(senderJID, v.Info.PushName)
 	if v.Info.IsFromMe {
 		reactorJID = "me"
 		reactorName = "You"
@@ -1970,7 +1970,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 			quotedID, quotedText, quotedSender := acc.quotedPreview(v.Message)
 			senderName := ""
 			if !v.Info.IsFromMe {
-				senderName = acc.hidePhoneInGroup(chatJID.String(), acc.resolveDisplayName(senderJID))
+				senderName = acc.hidePhoneInGroup(chatJID.String(), acc.senderDisplayName(senderJID, v.Info.PushName))
 				senderName = withMemberTag(senderName, acc.memberTagFor(acc.groupMemberTags(chatJID.String()), senderJID.String()))
 			}
 			linkTitle, linkDesc, linkURL := messageLinkPreview(v.Message)

@@ -1769,14 +1769,8 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 
 					let resolved_name = if is_own_reaction {
 						crate::i18n::tr("You").to_string()
-					} else if !reactor_name_val.is_empty() && !reactor_name_val.contains('@') {
-						reactor_name_val.to_string()
 					} else {
-						s.contacts
-							.get(norm_jid_react(reactor).as_str())
-							.or_else(|| s.contacts.get(reactor))
-							.cloned()
-							.unwrap_or_else(|| crate::i18n::tr("Contact").to_string())
+						reactor_display_name(&s, chat_jid, reactor, reactor_name_val)
 					};
 
 					let reactor_norm = norm_jid_react(reactor);
@@ -1845,15 +1839,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					if !is_own_reaction {
 						let text = data.get("text").and_then(|t| t.as_str()).unwrap_or("");
 						if !text.is_empty() {
-							let resolved_name = if !reactor_name_val.is_empty() && !reactor_name_val.contains('@') {
-								reactor_name_val.to_string()
-							} else {
-								s.contacts
-									.get(norm_jid_react(reactor).as_str())
-									.or_else(|| s.contacts.get(reactor))
-									.cloned()
-									.unwrap_or_else(|| crate::i18n::tr("Contact").to_string())
-							};
+							let resolved_name = reactor_display_name(&s, chat_jid, reactor, reactor_name_val);
 							let alert = s.settings.message_alert(
 								chat_jid,
 								s.muted_jids.contains(chat_jid),
@@ -1893,7 +1879,26 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 								} else {
 									crate::i18n::tr_fmt("Reacted {}", &[&emoji])
 								};
-								crate::ui::chat_ui::show_chat_notification(&s, chat_jid, &resolved_name, &body, false);
+								// Like a group message toast: the group as the
+								// title, the person who reacted in the text.
+								if chat_jid.ends_with("@g.us") {
+									let group_name = s
+										.contacts
+										.get(chat_jid)
+										.cloned()
+										.filter(|n| n != chat_jid)
+										.unwrap_or_else(|| crate::i18n::tr("New Group").to_string());
+									let body = format!("{resolved_name}: {body}");
+									crate::ui::chat_ui::show_chat_notification(&s, chat_jid, &group_name, &body, false);
+								} else {
+									crate::ui::chat_ui::show_chat_notification(
+										&s,
+										chat_jid,
+										&resolved_name,
+										&body,
+										false,
+									);
+								}
 							}
 						}
 					}
@@ -2262,6 +2267,34 @@ pub(super) fn flush_stale_bot_streams(state: &Rc<RefCell<AppState>>, parts: &Rc<
 	for held in stale {
 		release_bot_stream(held, state, parts);
 	}
+}
+
+/// Whether a name from the backend is really an unresolved address, such as
+/// "123@lid". A username ("@name") or a name with an @ in it is a name.
+fn is_raw_jid(name: &str) -> bool {
+	["@s.whatsapp.net", "@lid", "@c.us", "@g.us", "@bot", "@hosted", "@hosted.lid"]
+		.iter()
+		.any(|server| name.len() > server.len() && name.ends_with(server))
+}
+
+/// The name for someone who reacted: the backend's name, else the contact
+/// list, else (in a 1:1 chat, where the reactor is the other person) the
+/// chat's name, else their number. "Contact" only when nothing is known.
+fn reactor_display_name(s: &AppState, chat_jid: &str, reactor: &str, reactor_name: &str) -> String {
+	if !reactor_name.is_empty() && !is_raw_jid(reactor_name) {
+		return reactor_name.to_string();
+	}
+	let bare = match reactor.split_once('@') {
+		Some((user, server)) => format!("{}@{server}", user.split(':').next().unwrap_or(user)),
+		None => reactor.to_string(),
+	};
+	let known = |jid: &str| s.contacts.get(jid).filter(|n| !n.is_empty() && !is_raw_jid(n)).cloned();
+	known(&bare)
+		.or_else(|| known(reactor))
+		.or_else(|| s.jid_twins.get(&bare).and_then(|twin| known(twin)))
+		.or_else(|| if chat_jid.ends_with("@g.us") { None } else { known(chat_jid) })
+		.or_else(|| bare.ends_with("@s.whatsapp.net").then(|| crate::ui::contact_picker::display_name_for_jid(&bare)))
+		.unwrap_or_else(|| crate::i18n::tr("Contact").to_string())
 }
 
 #[cfg(test)]
