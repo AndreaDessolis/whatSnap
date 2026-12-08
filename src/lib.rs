@@ -3095,20 +3095,39 @@ pub fn parse_whatsapp_link(link: &str) -> Option<WhatsAppLink> {
 			let code = path["channel/".len()..].split('/').next().unwrap_or("").to_string();
 			(!code.is_empty()).then_some(WhatsAppLink::Channel { code })
 		}
-		("https", "call.whatsapp.com") => {
-			let (media, token) = path.split_once('/')?;
-			let video = match media.to_ascii_lowercase().as_str() {
-				"voice" | "audio" => false,
-				"video" => true,
-				_ => return None,
-			};
-			(!token.is_empty() && !token.contains('/')).then(|| WhatsAppLink::Call { token: token.to_string(), video })
+		// WA Web's call link forms (WAWebVoipParseCallLinkType): call.whatsapp.com,
+		// regional call.<region>.whatsapp.com, web.whatsapp.com/call and whatsapp://call.
+		("https", "call.whatsapp.com") | ("whatsapp", "call") => call_link(path),
+		("https", "web.whatsapp.com") if path.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("call/")) => {
+			call_link(&path[5..])
 		}
+		("https", host) if is_regional_call_host(host) => call_link(path),
 		("http" | "https", "chat.whatsapp.com") => {
 			invite(param("code").unwrap_or_else(|| path.strip_prefix("invite/").unwrap_or(path).to_string()))
 		}
 		_ => None,
 	}
+}
+
+/// A call link path, `voice|video/<token>`. `audio` is kept for links made by
+/// earlier releases.
+fn call_link(path: &str) -> Option<WhatsAppLink> {
+	let (media, token) = path.split_once('/')?;
+	let video = match media.to_ascii_lowercase().as_str() {
+		"voice" | "audio" => false,
+		"video" => true,
+		_ => return None,
+	};
+	(!token.is_empty() && token.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+		.then(|| WhatsAppLink::Call { token: token.to_string(), video })
+}
+
+/// `call.<region>.whatsapp.com`, with only hostname characters in the region
+/// (no user info or port).
+fn is_regional_call_host(host: &str) -> bool {
+	host.strip_prefix("call.").and_then(|rest| rest.strip_suffix(".whatsapp.com")).is_some_and(|region| {
+		!region.is_empty() && region.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
+	})
 }
 
 fn percent_decode_query(value: &str) -> String {
@@ -3209,6 +3228,13 @@ mod whatsapp_link_tests {
 		assert_eq!(parse_whatsapp_link("https://call.whatsapp.com/video/AbC123/"), call("AbC123", true));
 		assert_eq!(parse_whatsapp_link("https://call.whatsapp.com/AbC123"), None);
 		assert_eq!(parse_whatsapp_link("https://call.whatsapp.com/fax/AbC123"), None);
+		assert_eq!(parse_whatsapp_link("https://CALL.whatsapp.com/Voice/AbC123"), call("AbC123", false));
+		assert_eq!(parse_whatsapp_link("https://web.whatsapp.com/call/video/AbC123"), call("AbC123", true));
+		assert_eq!(parse_whatsapp_link("https://web.whatsapp.com/call/"), None);
+		assert_eq!(parse_whatsapp_link("https://call.us.whatsapp.com/voice/AbC123"), call("AbC123", false));
+		assert_eq!(parse_whatsapp_link("https://call.us@chat.whatsapp.com/voice/AbC123"), None);
+		assert_eq!(parse_whatsapp_link("https://call.us.whatsapp.com:8443/voice/AbC123"), None);
+		assert_eq!(parse_whatsapp_link("whatsapp://call/voice/AbC123"), call("AbC123", false));
 	}
 
 	#[test]
