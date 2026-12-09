@@ -3272,13 +3272,20 @@ pub fn bind_input_handlers(
 			} else if let Some(n) = crate::keymap::READ_RECENT.iter().position(|id| keymap.is_pressed(id, key_event)) {
 				Some(UiCommand::ReadRecentMessage(n + 1))
 			} else if keymap.is_pressed(crate::keymap::ATTACH, key_event) {
-				if attach_key_btn.is_shown() && attach_key_btn.is_enabled() {
+				// Only with a chat open; otherwise Alt+A opens the Account menu.
+				let chat_open = conversation_menu_chat(&state_voice_keys.borrow()).is_some();
+				if chat_open && attach_key_btn.is_shown() && attach_key_btn.is_enabled() {
 					attach_key_btn.set_focus();
 					show_attach_menu(attach_key_btn, &tx_voice_keys);
 					event.skip(false);
 					return;
 				}
 				None
+			} else if keymap.is_pressed("voice_call", key_event)
+				&& conversation_menu_chat(&state_voice_keys.borrow()).is_none()
+			{
+				// With no chat to call, Alt+Shift+A opens Accounts instead.
+				Some(UiCommand::OpenAccounts(None))
 			} else {
 				None
 			};
