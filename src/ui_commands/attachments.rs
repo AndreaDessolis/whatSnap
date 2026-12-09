@@ -41,7 +41,7 @@ pub(crate) fn add_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowPar
 		if !paths.is_empty() {
 			let left_out = add_to_batch(&mut state.borrow_mut(), paths);
 			announce_left_out(parts, left_out);
-			show_attachment_dialog(state, parts, crate::i18n::tr("Files attached"), None);
+			attach_with_composer_caption(state, parts, crate::i18n::tr("Files attached"));
 		}
 	}
 }
@@ -79,7 +79,7 @@ pub(crate) fn show_attachment_dialog(
 	parts: &Rc<WindowParts>,
 	announcement: &str,
 	caption: Option<String>,
-) {
+) -> bool {
 	let (kind, file_names) = {
 		let s = state.borrow();
 		let names: Vec<String> = s
@@ -137,14 +137,17 @@ pub(crate) fn show_attachment_dialog(
 	} else {
 		d.send_btn.set_focus();
 	}
-	if !d.dialog.is_shown() {
-		let res = crate::ui::show_modal_again(&d.dialog);
-		if res != wxdragon::id::ID_OK {
-			state.borrow_mut().pending_attachments.clear();
-			d.attachment_info_label.set_label("");
-			d.caption_field.set_value("");
-		}
+	if d.dialog.is_shown() {
+		return false;
 	}
+	let res = crate::ui::show_modal_again(&d.dialog);
+	if res != wxdragon::id::ID_OK {
+		state.borrow_mut().pending_attachments.clear();
+		d.attachment_info_label.set_label("");
+		d.caption_field.set_value("");
+		return false;
+	}
+	true
 }
 
 pub(crate) fn open_poll_dialog(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
@@ -332,19 +335,39 @@ fn attach_paths(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, paths: V
 		s.pending_attachment_kind = chosen;
 	}
 	let left_out = add_to_batch(&mut s, paths);
-	let kind = s.pending_attachment_kind;
 	drop(s);
 	announce_left_out(parts, left_out);
-	let mut caption = None;
-	if !parts.attachment_dialog.dialog.is_shown() && kind.has_caption() {
-		let field = &parts.conversations_parts.message_field;
+	attach_with_composer_caption(state, parts, crate::i18n::tr("Pasted files"));
+}
+
+/// Opens the attachment dialog with what is typed in the message box as the
+/// caption, like WA Web carries composer text into the media caption. The
+/// message box is emptied only once the files are sent or scheduled; when the
+/// dialog is closed without sending, the text stays there as typed.
+fn attach_with_composer_caption(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, announcement: &str) {
+	let field = &parts.conversations_parts.message_field;
+	let caption = {
+		let s = state.borrow();
 		let typed = field.get_value();
-		if !typed.trim().is_empty() {
-			field.set_value("");
-			caption = Some(typed);
+		(!parts.attachment_dialog.dialog.is_shown()
+			&& s.pending_attachment_kind.has_caption()
+			&& s.editing_message_id.is_none()
+			&& !typed.trim().is_empty())
+		.then_some(typed)
+	};
+	let took_caption = caption.is_some();
+	let sent = show_attachment_dialog(state, parts, announcement, caption);
+	if took_caption && sent {
+		let mut s = state.borrow_mut();
+		if let Some(jid) = s.selected_chat.clone() {
+			s.draft_messages.remove(&jid);
+			s.draft_mentions.remove(&jid);
 		}
+		s.composer_mentions.clear();
+		crate::ui_commands::mentions::close(&mut s, &parts.conversations_parts);
+		field.set_value("");
+		crate::ui::chat_ui::update_composer_buttons(&s, &parts.conversations_parts);
 	}
-	show_attachment_dialog(state, parts, crate::i18n::tr("Pasted files"), caption);
 }
 
 pub(crate) fn discard_attachment(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
