@@ -168,6 +168,13 @@ pub(crate) fn show_status_menu(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 					crate::i18n::tr("Delete one of your status updates for everyone"),
 				);
 		}
+	} else if row.poster_jid.ends_with("@newsletter") {
+		// A channel's status takes no replies, reactions or muting, as in WA Web.
+		builder = builder.append_item(
+			VIEW,
+			crate::i18n::tr("&View status"),
+			crate::i18n::tr("View the channel's status updates"),
+		);
 	} else {
 		let mute = if row.muted {
 			crate::i18n::tr_fmt("Un&mute {}'s status updates", &[&row.poster_name])

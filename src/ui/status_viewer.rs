@@ -905,9 +905,11 @@ impl Viewer {
 		self.save_btn.enable(false);
 		self.save_btn.show(!entry.media_type.is_empty());
 
-		self.reactions_panel.show(!entry.from_me);
-		self.reply_panel.show(!entry.from_me);
-		self.mute_btn.show(!entry.from_me);
+		// Channel statuses take no replies, reactions or muting.
+		let interactive = !entry.from_me && !entry.poster_jid.ends_with("@newsletter");
+		self.reactions_panel.show(interactive);
+		self.reply_panel.show(interactive);
+		self.mute_btn.show(interactive);
 		self.viewers_panel.show(entry.from_me);
 		self.delete_btn.show(entry.from_me);
 		if entry.from_me {
