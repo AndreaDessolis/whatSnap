@@ -681,6 +681,7 @@ func (acc *Account) handlePlaceCall(data []byte) {
 		chatJID = parsedJID
 	}
 	acc.trackLiveCall(call.ID(), chatJID, acc.ownCallCreator(), false, req.Video, isGroupCall)
+	acc.issueCallTCTokens(call, call.Peer())
 
 	peerName := acc.resolveDisplayName(parsedJID)
 	selfPhone := ""
