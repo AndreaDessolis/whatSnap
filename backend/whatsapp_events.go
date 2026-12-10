@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/fnv"
 	"log"
 	"os"
 	"path/filepath"
@@ -1304,12 +1305,16 @@ func (acc *Account) eventHandler(evt interface{}) {
 					if webMsg.GetMessageStubType() != 0 && webMsg.GetMessage() == nil {
 						if text := acc.historyStubText(webMsg); text != "" {
 							stubTS := int64(webMsg.GetMessageTimestamp())
-							stubID := fmt.Sprintf("system_%s_%d_0", chatJID.User, time.Unix(stubTS, 0).UnixNano())
+							// Several events can share a second, so the stub's own key
+							// keeps each one; the same notice already stored (live, or
+							// by an earlier sync) is skipped by its time and text.
+							stubID := fmt.Sprintf("system_%s_%d_%s", chatJID.User, time.Unix(stubTS, 0).UnixNano(), webMsg.GetKey().GetID())
 							writes = append(writes, func(tx sqlExecer) {
 								if _, err := tx.Exec(`INSERT INTO messages (id, jid, from_me, text, timestamp, status, media_type)
-										VALUES (?, ?, 0, ?, ?, 'sent', 'system')
+										SELECT ?, ?, 0, ?, ?, 'sent', 'system'
+										WHERE NOT EXISTS (SELECT 1 FROM messages WHERE jid = ? AND timestamp = ? AND media_type = 'system' AND text = ?)
 										ON CONFLICT(id) DO NOTHING`,
-									stubID, jid, text, stubTS); err != nil {
+									stubID, jid, text, stubTS, jid, stubTS, text); err != nil {
 									log.Println("Error storing group event from HistorySync:", err)
 								}
 							})
@@ -2605,8 +2610,16 @@ func (acc *Account) eventHandler(evt interface{}) {
 				acc.db.Exec(`UPDATE chats SET participant_count = MAX(0, participant_count + ?) WHERE jid = ? AND participant_count > 0`, delta, v.JID.String())
 			}
 
+			// Notifications in the same second must not share an id (the later
+			// one would overwrite the earlier), and a replayed one must not
+			// be stored twice: the text goes into the id, and a notice with the
+			// same time and text is skipped.
 			for i, line := range acc.groupChangeMessages(v) {
-				acc.insertGroupSystemMessage(v.JID.String(), fmt.Sprintf("system_%s_%d_%d", v.JID.User, v.Timestamp.UnixNano(), i), line.Text, v.Timestamp, line.MovesChat)
+				if acc.systemNoticeExists(v.JID.String(), v.Timestamp.Unix(), line.Text) {
+					continue
+				}
+				id := fmt.Sprintf("system_%s_%d_%d_%08x", v.JID.User, v.Timestamp.UnixNano(), i, textHash(line.Text))
+				acc.insertGroupSystemMessage(v.JID.String(), id, line.Text, v.Timestamp, line.MovesChat)
 			}
 
 			if isAdminChanged || sendRightsChanged {
@@ -3116,6 +3129,20 @@ func (acc *Account) messageHistoryNoticeText(notice *waE2E.MessageHistoryNotice,
 // joining, leaving or being removed, admin changes, description, icon,
 // settings, disappearing messages, chat privacy) gets EventType.IGNORE: the
 // chat keeps its place, though the line still becomes its preview.
+// systemNoticeExists reports whether jid already shows this system notice at
+// this second.
+func (acc *Account) systemNoticeExists(jid string, ts int64, text string) bool {
+	var n int
+	err := acc.db.QueryRow(`SELECT COUNT(*) FROM messages WHERE jid = ? AND timestamp = ? AND media_type = 'system' AND text = ?`, jid, ts, text).Scan(&n)
+	return err == nil && n > 0
+}
+
+func textHash(text string) uint32 {
+	h := fnv.New32a()
+	h.Write([]byte(text))
+	return h.Sum32()
+}
+
 func (acc *Account) insertGroupSystemMessage(jid, id, text string, ts time.Time, movesChat bool) {
 	if text == "" {
 		return
