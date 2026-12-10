@@ -2,6 +2,16 @@ use live_region::Priority;
 
 use super::*;
 
+/// How long after the answer the call's audio gets before a missing sound is
+/// worth saying.
+const AUDIO_HEALTH_GRACE: std::time::Duration = std::time::Duration::from_secs(5);
+/// The same audio warning is said again only after this long.
+const AUDIO_HEALTH_QUIET: std::time::Duration = std::time::Duration::from_secs(60);
+
+thread_local! {
+	static AUDIO_HEALTH_SAID: std::cell::Cell<Option<(bool, std::time::Instant)>> = const { std::cell::Cell::new(None) };
+}
+
 pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) -> bool {
 	match t {
 		"call_connected" => {
@@ -193,7 +203,32 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				if state.borrow().call_reconnect_sink.is_some() {
 					return true;
 				}
+				// The relay is up while the other side still rings, so no sound
+				// is expected yet; after the answer audio needs a moment to start.
+				{
+					let s = state.borrow();
+					let settled = s
+						.call_connected_segment_start
+						.is_some_and(|t| t.elapsed() >= AUDIO_HEALTH_GRACE || !s.call_connected_duration.is_zero());
+					if s.call_ringback_on || !settled {
+						return true;
+					}
+				}
 				let stalled = data.get("stalled").and_then(|s| s.as_bool()).unwrap_or(false);
+				let now = std::time::Instant::now();
+				let repeat = AUDIO_HEALTH_SAID.with(|said| {
+					let last = said.get();
+					let repeat = last.is_some_and(|(was_stalled, at)| {
+						was_stalled == stalled && now.duration_since(at) < AUDIO_HEALTH_QUIET
+					});
+					if !repeat {
+						said.set(Some((stalled, now)));
+					}
+					repeat
+				});
+				if repeat {
+					return true;
+				}
 				let message = if stalled {
 					crate::i18n::tr("No sound is reaching you from the call. Check your internet connection.")
 				} else {
