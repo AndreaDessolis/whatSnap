@@ -1009,8 +1009,14 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 	dialog_look::pill_button(&clear_btn, false, theme::Palette::CONTENT_BG());
 	let reset_btn = Button::builder(&panel).with_label(crate::i18n::tr("&Reset to defaults")).build();
 	dialog_look::pill_button(&reset_btn, false, theme::Palette::CONTENT_BG());
+	let up_btn = Button::builder(&panel).with_label(crate::i18n::tr("Move &up")).build();
+	dialog_look::pill_button(&up_btn, false, theme::Palette::CONTENT_BG());
+	let down_btn = Button::builder(&panel).with_label(crate::i18n::tr("Move do&wn")).build();
+	dialog_look::pill_button(&down_btn, false, theme::Palette::CONTENT_BG());
 	action_row.add(&change_btn, 0, SizerFlag::Right, 8);
 	action_row.add(&clear_btn, 0, SizerFlag::Right, 8);
+	action_row.add(&up_btn, 0, SizerFlag::Right, 8);
+	action_row.add(&down_btn, 0, SizerFlag::Right, 8);
 	action_row.add(&reset_btn, 0, SizerFlag::empty(), 0);
 	sizer.add_sizer(&action_row, 0, SizerFlag::Left | SizerFlag::Right | SizerFlag::Bottom, 10);
 
@@ -1038,6 +1044,9 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 			let is_default = cur.iter().map(|s| s.trim()).eq(crate::settings::DEFAULT_REACTION_PRESETS.iter().copied());
 			clear_btn.enable(sel_has_emoji);
 			reset_btn.enable(!is_default);
+			let sel = list.get_selection().map(|i| i as usize);
+			up_btn.enable(sel.is_some_and(|i| i > 0));
+			down_btn.enable(sel.is_some_and(|i| i + 1 < cur.len()));
 		})
 	};
 
@@ -1119,6 +1128,37 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 		})
 	};
 
+	// Swaps the selected key's emoji with its neighbour's, so an emoji can be
+	// moved to another key without clearing anything.
+	let move_selected = {
+		let current = current.clone();
+		let refresh = refresh.clone();
+		Rc::new(move |up: bool| {
+			let Some(sel) = list.get_selection() else { return };
+			let from = sel as usize;
+			let len = current.borrow().len();
+			let Some(to) = (if up { from.checked_sub(1) } else { Some(from + 1).filter(|&t| t < len) }) else {
+				return;
+			};
+			current.borrow_mut().swap(from, to);
+			refresh(Some(to as u32));
+			let emoji = current.borrow().get(to).cloned().unwrap_or_default();
+			let what = if emoji.trim().is_empty() {
+				crate::i18n::tr("Empty").to_string()
+			} else {
+				emoji_panel::emoji_label(emoji.trim()).to_string()
+			};
+			crate::platform::announce::announce(
+				announcer,
+				&crate::i18n::tr_fmt("{} moved to Ctrl+{}.", &[&what, &slot_key_label(to)]),
+			);
+		})
+	};
+	let move_up = move_selected.clone();
+	up_btn.on_click(move |_| move_up(true));
+	let move_down = move_selected.clone();
+	down_btn.on_click(move |_| move_down(false));
+
 	let edit_btn = edit_selected.clone();
 	change_btn.on_click(move |_| edit_btn());
 	let edit_dbl = edit_selected.clone();
@@ -1129,7 +1169,18 @@ pub fn show_quick_presets_dialog(parent: &impl WxWidget, presets: &[String]) -> 
 	let clr_btn = clear_selected.clone();
 	clear_btn.on_click(move |_| clr_btn());
 	let clr_key = clear_selected.clone();
+	let move_key = move_selected.clone();
 	list.on_key_down(move |event| {
+		if let WindowEventData::Keyboard(ref key) = event
+			&& key.alt_down()
+			&& !key.control_down()
+			&& !key.shift_down()
+			&& (keys::is_up(key.get_key_code()) || keys::is_down(key.get_key_code()))
+		{
+			move_key(keys::is_up(key.get_key_code()));
+			event.skip(false);
+			return;
+		}
 		if let WindowEventData::Keyboard(ref key) = event
 			&& !key.control_down()
 			&& !key.alt_down()
