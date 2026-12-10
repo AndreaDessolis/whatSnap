@@ -77,6 +77,8 @@ struct Viewer {
 	entries: RefCell<Vec<Entry>>,
 	index: Cell<usize>,
 	paused: Cell<bool>,
+	/// Held while a reply is being written; the player was playing when it began.
+	reply_hold: Cell<Option<bool>>,
 	media_path: RefCell<Option<String>>,
 	outcome: RefCell<Option<ViewerOutcome>>,
 	viewers_data: RefCell<Vec<(String, String)>>,
@@ -432,6 +434,7 @@ fn build(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, list: Vec<Entry
 		entries: RefCell::new(list),
 		index: Cell::new(0),
 		paused: Cell::new(false),
+		reply_hold: Cell::new(None),
 		media_path: RefCell::new(None),
 		outcome: RefCell::new(None),
 		viewers_data: RefCell::new(Vec::new()),
@@ -588,6 +591,9 @@ const AVATAR_EMPTY: Colour = Colour::rgb(0x6A, 0x71, 0x76);
 
 /// The plain-timer side of an update that isn't a video: how long it shows
 /// and how much of that is left, so a pause carries on where it stopped.
+/// Time an update still shows after a reply is sent or abandoned.
+const MIN_LEFT_AFTER_REPLY_MS: i32 = 3000;
+
 #[derive(Clone, Copy, Default)]
 struct Run {
 	total_ms: i32,
@@ -605,6 +611,36 @@ fn bind(viewer: &Rc<Viewer>, close_btn: Button) {
 	viewer.open_chat_btn.on_click(handler(&weak, Viewer::open_chat));
 	viewer.reply_send_btn.on_click(handler(&weak, Viewer::send_reply));
 	viewer.reply_field.on_text_enter(handler(&weak, Viewer::send_reply));
+	{
+		let weak = Rc::downgrade(viewer);
+		viewer.reply_field.on_set_focus(move |event| {
+			if let Some(v) = weak.upgrade() {
+				v.hold_for_reply();
+			}
+			event.skip(true);
+		});
+	}
+	{
+		let weak = Rc::downgrade(viewer);
+		viewer.reply_field.on_text_changed(move |_| {
+			if let Some(v) = weak.upgrade()
+				&& !v.reply_field.get_value().is_empty()
+			{
+				v.hold_for_reply();
+			}
+		});
+	}
+	{
+		let weak = Rc::downgrade(viewer);
+		viewer.reply_field.on_kill_focus(move |event| {
+			if let Some(v) = weak.upgrade()
+				&& v.reply_field.get_value().trim().is_empty()
+			{
+				v.release_reply_hold();
+			}
+			event.skip(true);
+		});
+	}
 	viewer.like_btn.on_click(handler(&weak, Viewer::toggle_like));
 	viewer.mute_btn.on_click(handler(&weak, Viewer::toggle_mute));
 	viewer.delete_btn.on_click(handler(&weak, Viewer::delete));
@@ -651,15 +687,32 @@ fn bind(viewer: &Rc<Viewer>, close_btn: Button) {
 			return;
 		}
 		let in_content = focus == v.content.get_handle();
-		if in_content && (keys::is_left(code) || keys::is_right(code) || keys::is_up(code) || keys::is_down(code)) {
+		let plain = !key.control_down() && !key.alt_down() && !key.shift_down();
+		let letter_or_digit =
+			code.is_some_and(|c| (c >= 'A' as i32 && c <= 'Z' as i32) || (c >= '0' as i32 && c <= '9' as i32));
+		// Reading a text status: arrows and letters stay with the text, so
+		// moving through it never posts, mutes or skips anything.
+		if in_content
+			&& (keys::is_left(code)
+				|| keys::is_right(code)
+				|| keys::is_up(code)
+				|| keys::is_down(code)
+				|| letter_or_digit)
+		{
 			data.skip(true);
 			return;
 		}
-		if v.player.handle_key(key) {
+		// M (mute this person) and T/I (status info) are the viewer's own keys on
+		// every kind of status; the player keeps them only on its own sliders.
+		let viewer_letter = plain
+			&& ((keys::is_letter(code, 'M') && v.mute_btn.is_shown())
+				|| keys::is_letter(code, 'T')
+				|| keys::is_letter(code, 'I'))
+			&& !v.player.owns_arrows(focus);
+		if !viewer_letter && v.player.handle_key(key) {
 			data.skip(false);
 			return;
 		}
-		let plain = !key.control_down() && !key.alt_down() && !key.shift_down();
 		let on_list = focus == v.viewers_list.get_handle();
 		if on_list && keys::is_enter(code) {
 			v.open_viewer_chat();
@@ -791,6 +844,7 @@ impl Viewer {
 		self.index.set(index);
 		self.timer.stop();
 		self.run.set(Run::default());
+		self.reply_hold.set(None);
 		self.player.stop();
 		*self.media_path.borrow_mut() = None;
 		self.reply_field.set_value("");
@@ -945,10 +999,49 @@ impl Viewer {
 		self.resume_run();
 	}
 
+	/// Stops the update's clock (and its sound) while a reply is written, so
+	/// nothing moves on under the person typing and no time is lost.
+	fn hold_for_reply(&self) {
+		if self.reply_hold.get().is_some() {
+			return;
+		}
+		let playing = self.player.is_playing();
+		self.reply_hold.set(Some(playing));
+		if playing {
+			self.player.pause();
+		}
+		self.halt_run();
+	}
+
+	/// The reply was sent or left empty: carry on where the update stopped,
+	/// with at least a few seconds left to take it in.
+	fn release_reply_hold(&self) {
+		let Some(was_playing) = self.reply_hold.take() else { return };
+		if self.paused.get() {
+			return;
+		}
+		if was_playing {
+			self.player.play();
+			return;
+		}
+		let mut run = self.run.get();
+		if run.total_ms > 0 && run.started.is_none() && run.left_ms < MIN_LEFT_AFTER_REPLY_MS {
+			run.left_ms = MIN_LEFT_AFTER_REPLY_MS;
+			run.total_ms = run.total_ms.max(run.left_ms);
+			self.run.set(run);
+		}
+		self.resume_run();
+	}
+
 	/// Carries on with what's left of the current update's time.
 	fn resume_run(&self) {
 		let mut run = self.run.get();
-		if run.started.is_some() || run.left_ms <= 0 || !self.auto_check.is_checked() || self.paused.get() {
+		if run.started.is_some()
+			|| run.left_ms <= 0
+			|| !self.auto_check.is_checked()
+			|| self.paused.get()
+			|| self.reply_hold.get().is_some()
+		{
 			return;
 		}
 		run.started = Some(std::time::Instant::now());
@@ -999,9 +1092,7 @@ impl Viewer {
 			return;
 		}
 		if self.replying() {
-			// Wait while a reply is being typed, holding the bar full.
-			self.run.set(Run { total_ms: 1, left_ms: 1, started: None });
-			self.timer.start(2000, true);
+			self.hold_for_reply();
 			return;
 		}
 		self.next();
@@ -1097,6 +1188,7 @@ impl Viewer {
 		);
 		self.reply_field.set_value("");
 		self.next_btn.set_focus();
+		self.release_reply_hold();
 		let spoken = crate::i18n::tr_fmt("Reply sent to {}.", &[&entry.poster_name]);
 		crate::platform::announce::announce(self.announcer, &spoken);
 	}
@@ -1116,11 +1208,14 @@ impl Viewer {
 		let Some(entry) = self.current() else { return };
 		let emoji = if entry.my_reaction == emoji { "" } else { emoji };
 		send(&self.state, "react_status", serde_json::json!({ "id": entry.id, "emoji": emoji }));
+		// A reaction is confirmed once, by status_reacted; taking one away gets
+		// no answer from the backend, so it is said here.
 		if emoji.is_empty() {
+			if let Some(e) = self.entries.borrow_mut().iter_mut().find(|e| e.id == entry.id) {
+				e.my_reaction.clear();
+			}
+			self.show_reaction("");
 			crate::platform::announce::announce(self.announcer, crate::i18n::tr("Reaction removed."));
-		} else {
-			let msg = crate::i18n::tr_fmt("Reacted {}.", &[&emoji]);
-			crate::platform::announce::announce(self.announcer, &msg);
 		}
 	}
 
@@ -1145,6 +1240,10 @@ impl Viewer {
 			msg.push('.');
 		}
 		msg.push_str(&reaction_note(&entry.my_reaction));
+		if self.player.is_loaded() {
+			msg.push_str(". ");
+			msg.push_str(&self.player.time_label());
+		}
 		crate::platform::announce::announce(self.announcer, &msg);
 	}
 
@@ -1177,10 +1276,6 @@ impl Viewer {
 		}
 		let liked = entry.my_reaction != STATUS_LIKE;
 		send(&self.state, "like_status", serde_json::json!({ "id": entry.id, "liked": liked }));
-		crate::platform::announce::announce(
-			self.announcer,
-			if liked { crate::i18n::tr("Liked.") } else { crate::i18n::tr("Like removed.") },
-		);
 	}
 
 	fn toggle_mute(&self) {
@@ -1245,7 +1340,7 @@ impl Viewer {
 		if entry.media_type == "video" || entry.media_type == "audio" || entry.media_type == "voice" {
 			self.player.panel.show(true);
 			self.dialog.layout();
-			self.player.load(&path, !self.paused.get());
+			self.player.load(&path, !self.paused.get() && self.reply_hold.get().is_none());
 			return;
 		}
 		match crate::media::image_decode::decode_rgba(&path, PHOTO_EDGE) {
@@ -1274,6 +1369,12 @@ impl Viewer {
 	fn show_viewers(&self, data: &serde_json::Value) {
 		let viewers = data.get("viewers").and_then(|v| v.as_array()).cloned().unwrap_or_default();
 		let count = viewers.len();
+		// A new viewer arrives while someone may be reading the list: keep them
+		// on the person they were on, not back at the top.
+		let kept = self.viewers_list.get_selection().and_then(|i| {
+			let i = i as usize;
+			self.viewers_data.borrow().get(i).map(|(jid, _)| (i, jid.clone()))
+		});
 		self.viewers_list.clear();
 		let mut items = Vec::new();
 		if count == 0 {
@@ -1302,8 +1403,14 @@ impl Viewer {
 				self.viewers_list.append(&row);
 			}
 		}
+		let select = match kept {
+			Some((i, jid)) if count > 0 => {
+				items.iter().position(|(j, _)| *j == jid && !jid.is_empty()).unwrap_or(i.min(count - 1))
+			}
+			_ => 0,
+		};
 		*self.viewers_data.borrow_mut() = items;
-		self.viewers_list.set_selection(0, true);
+		self.viewers_list.set_selection(select as u32, true);
 		self.dialog.layout();
 	}
 

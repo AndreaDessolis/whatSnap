@@ -414,7 +414,7 @@ impl MediaPlayer {
 		}
 	}
 
-	fn time_label(&self) -> String {
+	pub(crate) fn time_label(&self) -> String {
 		let at = self.engine.borrow().as_ref().map(|e| e.position()).unwrap_or(0.0);
 		crate::i18n::tr_fmt("{} of {}", &[&clock(at as i32), &clock(self.length.get())])
 	}
