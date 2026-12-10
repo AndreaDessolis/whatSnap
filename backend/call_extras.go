@@ -179,6 +179,11 @@ func (acc *Account) handleJoinCallLink(raw json.RawMessage) {
 		}
 		call, err := acc.callClient.JoinCallLink(ctx, data.Link, meowcaller.CallLinkOptions{Video: video})
 		if err != nil {
+			var linkErr *meowcaller.CallLinkError
+			if errors.As(err, &linkErr) {
+				acc.broadcastEvent("call_failed", map[string]string{"jid": "", "message": callLinkNackMessage(linkErr.Code)})
+				return
+			}
 			fail(err)
 			return
 		}
@@ -252,4 +257,20 @@ func (acc *Account) callActionError(what, jid string, err error) string {
 	}
 	log.Println("Mute request failed:", err)
 	return "Could not mute. Please try again."
+}
+
+// callLinkNackMessage is what WA Web says when the server refuses a call link
+// join (WAWebVoipNackHandlers handleCallLinkNacked).
+func callLinkNackMessage(code string) string {
+	switch code {
+	case "404":
+		return "Invalid call link"
+	case "428":
+		return "This call is full."
+	case "427":
+		return "Please update WhatsApp to join this call."
+	case "503":
+		return "Couldn't connect. Please try again later."
+	}
+	return "Couldn't join this call."
 }

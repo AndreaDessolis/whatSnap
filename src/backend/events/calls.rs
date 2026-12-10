@@ -663,6 +663,13 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 									"cancelled" => crate::i18n::tr("Call cancelled."),
 									"timeout" | "no_answer" => crate::i18n::tr("No answer."),
 									"connection_lost" => crate::i18n::tr("Call ended. Connection lost."),
+									// WA Web's offer nack dialogs (WAWebVoipNackHandlers).
+									"server:411" => {
+										crate::i18n::tr("Each group can only have one ongoing call at a time.")
+									}
+									"server:427" => crate::i18n::tr(
+										"This person's version of WhatsApp doesn't support group calls. Ask them to update WhatsApp and try again.",
+									),
 									_ => crate::i18n::tr("Call ended."),
 								}
 							},

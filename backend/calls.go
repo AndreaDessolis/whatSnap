@@ -295,11 +295,16 @@ func (acc *Account) attachCallHandlers(call *meowcaller.Call) {
 	})
 	call.OnInviteRefused(func(user types.JID, code string) {
 		log.Println("Server refused the call invite for", user, "code", code)
+		message := "Couldn't add " + acc.resolveDisplayName(user) + ": WhatsApp didn't let this call reach them."
+		if code == "427" {
+			// WA Web's NackGroupCallNotEnabled dialog (WAWebVoipNackHandlers).
+			message = acc.resolveDisplayName(user) + " can't join WhatsApp group calls right now."
+		}
 		acc.broadcastEvent("call_participant_add_failed", map[string]string{
 			"call_id": call.ID(),
 			"jid":     user.String(),
 			"name":    acc.resolveDisplayName(user),
-			"message": "Couldn't add " + acc.resolveDisplayName(user) + ": WhatsApp didn't let this call reach them.",
+			"message": message,
 		})
 	})
 	call.OnGroupState(func(state meowcaller.GroupCallState) {
