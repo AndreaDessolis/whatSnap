@@ -1503,14 +1503,13 @@ func (acc *Account) eventHandler(evt interface{}) {
 								delivered_at=CASE WHEN messages.delivered_at != 0 THEN messages.delivered_at ELSE excluded.delivered_at END,
 								read_at=CASE WHEN messages.read_at != 0 THEN messages.read_at ELSE excluded.read_at END,
 								played_at=CASE WHEN messages.played_at != 0 THEN messages.played_at ELSE excluded.played_at END`,
-								msgID, msgJID, msgFromMe, msgText, msgTS, senderJID.String(), rawBytes, status,
+								msgID, msgJID, msgFromMe, ownStatusMentionText(msgText, msgFromMe), msgTS, senderJID.String(), rawBytes, status,
 								mediaType, mimetype, filename, mediaSize, quotedID, quotedText, quotedSender, sentAt, deliveredAt, readAt, playedAt, msgWireSender, historyAlbumID)
 							if err != nil {
 								log.Println("Error inserting message from HistorySync:", err)
 								return
 							}
 							noteMessageExpiry(tx, msgID, msgTS, evtMsg.Message)
-							recordStatusMentionTx(tx, evtMsg.Message, msgJID, msgID, msgFromMe, msgTS)
 							if evtMsg.IsViewOnce {
 								markViewOnce(tx, msgID)
 							}
@@ -1953,7 +1952,6 @@ func (acc *Account) eventHandler(evt interface{}) {
 						acc.db.Exec(`UPDATE messages SET server_sts = ? WHERE id = ?`, v.Info.ServerStoreTime, v.Info.ID)
 					}
 					noteMessageExpiry(acc.db, v.Info.ID, ts, v.Message)
-					acc.noteIncomingStatusMention(v.Message, jid, v.Info.ID, v.Info.IsFromMe, ts)
 					acc.adoptChatDisappearing(chatJID, v.Message)
 					if v.IsViewOnce {
 						markViewOnce(acc.db, v.Info.ID)
@@ -3457,6 +3455,7 @@ func (acc *Account) handleIncomingStatus(v *events.Message) {
 		log.Println("Error saving status update:", err)
 		return
 	}
+	acc.noteStatusMentioned(v)
 	go acc.purgeExpiredStatuses()
 	if mediaType == "voice" {
 		logVoiceStatusShape(v.Info.ID, cleanMsg)

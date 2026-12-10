@@ -10138,3 +10138,12 @@ msgstr ""
 msgid "[Mentioned this group in a status update]"
 msgstr ""
 
+msgid "Mentioned you"
+msgstr ""
+
+msgid "[You mentioned them in a status update]"
+msgstr ""
+
+msgid "[You mentioned this group in a status update]"
+msgstr ""
+

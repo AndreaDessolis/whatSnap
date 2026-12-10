@@ -10,6 +10,7 @@ import (
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -182,71 +183,82 @@ func (acc *Account) sendStatusMentionNotices(ctx context.Context, statusID strin
 	}
 }
 
-func statusMentionFromMessage(msg *waE2E.Message) (statusID string, isGroup bool, ok bool) {
-	msg = unwrapMessage(msg)
-	if msg == nil {
-		return "", false, false
-	}
-	fp := msg.GetStatusMentionMessage()
-	if g := msg.GetGroupStatusMentionMessage(); g != nil {
-		fp = g
-		isGroup = true
-	}
-	if fp == nil {
-		return "", false, false
-	}
-	pm := fp.GetMessage().GetProtocolMessage()
-	if pm.GetType() != waE2E.ProtocolMessage_STATUS_MENTION_MESSAGE {
-		return "", false, false
-	}
-	id := pm.GetKey().GetID()
-	if id == "" {
-		return "", false, false
-	}
-	return id, isGroup, true
-}
+// flagStatusMentionsReceiver is status_mentions_receiver, WA Web's gate for
+// reading <meta status_mentioned> and showing "Mentioned you" on a status.
+const flagStatusMentionsReceiver = 7869
 
-func recordStatusMentionTx(tx sqlExecer, msg *waE2E.Message, chatJID, msgID string, fromMe bool, ts int64) (string, bool) {
-	if fromMe || tx == nil {
-		return "", false
-	}
-	statusID, isGroup, ok := statusMentionFromMessage(msg)
-	if !ok {
-		return "", false
-	}
-	groupFlag := 0
-	if isGroup {
-		groupFlag = 1
-	}
-	res, err := tx.Exec(`INSERT OR IGNORE INTO status_mentions (status_id, chat_jid, message_id, is_group, timestamp)
-		VALUES (?, ?, ?, ?, ?)`, statusID, chatJID, msgID, groupFlag, ts)
-	if err != nil {
-		return "", false
-	}
-	n, _ := res.RowsAffected()
-	return statusID, n > 0
-}
-
-func (acc *Account) noteIncomingStatusMention(msg *waE2E.Message, chatJID, msgID string, fromMe bool, ts int64) {
-	if acc.db == nil {
+// noteStatusMentioned records that an incoming status privately mentions us.
+// Like WA Web, this comes from the server's <meta status_mentioned="true"> on
+// the status itself, not from the separate mention notice in the chat.
+func (acc *Account) noteStatusMentioned(v *events.Message) {
+	if v.Info.IsFromMe || !v.Info.MsgMetaInfo.StatusMentioned || acc.db == nil {
 		return
 	}
-	if statusID, inserted := recordStatusMentionTx(acc.db, msg, chatJID, msgID, fromMe, ts); inserted {
-		acc.broadcastEvent("status_mentioned", map[string]interface{}{
-			"id":          statusID,
-			"mentionKind": acc.statusMentionKind(statusID),
-		})
+	if !acc.serverFlagOn(flagStatusMentionsReceiver) {
+		log.Printf("Status %s mentions us, but status_mentions_receiver is off", v.Info.ID)
+		return
 	}
+	acc.db.Exec(`INSERT OR IGNORE INTO status_mentions (status_id, chat_jid, message_id, is_group, timestamp)
+		VALUES (?, ?, ?, 0, ?)`, v.Info.ID, v.Info.Sender.ToNonAD().String(), v.Info.ID, v.Info.Timestamp.Unix())
 }
 
 func (acc *Account) statusMentionKind(statusID string) string {
 	if statusID == "" || acc.db == nil {
 		return ""
 	}
-	var kind string
-	acc.db.QueryRow(`SELECT CASE
-		WHEN EXISTS(SELECT 1 FROM status_mentions WHERE status_id = ? AND is_group = 0) THEN 'private'
-		WHEN EXISTS(SELECT 1 FROM status_mentions WHERE status_id = ? AND is_group = 1) THEN 'group'
-		ELSE '' END`, statusID, statusID).Scan(&kind)
-	return kind
+	var n int
+	acc.db.QueryRow(`SELECT COUNT(*) FROM status_mentions WHERE status_id = ?`, statusID).Scan(&n)
+	if n > 0 {
+		return "private"
+	}
+	return ""
+}
+
+// statusMentionWireJIDs gives the addresses for <mentioned_users>: WhatsApp
+// takes group and LID jids there (it adds the phone number itself), and WA
+// Web sends every status address as a LID. Someone we have no LID for is
+// left out of the list; they still get the status and the mention notice.
+func (acc *Account) statusMentionWireJIDs(ctx context.Context, mentions []types.JID) []types.JID {
+	out := make([]types.JID, 0, len(mentions))
+	var missing []types.JID
+	for _, jid := range mentions {
+		if jid.Server != types.DefaultUserServer {
+			out = append(out, jid)
+			continue
+		}
+		if lid := acc.storeTwin(jid); !lid.IsEmpty() {
+			out = append(out, lid.ToNonAD())
+			continue
+		}
+		missing = append(missing, jid)
+	}
+	if len(missing) > 0 && acc.wa() != nil {
+		info, err := acc.wa().GetUserInfo(ctx, missing)
+		if err != nil {
+			log.Printf("Status mention: couldn't look up LIDs for %d people: %v", len(missing), err)
+		}
+		for _, jid := range missing {
+			if lid := info[jid].LID; !lid.IsEmpty() {
+				out = append(out, lid.ToNonAD())
+			} else {
+				log.Printf("Status mention: no LID for %s, left out of mentioned_users", jid)
+			}
+		}
+	}
+	return out
+}
+
+// ownStatusMentionText rewords a mention notice we sent (from the phone or
+// from here): WA Web says "You mentioned ..." for those, not "Mentioned you".
+func ownStatusMentionText(text string, fromMe bool) string {
+	if !fromMe {
+		return text
+	}
+	switch text {
+	case "[Mentioned you in a status update]":
+		return "[You mentioned them in a status update]"
+	case "[Mentioned this group in a status update]":
+		return "[You mentioned this group in a status update]"
+	}
+	return text
 }

@@ -4325,10 +4325,7 @@ msgstr ""
 msgid "Mention suggestions. {}"
 msgstr ""
 
-msgid "Mentioned in a group"
-msgstr ""
-
-msgid "Mentioned privately"
+msgid "Mentioned you"
 msgstr ""
 
 msgid "Mentioning privately: {}"
@@ -8550,6 +8547,12 @@ msgid "[Voice Message]"
 msgstr ""
 
 msgid "[Voice Message] {}"
+msgstr ""
+
+msgid "[You mentioned them in a status update]"
+msgstr ""
+
+msgid "[You mentioned this group in a status update]"
 msgstr ""
 
 msgid "a channel"

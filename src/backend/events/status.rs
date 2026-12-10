@@ -103,7 +103,6 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		| "status_viewed"
 		| "status_reaction"
 		| "status_reacted"
-		| "status_mentioned"
 		| "status_privacy"
 		| "status_privacy_saved" => {
 			if let Some(data) = val.get("data") {

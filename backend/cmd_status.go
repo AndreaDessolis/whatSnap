@@ -222,7 +222,7 @@ func (acc *Account) handlePostStatus(raw json.RawMessage) {
 		mentions := acc.normalizeStatusMentions(data.Mentions)
 		ctx := context.Background()
 		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
-		extra := buildStatusSendExtra(acc.wa().GenerateMessageID(), recipients, "", acc.statusSetting(ctx), mentions)
+		extra := buildStatusSendExtra(acc.wa().GenerateMessageID(), recipients, "", acc.statusSetting(ctx), acc.statusMentionWireJIDs(ctx, mentions))
 		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Failed to post status: " + err.Error()})
@@ -397,7 +397,7 @@ func (acc *Account) handlePostMediaStatus(raw json.RawMessage) {
 		mentions := acc.normalizeStatusMentions(data.Mentions)
 		ctx := context.Background()
 		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
-		extra := buildStatusSendExtra(id, recipients, "", acc.statusSetting(ctx), mentions)
+		extra := buildStatusSendExtra(id, recipients, "", acc.statusSetting(ctx), acc.statusMentionWireJIDs(ctx, mentions))
 		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Failed to post status: " + err.Error()})

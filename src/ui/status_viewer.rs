@@ -716,8 +716,7 @@ fn bind(viewer: &Rc<Viewer>, close_btn: Button) {
 
 fn mention_label(kind: &str) -> &'static str {
 	match kind {
-		"private" => crate::i18n::tr("Mentioned privately"),
-		"group" => crate::i18n::tr("Mentioned in a group"),
+		"private" => crate::i18n::tr("Mentioned you"),
 		_ => "",
 	}
 }

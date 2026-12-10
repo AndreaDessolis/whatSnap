@@ -100,7 +100,7 @@ func (acc *Account) handlePostVoiceStatus(raw json.RawMessage) {
 		mentions := acc.normalizeStatusMentions(data.Mentions)
 		ctx := context.Background()
 		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
-		extra := buildStatusSendExtra(id, recipients, uploaded.Handle, acc.statusSetting(ctx), mentions)
+		extra := buildStatusSendExtra(id, recipients, uploaded.Handle, acc.statusSetting(ctx), acc.statusMentionWireJIDs(ctx, mentions))
 		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			fail(sendErrorText(err))

@@ -417,6 +417,7 @@ func statusRank(status string) int {
 // ourselves. Using ON CONFLICT throughout means re-delivery / re-sync never
 // creates duplicate rows.
 func (acc *Account) saveMessage(sm StoredMessage) error {
+	sm.Text = ownStatusMentionText(sm.Text, sm.FromMe)
 	if sm.Status == "" {
 		sm.Status = "sent"
 	}

@@ -10137,3 +10137,12 @@ msgstr "Anda hanya dapat menyebut {} kontak atau grup sekaligus. {} tidak dipili
 msgid "[Mentioned this group in a status update]"
 msgstr "Menyebut grup ini dalam pembaruan status"
 
+msgid "Mentioned you"
+msgstr "Menyebut Anda"
+
+msgid "[You mentioned them in a status update]"
+msgstr "Anda menyebut mereka dalam pembaruan status"
+
+msgid "[You mentioned this group in a status update]"
+msgstr "Anda menyebut grup ini dalam pembaruan status"
+

@@ -427,10 +427,6 @@ pub(crate) fn on_event(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, t
 			update_item(state, parts, &text(data, "id"), |it| it.my_reaction = emoji);
 			announce(parts, &spoken);
 		}
-		"status_mentioned" => {
-			let kind = text(data, "mentionKind");
-			update_item(state, parts, &text(data, "id"), |it| it.mention_kind = kind);
-		}
 		_ => {}
 	}
 }

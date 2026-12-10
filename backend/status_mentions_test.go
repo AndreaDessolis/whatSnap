@@ -4,10 +4,8 @@ import (
 	"testing"
 
 	waBinary "go.mau.fi/whatsmeow/binary"
-	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/types"
-	"google.golang.org/protobuf/proto"
 )
 
 func TestNormalizeStatusMentions(t *testing.T) {
@@ -65,20 +63,18 @@ func TestStatusMentionNoticeRoundTrip(t *testing.T) {
 	if len(userMeta) != 1 || userMeta[0].Attrs["is_status_mention"] != "true" {
 		t.Fatalf("unexpected user meta: %+v", userMeta)
 	}
-	id, isGroup, ok := statusMentionFromMessage(userMsg)
-	if !ok || isGroup || id != "STATUS_42" {
-		t.Fatalf("user mention round-trip failed: id=%q isGroup=%v ok=%v", id, isGroup, ok)
+	pm := userMsg.GetStatusMentionMessage().GetMessage().GetProtocolMessage()
+	if pm.GetType() != waE2E.ProtocolMessage_STATUS_MENTION_MESSAGE || pm.GetKey().GetID() != "STATUS_42" {
+		t.Fatalf("unexpected user mention notice: %+v", userMsg)
 	}
 
 	groupMsg, groupMeta := buildStatusMentionNotice("STATUS_99", g)
 	if len(groupMeta) != 1 || groupMeta[0].Attrs["is_group_status_mention"] != "true" {
 		t.Fatalf("unexpected group meta: %+v", groupMeta)
 	}
-	id, isGroup, ok = statusMentionFromMessage(&waE2E.Message{
-		EphemeralMessage: &waE2E.FutureProofMessage{Message: groupMsg},
-	})
-	if !ok || !isGroup || id != "STATUS_99" {
-		t.Fatalf("group mention round-trip failed: id=%q isGroup=%v ok=%v", id, isGroup, ok)
+	pm = groupMsg.GetGroupStatusMentionMessage().GetMessage().GetProtocolMessage()
+	if pm.GetType() != waE2E.ProtocolMessage_STATUS_MENTION_MESSAGE || pm.GetKey().GetID() != "STATUS_99" {
+		t.Fatalf("unexpected group mention notice: %+v", groupMsg)
 	}
 }
 
@@ -94,18 +90,13 @@ func TestDescribeOtherMessageDistinguishesStatusMentions(t *testing.T) {
 	if got := describeOtherMessage(groupMsg); got != "[Mentioned this group in a status update]" {
 		t.Fatalf("unexpected group mention label: %q", got)
 	}
-	// Non-mention protocol message should not match.
-	other := &waE2E.Message{
-		StatusMentionMessage: &waE2E.FutureProofMessage{
-			Message: &waE2E.Message{
-				ProtocolMessage: &waE2E.ProtocolMessage{
-					Key:  &waCommon.MessageKey{ID: proto.String("X")},
-					Type: waE2E.ProtocolMessage_REVOKE.Enum(),
-				},
-			},
-		},
+	if got := ownStatusMentionText(describeOtherMessage(userMsg), true); got != "[You mentioned them in a status update]" {
+		t.Fatalf("unexpected own user mention label: %q", got)
 	}
-	if _, _, ok := statusMentionFromMessage(other); ok {
-		t.Fatal("expected non-STATUS_MENTION_MESSAGE protocol message to be rejected")
+	if got := ownStatusMentionText(describeOtherMessage(groupMsg), true); got != "[You mentioned this group in a status update]" {
+		t.Fatalf("unexpected own group mention label: %q", got)
+	}
+	if got := ownStatusMentionText("hi", true); got != "hi" {
+		t.Fatalf("plain text changed: %q", got)
 	}
 }
