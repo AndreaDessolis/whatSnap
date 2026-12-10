@@ -6,6 +6,7 @@ mod package;
 mod share;
 #[cfg(windows)]
 mod sign;
+mod zip_list;
 
 #[cfg(windows)]
 fn main() {

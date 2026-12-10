@@ -103,7 +103,14 @@ fn needs_signing() -> bool {
 	if !signed_package().is_file() {
 		return true;
 	}
-	std::fs::read(signed_source()).map_or(true, |source| source != unsigned)
+	let Ok(source) = std::fs::read(signed_source()) else { return true };
+	// Every build packs the same files with new times, so compare what is in
+	// the package: signing again needs administrator approval, and must not
+	// be asked for on every update when nothing in it changed.
+	match (crate::zip_list::entries(&source), crate::zip_list::entries(&unsigned)) {
+		(Some(old), Some(new)) => old != new,
+		_ => source != unsigned,
+	}
 }
 
 fn message(text: &str, warning: bool) {
