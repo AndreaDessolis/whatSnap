@@ -303,9 +303,20 @@ func (acc *Account) attachCallHandlers(call *meowcaller.Call) {
 		})
 	})
 	call.OnGroupState(func(state meowcaller.GroupCallState) {
-		if len(state.Participants) > 1 {
-			acc.updateLiveCall(call.ID(), func(c *liveCall) { c.group = true })
-		}
+		acc.updateLiveCall(call.ID(), func(c *liveCall) {
+			if len(state.Participants) > 1 {
+				c.group = true
+			}
+			for _, p := range state.Participants {
+				if p.JID.IsEmpty() || acc.isOwnJID(p.JID) || acc.isOwnJID(p.PN) {
+					continue
+				}
+				if c.roster == nil {
+					c.roster = make(map[string]string)
+				}
+				c.roster[p.JID.ToNonAD().String()] = p.State
+			}
+		})
 		participants := make([]map[string]interface{}, 0, len(state.Participants))
 		for _, p := range state.Participants {
 			if acc.isOwnJID(p.JID) || acc.isOwnJID(p.PN) {

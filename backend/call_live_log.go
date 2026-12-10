@@ -14,9 +14,10 @@ import (
 // the phone writes them, which can be well after the call - or never, for a
 // call only this device saw. So every call this device rings for or places is
 // also written straight into its chat as soon as it ends, as the same kind of
-// "call:<callID>" row. Nothing is sent to WhatsApp for it: when the phone's
-// own record for the call syncs in, it lands on the same row and replaces
-// ours, since the phone's is authoritative.
+// "call:<callID>" row. When the phone's own record for the call syncs in, it
+// lands on the same row and replaces ours. A call this device placed is also
+// written to app state like WA Web does (call_log_sync_out.go), since only
+// the placing device knows about it.
 
 type liveCall struct {
 	chatJID       string
@@ -30,6 +31,9 @@ type liveCall struct {
 	localReject   bool
 	localHangup   bool
 	rejectedByOwn bool
+	// roster is every group call participant seen, by JID, with the last
+	// state the server gave; it fills the synced call log record.
+	roster map[string]string
 }
 
 // trackLiveCall starts tracking a call this device rings for or places.
@@ -150,7 +154,10 @@ func (acc *Account) finishLiveCall(callID, reason string) string {
 	}
 	now := time.Now()
 	text := liveCallText(c, reason, now)
-	acc.storeLiveCallRow(callID, c, text, liveCallResult(c, reason), liveCallDuration(c, now))
+	result := liveCallResult(c, reason)
+	duration := liveCallDuration(c, now)
+	acc.storeLiveCallRow(callID, c, text, result, duration)
+	acc.syncPlacedCallLog(callID, c, result, duration)
 	return text
 }
 
