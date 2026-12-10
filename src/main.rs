@@ -1480,6 +1480,14 @@ pub(crate) fn handle_ui_command(cmd: UiCommand, state: &Rc<RefCell<AppState>>, p
 		UiCommand::PeerVideo(event) => ui_commands::calls::peer_video(state, parts, event),
 		UiCommand::SystemAudioFailed(reason) => ui_commands::calls::system_audio_failed(state, parts, reason),
 		UiCommand::MicHealth(silent) => ui_commands::calls::mic_health(state, parts, silent),
+		UiCommand::UpdateAvailableInTray(_version) => {
+			if state.borrow().pending_update_check && !parts.frame.is_shown() {
+				crate::ui::chat_ui::show_toast_notification(
+					crate::i18n::tr("whatSnap update available"),
+					crate::i18n::tr("Open whatSnap to install it."),
+				);
+			}
+		}
 		UiCommand::ShowMemberChanges => ui_commands::member_extras::request_member_changes(state),
 		UiCommand::FilterGroupMembers(query) => ui_commands::contacts_groups::filter_group_members(state, parts, query),
 		UiCommand::DownloadMediaMessage(message_id) => {

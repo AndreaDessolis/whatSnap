@@ -67,6 +67,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 				if check_updates && app_start {
 					if background {
 						state.borrow_mut().pending_update_check = true;
+						crate::platform::update_check::notify_if_available(&ui_tx);
 					} else {
 						crate::platform::update_check::run(&parts.frame, &ui_tx, true);
 					}

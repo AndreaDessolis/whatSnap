@@ -362,6 +362,8 @@ pub enum UiCommand {
 	SystemAudioFailed(String),
 	/// The call's microphone went silent (true) or picks up sound again.
 	MicHealth(bool),
+	/// An update exists while the app sits in the tray; the String is its version.
+	UpdateAvailableInTray(String),
 	SetCallInputDevice(Option<String>),
 	SetCallOutputDevice(Option<String>),
 	SetCallCameraDevice(Option<String>),
