@@ -1496,7 +1496,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 							ON CONFLICT(id) DO UPDATE SET text=excluded.text, timestamp=excluded.timestamp, sender_jid=excluded.sender_jid, raw=excluded.raw,
 								wire_sender=COALESCE(NULLIF(excluded.wire_sender, ''), messages.wire_sender),
 								album_id=CASE WHEN excluded.album_id != '' THEN excluded.album_id ELSE messages.album_id END,
-								status=CASE WHEN excluded.status != '' THEN excluded.status ELSE messages.status END,
+								status=CASE WHEN excluded.status != '' AND `+statusRankSQL("excluded.status")+` >= `+statusRankSQL("messages.status")+` THEN excluded.status ELSE messages.status END,
 								media_type=excluded.media_type, media_mimetype=excluded.media_mimetype, media_filename=excluded.media_filename, media_size=excluded.media_size,
 								quoted_id=excluded.quoted_id, quoted_text=excluded.quoted_text, quoted_sender=excluded.quoted_sender,
 								sent_at=CASE WHEN excluded.sent_at != 0 THEN excluded.sent_at ELSE messages.sent_at END,
