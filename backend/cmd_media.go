@@ -1593,7 +1593,29 @@ func (acc *Account) sendUploadedVoiceMessage(conn net.Conn, id string, jid types
 		voiceText = viewOnceText(voiceText)
 	}
 
+	// Cancellable and with progress like any other attachment.
+	uploadCtx, cancelUpload := context.WithCancel(context.Background())
+	acc.activeUploadsMu.Lock()
+	acc.activeUploads[id] = cancelUpload
+	acc.activeUploadsMu.Unlock()
+	defer func() {
+		acc.activeUploadsMu.Lock()
+		delete(acc.activeUploads, id)
+		acc.activeUploadsMu.Unlock()
+		cancelUpload()
+		if conn != nil {
+			acc.sendEvent(conn, "attachment_upload_ended", map[string]interface{}{"jid": jid.String(), "id": id})
+		}
+	}()
 	fail := func(errMsg string) {
+		if uploadCtx.Err() != nil {
+			// Cancelled: the voice message goes away instead of sitting there failed.
+			acc.deleteMessageForMe(id, jid.String())
+			acc.broadcastEvent("message_deleted", map[string]interface{}{
+				"jid": jid.String(), "message_id": id, "by": "me", "for_everyone": false, "upload_cancelled": true,
+			})
+			return
+		}
 		acc.db.Exec(`UPDATE messages SET status = 'failed' WHERE id = ?`, id)
 		if conn != nil {
 			acc.sendEvent(conn, "error", map[string]string{"message": errMsg})
@@ -1618,10 +1640,45 @@ func (acc *Account) sendUploadedVoiceMessage(conn net.Conn, id string, jid types
 	}
 
 	var uploaded whatsmeow.UploadResponse
-	if jid.Server == types.NewsletterServer {
-		uploaded, err = acc.wa().UploadNewsletterReader(context.Background(), f, whatsmeow.MediaAudio)
+	isChannel := jid.Server == types.NewsletterServer
+	var src io.ReadSeeker = f
+	var uploadFile io.ReadWriteSeeker
+	if !isChannel {
+		encrypted, tempErr := os.CreateTemp("", "whantv-upload-*")
+		if tempErr != nil {
+			fail(tempErr.Error())
+			return
+		}
+		defer func() {
+			encrypted.Close()
+			os.Remove(encrypted.Name())
+		}()
+		uploadFile = encrypted
+	}
+	if info, statErr := f.Stat(); statErr == nil && info.Size() > 0 {
+		lastPct := -1
+		size := info.Size()
+		progress := &ProgressReader{onProgress: func(pct int) {
+			if pct != lastPct && conn != nil {
+				lastPct = pct
+				acc.sendEvent(conn, "attachment_uploading", map[string]interface{}{
+					"id": id, "jid": jid.String(), "percent": pct, "status": "uploading",
+				})
+			}
+		}}
+		if isChannel {
+			progress.reader, progress.total = f, size
+			src = &channelUploadReader{File: f, progress: progress}
+		} else {
+			encrypted := uploadFile.(*os.File)
+			progress.reader, progress.total = encrypted, size+16-size%16+10
+			uploadFile = &encryptedUploadFile{File: encrypted, progress: progress}
+		}
+	}
+	if isChannel {
+		uploaded, err = acc.wa().UploadNewsletterReader(uploadCtx, src, whatsmeow.MediaAudio)
 	} else {
-		uploaded, err = acc.wa().UploadReader(context.Background(), f, nil, whatsmeow.MediaAudio)
+		uploaded, err = acc.wa().UploadReader(uploadCtx, f, uploadFile, whatsmeow.MediaAudio)
 	}
 	if err != nil {
 		fail(err.Error())

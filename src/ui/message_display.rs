@@ -899,7 +899,7 @@ fn update_media_buttons(
 			let is_failed = msg.from_me && !msg.is_date_divider && msg.status == "failed";
 			let is_uploading = msg.from_me && msg.status == "uploading";
 			if is_failed || is_uploading {
-				let cancel_label = (is_uploading && !is_voice).then(|| upload_cancel_label(s, &msg.id));
+				let cancel_label = is_uploading.then(|| upload_cancel_label(s, &msg.id));
 				return show_send_state_buttons(parts, is_failed, cancel_label);
 			}
 			need_layout |= set_shown(parts, &parts.action_retry_btn, false);
