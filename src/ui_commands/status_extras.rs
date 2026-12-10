@@ -16,6 +16,7 @@ const DELETE: i32 = 4305;
 const PRIVACY: i32 = 4306;
 const POST_TEXT: i32 = 4307;
 const POST_MEDIA: i32 = 4308;
+const POST_VOICE: i32 = 4309;
 
 pub(crate) const STATUS_REACTIONS: [&str; 8] = ["😍", "😂", "😮", "😢", "🙏", "👏", "🎉", "💯"];
 /// WA Web's status like (WAWebStatusLikeEmojis.STATUS_LIKE_EMOJI): a real
@@ -132,6 +133,11 @@ pub(crate) fn show_status_menu(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 					POST_MEDIA,
 					crate::i18n::tr("Post &photo/video status update..."),
 					crate::i18n::tr("Choose a photo or video to post as status"),
+				)
+				.append_item(
+					POST_VOICE,
+					crate::i18n::tr("Post &voice status update..."),
+					crate::i18n::tr("Record a voice note to post as status"),
 				);
 		} else {
 			builder = builder
@@ -145,6 +151,11 @@ pub(crate) fn show_status_menu(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowP
 					POST_MEDIA,
 					crate::i18n::tr("Add &photo/video status update..."),
 					crate::i18n::tr("Choose a photo or video to post as status"),
+				)
+				.append_item(
+					POST_VOICE,
+					crate::i18n::tr("Add v&oice status update..."),
+					crate::i18n::tr("Record a voice note to post as status"),
 				)
 				.append_item(
 					VIEWERS,
@@ -206,6 +217,9 @@ fn on_menu_item(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, id: i32,
 		}
 		POST_MEDIA => {
 			crate::ui::dialogs::status_composer::show_media_status_composer(&parts.frame, state, parts);
+		}
+		POST_VOICE => {
+			crate::ui::dialogs::voice_status_composer::show_voice_status_composer(&parts.frame, state, parts);
 		}
 		REPLY => {
 			if let Some(item) = row.items.last() {
@@ -412,6 +426,10 @@ pub(crate) fn on_event(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, t
 			};
 			update_item(state, parts, &text(data, "id"), |it| it.my_reaction = emoji);
 			announce(parts, &spoken);
+		}
+		"status_mentioned" => {
+			let kind = text(data, "mentionKind");
+			update_item(state, parts, &text(data, "id"), |it| it.mention_kind = kind);
 		}
 		_ => {}
 	}

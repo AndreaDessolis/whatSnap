@@ -764,6 +764,7 @@ pub(crate) struct StatusItem {
 	pub(crate) background: u32,
 	pub(crate) text_color: u32,
 	pub(crate) font: i32,
+	pub(crate) mention_kind: String,
 }
 
 #[derive(Clone)]

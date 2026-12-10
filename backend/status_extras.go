@@ -322,6 +322,7 @@ func (acc *Account) removeStatus(id string) {
 	acc.db.Exec(`DELETE FROM status_recipients WHERE status_id = ?`, id)
 	acc.purgeMessages(`id = ? AND jid = 'status@broadcast'`, id)
 	acc.db.Exec(`DELETE FROM status_viewers WHERE status_id = ?`, id)
+	acc.db.Exec(`DELETE FROM status_mentions WHERE status_id = ?`, id)
 	acc.broadcastEvent("status_deleted", map[string]interface{}{"id": id})
 }
 

@@ -10357,3 +10357,45 @@ msgstr ""
 msgid "{} couldn't be downloaded."
 msgstr ""
 
+msgid "&Mention ({})..."
+msgstr ""
+
+msgid "&Mention..."
+msgstr ""
+
+msgid "Add v&oice status update..."
+msgstr ""
+
+msgid "Mention contacts or groups (up to {})"
+msgstr ""
+
+msgid "Mention in Status Update"
+msgstr ""
+
+msgid "Mentioned in a group"
+msgstr ""
+
+msgid "Mentioned privately"
+msgstr ""
+
+msgid "Mentioning privately: {}"
+msgstr ""
+
+msgid "No contacts or groups available to mention."
+msgstr ""
+
+msgid "No contacts or groups mentioned."
+msgstr ""
+
+msgid "Post &voice status update..."
+msgstr ""
+
+msgid "Record a voice note to post as status"
+msgstr ""
+
+msgid "You can only mention {} contacts or groups at once. {} not selected."
+msgstr ""
+
+msgid "[Mentioned this group in a status update]"
+msgstr ""
+

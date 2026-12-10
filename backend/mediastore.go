@@ -236,6 +236,7 @@ func (acc *Account) purgeExpiredStatuses() {
 	}
 	acc.purgeMessages(`jid = 'status@broadcast' AND timestamp <= ?`, cutoff)
 	acc.db.Exec(`DELETE FROM status_viewers WHERE status_id NOT IN (SELECT id FROM messages WHERE jid = 'status@broadcast')`)
+	acc.db.Exec(`DELETE FROM status_mentions WHERE status_id NOT IN (SELECT id FROM messages WHERE jid = 'status@broadcast') AND timestamp > 0 AND timestamp <= ?`, cutoff)
 }
 
 func sniffFileHeader(path string) []byte {

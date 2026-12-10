@@ -15,10 +15,11 @@ import (
 )
 
 type PostVoiceStatusData struct {
-	Path           string `json:"path"`
-	Duration       int    `json:"duration"`
-	Waveform       []int  `json:"waveform"`
-	BackgroundArgb uint32 `json:"background_argb"`
+	Path           string   `json:"path"`
+	Duration       int      `json:"duration"`
+	Waveform       []int    `json:"waveform"`
+	BackgroundArgb uint32   `json:"background_argb"`
+	Mentions       []string `json:"mentions,omitempty"`
 }
 
 // voiceStatusMessage builds a voice status the way the phone sends one: WA Web
@@ -96,15 +97,17 @@ func (acc *Account) handlePostVoiceStatus(raw json.RawMessage) {
 			return
 		}
 		msg := voiceStatusMessage(uploaded, data.Duration, voiceWaveformBytes(data.Waveform), data.BackgroundArgb)
-		recipients := acc.statusRecipients(context.Background())
-		resp, err := acc.sendMessage(context.Background(), types.StatusBroadcastJID, msg, whatsmeow.SendRequestExtra{
-			ID: id, MediaHandle: uploaded.Handle, StatusRecipients: recipients, StatusSetting: acc.statusSetting(context.Background()),
-		})
+		mentions := acc.normalizeStatusMentions(data.Mentions)
+		ctx := context.Background()
+		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
+		extra := buildStatusSendExtra(id, recipients, uploaded.Handle, acc.statusSetting(ctx), mentions)
+		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			fail(sendErrorText(err))
 			return
 		}
 		acc.rememberStatusRecipients(resp.ID, recipients)
+		acc.sendStatusMentionNotices(ctx, resp.ID, mentions)
 
 		ownJID := ""
 		if acc.wa().Store.ID != nil {

@@ -123,6 +123,16 @@ func (acc *Account) migrateDB() error {
 	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS status_mutes (jid TEXT PRIMARY KEY)`); err != nil {
 		return err
 	}
+	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS status_mentions (
+		status_id TEXT NOT NULL,
+		chat_jid TEXT NOT NULL,
+		message_id TEXT NOT NULL,
+		is_group INTEGER NOT NULL DEFAULT 0,
+		timestamp INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (status_id, chat_jid, message_id)
+	)`); err != nil {
+		return err
+	}
 
 	if _, err := acc.db.Exec(`CREATE TABLE IF NOT EXISTS sticker_favorites (
 		hash TEXT PRIMARY KEY,

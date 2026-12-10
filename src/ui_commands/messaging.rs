@@ -475,7 +475,7 @@ pub(crate) fn post_custom_status(
 }
 
 pub(crate) fn open_status_composer(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {
-	crate::ui::dialogs::status_composer::show_text_status_composer(&parts.frame, state, parts);
+	crate::ui::dialogs::status_composer::show_status_composer_choice(&parts.frame, state, parts);
 }
 
 pub(crate) fn post_media_status(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>) {

@@ -25,6 +25,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 								background: it.get("background").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
 								text_color: it.get("textColor").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
 								font: it.get("font").and_then(|v| v.as_i64()).unwrap_or(0) as i32,
+								mention_kind: it.get("mentionKind").and_then(|v| v.as_str()).unwrap_or("").to_string(),
 							});
 						}
 					}
@@ -73,6 +74,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 					background: data.get("background").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
 					text_color: data.get("textColor").and_then(|v| v.as_u64()).unwrap_or(0) as u32,
 					font: data.get("font").and_then(|v| v.as_i64()).unwrap_or(0) as i32,
+					mention_kind: data.get("mentionKind").and_then(|v| v.as_str()).unwrap_or("").to_string(),
 				};
 				if let Some(group) = s.status_groups.iter_mut().find(|g| g.poster_jid == poster_jid) {
 					if group.poster_name == group.poster_jid && !poster_name.is_empty() && poster_name != poster_jid {
@@ -101,6 +103,7 @@ pub(super) fn handle(t: &str, val: &serde_json::Value, state: &Rc<RefCell<AppSta
 		| "status_viewed"
 		| "status_reaction"
 		| "status_reacted"
+		| "status_mentioned"
 		| "status_privacy"
 		| "status_privacy_saved" => {
 			if let Some(data) = val.get("data") {

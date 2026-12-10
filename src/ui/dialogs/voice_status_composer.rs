@@ -108,6 +108,8 @@ pub fn show_voice_status_composer(parent: &impl WxWidget, state: &Rc<RefCell<App
 		});
 	}
 
+	let selected_mentions = super::status_composer::add_mentions_row(dialog, &panel, &sizer, state, announcer);
+
 	let privacy_row = BoxSizer::builder(Orientation::Horizontal).build();
 	let privacy_hint =
 		StaticText::builder(&panel).with_label(crate::i18n::tr("Visible to your configured status audience.")).build();
@@ -261,6 +263,7 @@ pub fn show_voice_status_composer(parent: &impl WxWidget, state: &Rc<RefCell<App
 	let do_post = {
 		let recorder = recorder.clone();
 		let colour_idx = colour_idx.clone();
+		let mentions_ok = selected_mentions.clone();
 		let state = state.clone();
 		let parts = parts.clone();
 		let timer = weak_timer();
@@ -283,6 +286,7 @@ pub fn show_voice_status_composer(parent: &impl WxWidget, state: &Rc<RefCell<App
 				}
 			};
 			let (_, background) = STATUS_PALETTE[colour_idx.get()];
+			let mentions = mentions_ok.borrow().clone();
 			let ws_tx = state.borrow().ws_tx.clone();
 			crate::util::spawn_named("voice status composer", move || {
 				let waveform = compute_voice_waveform(&path);
@@ -300,6 +304,7 @@ pub fn show_voice_status_composer(parent: &impl WxWidget, state: &Rc<RefCell<App
 						"duration": seconds,
 						"waveform": waveform,
 						"background_argb": background,
+						"mentions": mentions,
 					}
 				});
 				let _ = ws_tx.send(payload.to_string());

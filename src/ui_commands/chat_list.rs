@@ -62,8 +62,7 @@ pub(crate) fn nav_selected(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts
 			parts.conversations_parts.panel.show(true);
 			state.borrow_mut().active_tab = 1;
 			parts.conversations_parts.new_conv_btn.set_label(crate::i18n::tr("Post Status Update..."));
-			parts.conversations_parts.post_media_status_btn.set_label(crate::i18n::tr("Post Photo/Video Status..."));
-			parts.conversations_parts.post_media_status_btn.show(true);
+			parts.conversations_parts.post_media_status_btn.show(false);
 			parts.conversations_parts.status_privacy_btn.show(true);
 			parts.conversations_parts.locked_chats_btn.show(false);
 			parts.conversations_parts.chat_filter_label.show(false);

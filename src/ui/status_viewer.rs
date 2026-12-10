@@ -32,6 +32,7 @@ struct Entry {
 	background: u32,
 	text_color: u32,
 	font: i32,
+	mention_kind: String,
 }
 
 pub(crate) enum ViewerOutcome {
@@ -46,6 +47,7 @@ struct Viewer {
 	bar: Panel,
 	avatar: Panel,
 	header: StaticText,
+	mention_badge: StaticText,
 	stage: Panel,
 	content: TextCtrl,
 	photo: StaticBitmap,
@@ -125,6 +127,7 @@ fn entries(s: &AppState, start_id: &str) -> Vec<Entry> {
 				background: it.background,
 				text_color: it.text_color,
 				font: it.font,
+				mention_kind: it.mention_kind.clone(),
 			})
 		})
 		.collect()
@@ -225,10 +228,17 @@ fn build(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, list: Vec<Entry
 	avatar.set_min_size(Size::new(AVATAR_SIDE, AVATAR_SIDE));
 	header_row.add(&avatar, 0, SizerFlag::AlignCenterVertical | SizerFlag::Right, 10);
 	avatar.show(theme::use_custom_colours());
+	let header_col = BoxSizer::builder(Orientation::Vertical).build();
 	let header = StaticText::builder(&panel).with_label("").build();
 	theme::style_heading(&header);
 	on_stage(&header, STAGE_TEXT);
-	header_row.add(&header, 1, SizerFlag::AlignCenterVertical, 0);
+	header_col.add(&header, 0, SizerFlag::Expand, 0);
+	let mention_badge = StaticText::builder(&panel).with_label("").build();
+	mention_badge.set_font(&theme::Fonts::body_strong());
+	on_stage(&mention_badge, STAGE_TEXT);
+	mention_badge.show(false);
+	header_col.add(&mention_badge, 0, SizerFlag::Top, 2);
+	header_row.add_sizer(&header_col, 1, SizerFlag::AlignCenterVertical, 0);
 	sizer.add_sizer(&header_row, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 
 	// The stage: a text update's text in its colours filling it, or a photo
@@ -392,6 +402,7 @@ fn build(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, list: Vec<Entry
 		bar,
 		avatar,
 		header,
+		mention_badge,
 		stage,
 		content,
 		photo,
@@ -703,6 +714,14 @@ fn bind(viewer: &Rc<Viewer>, close_btn: Button) {
 	});
 }
 
+fn mention_label(kind: &str) -> &'static str {
+	match kind {
+		"private" => crate::i18n::tr("Mentioned privately"),
+		"group" => crate::i18n::tr("Mentioned in a group"),
+		_ => "",
+	}
+}
+
 /// What the viewer says about your reaction to an update: a like, an emoji,
 /// or nothing.
 fn reaction_note(mine: &str) -> String {
@@ -783,6 +802,7 @@ impl Viewer {
 		let header = crate::i18n::tr_fmt("{}, {} of {}, {}", &[&who, &position, &count, &time]);
 		self.header.set_label(&header);
 		self.dialog.set_label(&format!("Status: {who}"));
+		self.show_mention(&entry);
 
 		let body = match entry.media_type.as_str() {
 			"" => entry.text.clone(),
@@ -851,7 +871,15 @@ impl Viewer {
 		self.dialog.layout();
 		self.keep_focus();
 
-		let mut spoken = format!("{header}. {body}");
+		let mut spoken = format!("{header}.");
+		let mention_text = mention_label(&entry.mention_kind);
+		if !entry.from_me && !mention_text.is_empty() {
+			spoken.push(' ');
+			spoken.push_str(mention_text);
+			spoken.push('.');
+		}
+		spoken.push(' ');
+		spoken.push_str(&body);
 		if !entry.from_me {
 			spoken.push_str(&reaction_note(&entry.my_reaction));
 		}
@@ -1111,8 +1139,20 @@ impl Viewer {
 		};
 		let mut msg =
 			crate::i18n::tr_fmt("{}, status {} of {}, posted {}. {}", &[&who, &position, &count, &time, &body]);
+		let mention_text = mention_label(&entry.mention_kind);
+		if !entry.from_me && !mention_text.is_empty() {
+			msg.push(' ');
+			msg.push_str(mention_text);
+			msg.push('.');
+		}
 		msg.push_str(&reaction_note(&entry.my_reaction));
 		crate::platform::announce::announce(self.announcer, &msg);
+	}
+
+	fn show_mention(&self, entry: &Entry) {
+		let text = if entry.from_me { "" } else { mention_label(&entry.mention_kind) };
+		self.mention_badge.set_label(text);
+		self.mention_badge.show(!text.is_empty());
 	}
 
 	fn show_reaction(&self, mine: &str) {
@@ -1369,6 +1409,18 @@ pub(crate) fn on_event(t: &str, data: &serde_json::Value) -> bool {
 					&[&entry.poster_name],
 				);
 				crate::platform::announce::announce(viewer.announcer, &spoken);
+			}
+		}
+		"status_mentioned" => {
+			let (id, kind) = (text(data, "id"), text(data, "mentionKind"));
+			if let Some(e) = viewer.entries.borrow_mut().iter_mut().find(|e| e.id == id) {
+				e.mention_kind = kind;
+			}
+			if let Some(entry) = viewer.current()
+				&& entry.id == id
+			{
+				viewer.show_mention(&entry);
+				viewer.dialog.layout();
 			}
 		}
 		"status_deleted" => viewer.remove(&text(data, "id")),

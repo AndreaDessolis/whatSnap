@@ -120,6 +120,74 @@ pub fn show_status_composer_choice(
 	}
 }
 
+fn mentions_summary(state: &AppState, jids: &[String]) -> String {
+	if jids.is_empty() {
+		return crate::i18n::tr("No contacts or groups mentioned.").to_string();
+	}
+	let names: Vec<String> = jids
+		.iter()
+		.map(|jid| {
+			state
+				.contacts
+				.get(jid)
+				.cloned()
+				.unwrap_or_else(|| crate::ui::contact_picker::display_name_for_jid(jid))
+		})
+		.collect();
+	crate::i18n::tr_fmt("Mentioning privately: {}", &[&names.join(", ")])
+}
+
+/// Adds a private status mention row (summary + Mention... button) shared by
+/// text, photo/video, and voice status composers.
+pub(super) fn add_mentions_row(
+	dialog: Dialog,
+	panel: &Panel,
+	sizer: &BoxSizer,
+	state: &Rc<std::cell::RefCell<AppState>>,
+	announcer: StaticText,
+) -> Rc<std::cell::RefCell<Vec<String>>> {
+	let selected = Rc::new(std::cell::RefCell::new(Vec::<String>::new()));
+	let row = BoxSizer::builder(Orientation::Horizontal).build();
+	let summary =
+		StaticText::builder(panel).with_label(crate::i18n::tr("No contacts or groups mentioned.")).build();
+	theme::style_muted_label(&summary);
+	row.add(&summary, 1, SizerFlag::AlignCenterVertical, 0);
+	let mention_btn = Button::builder(panel).with_label(crate::i18n::tr("&Mention...")).build();
+	dialog_look::pill_button(&mention_btn, false, theme::Palette::CONTENT_BG());
+	row.add(&mention_btn, 0, SizerFlag::AlignCenterVertical | SizerFlag::Left, 8);
+	sizer.add_sizer(&row, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+
+	let selected_click = selected.clone();
+	let state_click = state.clone();
+	let panel_click = *panel;
+	mention_btn.on_click(move |_| {
+		let targets = crate::ui_commands::links::send_targets(&state_click.borrow());
+		if targets.is_empty() {
+			crate::platform::announce::announce(
+				announcer,
+				crate::i18n::tr("No contacts or groups available to mention."),
+			);
+			return;
+		}
+		let current = selected_click.borrow().clone();
+		let Some(picked) = super::send_to::show_status_mentions_dialog(&dialog, targets, &current) else {
+			return;
+		};
+		let text = mentions_summary(&state_click.borrow(), &picked);
+		let btn_label = if picked.is_empty() {
+			crate::i18n::tr("&Mention...").to_string()
+		} else {
+			crate::i18n::tr_fmt("&Mention ({})...", &[&picked.len()])
+		};
+		*selected_click.borrow_mut() = picked;
+		summary.set_label(&text);
+		mention_btn.set_label(&btn_label);
+		panel_click.layout();
+		crate::platform::announce::announce(announcer, &text);
+	});
+	selected
+}
+
 pub fn show_text_status_composer(
 	parent: &impl WxWidget,
 	state: &Rc<std::cell::RefCell<AppState>>,
@@ -195,6 +263,8 @@ pub fn show_text_status_composer(
 	let preview_panel = Panel::builder(&panel).build();
 	preview_panel.set_min_size(Size::new(-1, 80));
 	sizer.add(&preview_panel, 0, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
+
+	let selected_mentions = add_mentions_row(dialog, &panel, &sizer, state, announcer);
 
 	let privacy_row = BoxSizer::builder(Orientation::Horizontal).build();
 	let privacy_hint =
@@ -424,6 +494,7 @@ pub fn show_text_status_composer(
 	let field_ok = text_field;
 	let color_idx_ok = selected_color_idx.clone();
 	let font_idx_ok = selected_font_idx.clone();
+	let mentions_ok = selected_mentions.clone();
 	let do_post = Rc::new(move || {
 		let text = field_ok.get_value().trim().to_string();
 		if text.is_empty() {
@@ -432,12 +503,14 @@ pub fn show_text_status_composer(
 		}
 		let (_, bg) = STATUS_PALETTE[color_idx_ok.get()];
 		let font_id = STATUS_FONTS[font_idx_ok.get()].1;
+		let mentions = mentions_ok.borrow().clone();
 		let payload = serde_json::json!({
 			"action": "post_status",
 			"data": {
 				"text": text,
 				"background_argb": bg,
-								"font": font_id,
+				"font": font_id,
+				"mentions": mentions,
 			}
 		});
 		let _ = state_send.borrow().ws_tx.send(payload.to_string());
@@ -556,6 +629,8 @@ fn build_media_status_dialog(
 	caption_field.set_min_size(Size::new(-1, 80));
 	sizer.add(&caption_field, 1, SizerFlag::Expand | SizerFlag::Left | SizerFlag::Right | SizerFlag::Top, 10);
 
+	let selected_mentions = add_mentions_row(dialog, &panel, &sizer, state, announcer);
+
 	let privacy_row = BoxSizer::builder(Orientation::Horizontal).build();
 	let privacy_hint =
 		StaticText::builder(&panel).with_label(crate::i18n::tr("Visible to your configured status audience.")).build();
@@ -606,15 +681,18 @@ fn build_media_status_dialog(
 	let media_type_ok = media_type;
 	let state_ok = state.clone();
 	let parts_ok = parts.clone();
+	let mentions_ok = selected_mentions.clone();
 	let do_post = Rc::new(move || {
 		let caption = field_ok.get_value().trim().to_string();
+		let mentions = mentions_ok.borrow().clone();
 		let mut payload = serde_json::json!({
 			"action": "post_media_status",
 			"data": {
 				"type": media_type_ok,
 				"path": path_ok,
 				"filename": filename_ok,
-				"caption": caption
+				"caption": caption,
+				"mentions": mentions,
 			}
 		});
 		let ws_tx = state_ok.borrow().ws_tx.clone();

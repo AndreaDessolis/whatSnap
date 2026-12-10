@@ -33,14 +33,72 @@ pub fn show_send_to_dialog(
 	initial_text: &str,
 	files: &[String],
 ) -> Option<SendToChoice> {
-	show_picker(parent, title, targets, Some(initial_text), files, crate::i18n::tr("Send"))
+	show_picker(
+		parent,
+		title,
+		targets,
+		Some(initial_text),
+		files,
+		PickerOptions {
+			send_label: crate::i18n::tr("Send"),
+			list_heading: crate::i18n::tr_fmt("Send to (up to {})", &[&MAX_RECIPIENTS]),
+			initial_checked: &[],
+			allow_empty: false,
+			is_mention: false,
+		},
+	)
 }
 
 /// The same chat picker with no message box, for forwarding messages that
 /// already exist: the chats chosen (up to [`MAX_RECIPIENTS`]), or `None` if
 /// cancelled.
 pub fn show_forward_dialog(parent: &impl WxWidget, title: &str, targets: Vec<SendTarget>) -> Option<Vec<String>> {
-	show_picker(parent, title, targets, None, &[], crate::i18n::tr("Forward")).map(|choice| choice.jids)
+	show_picker(
+		parent,
+		title,
+		targets,
+		None,
+		&[],
+		PickerOptions {
+			send_label: crate::i18n::tr("Forward"),
+			list_heading: crate::i18n::tr_fmt("Send to (up to {})", &[&MAX_RECIPIENTS]),
+			initial_checked: &[],
+			allow_empty: false,
+			is_mention: false,
+		},
+	)
+	.map(|choice| choice.jids)
+}
+
+/// Picks up to five contacts or groups to mention privately in a status update.
+pub fn show_status_mentions_dialog(
+	parent: &impl WxWidget,
+	targets: Vec<SendTarget>,
+	initial_checked: &[String],
+) -> Option<Vec<String>> {
+	show_picker(
+		parent,
+		crate::i18n::tr("Mention in Status Update"),
+		targets,
+		None,
+		&[],
+		PickerOptions {
+			send_label: crate::i18n::tr("Save"),
+			list_heading: crate::i18n::tr_fmt("Mention contacts or groups (up to {})", &[&MAX_RECIPIENTS]),
+			initial_checked,
+			allow_empty: true,
+			is_mention: true,
+		},
+	)
+	.map(|choice| choice.jids)
+}
+
+struct PickerOptions<'a> {
+	send_label: &'a str,
+	list_heading: String,
+	initial_checked: &'a [String],
+	allow_empty: bool,
+	is_mention: bool,
 }
 
 fn show_picker(
@@ -49,7 +107,7 @@ fn show_picker(
 	targets: Vec<SendTarget>,
 	initial_text: Option<&str>,
 	files: &[String],
-	send_label: &str,
+	opts: PickerOptions<'_>,
 ) -> Option<SendToChoice> {
 	let dialog = Dialog::builder(parent, &crate::i18n::tr_str(title))
 		.with_size(440, 560)
@@ -77,8 +135,7 @@ fn show_picker(
 	let search_field = TextCtrl::builder(&panel).with_style(dialog_look::field_style(TextCtrlStyle::Default)).build();
 	dialog_look::add_field(&sizer, &search_field, Field::Search, 0);
 
-	let list_lbl = crate::i18n::tr_fmt("Send to (up to {})", &[&MAX_RECIPIENTS]);
-	let list_label = StaticText::builder(&panel).with_label(&list_lbl).build();
+	let list_label = StaticText::builder(&panel).with_label(&opts.list_heading).build();
 	theme::style_muted_label(&list_label);
 	sizer.add(&list_label, 0, SizerFlag::Left | SizerFlag::Top, 10);
 	let list = CheckListBox::builder(&panel).build();
@@ -108,7 +165,7 @@ fn show_picker(
 		message_field
 	});
 
-	let send_btn = Button::builder(&panel).with_id(ID_OK).with_label(&crate::i18n::tr_str(send_label)).build();
+	let send_btn = Button::builder(&panel).with_id(ID_OK).with_label(&crate::i18n::tr_str(opts.send_label)).build();
 	dialog_look::pill_button(&send_btn, true, theme::Palette::CONTENT_BG());
 	let cancel_btn = Button::builder(&panel).with_id(ID_CANCEL).with_label(crate::i18n::tr("Cancel")).build();
 	dialog_look::pill_button(&cancel_btn, false, theme::Palette::CONTENT_BG());
@@ -122,10 +179,17 @@ fn show_picker(
 	dialog.set_sizer(outer, true);
 	dialog.center();
 
+	let initial_checked: Vec<String> = opts
+		.initial_checked
+		.iter()
+		.filter(|jid| targets.iter().any(|t| t.jid == **jid))
+		.take(MAX_RECIPIENTS)
+		.cloned()
+		.collect();
 	let state = Rc::new(RefCell::new(PickerState {
 		shown: targets.iter().map(|t| t.jid.clone()).collect(),
 		all: targets,
-		checked: Vec::new(),
+		checked: initial_checked,
 	}));
 	let state_rows = state.clone();
 	dialog_look::contact_check_rows(&list, move |index| {
@@ -133,8 +197,12 @@ fn show_picker(
 	});
 	{
 		let s = state.borrow();
-		for target in &s.all {
+		let checked: HashSet<&str> = s.checked.iter().map(String::as_str).collect();
+		for (idx, target) in s.all.iter().enumerate() {
 			list.append(&target.label);
+			if checked.contains(target.jid.as_str()) {
+				list.check(idx as u32, true);
+			}
 		}
 		if !s.all.is_empty() {
 			list.set_selection(0, true);
@@ -177,6 +245,7 @@ fn show_picker(
 
 	let state_toggle = state.clone();
 	let announcer_toggle = announcer;
+	let is_mention = opts.is_mention;
 	list.on_toggled(move |event| {
 		let Some(idx) = event.get_selection() else { return };
 		let mut s = state_toggle.borrow_mut();
@@ -186,7 +255,11 @@ fn show_picker(
 			if s.checked.len() >= MAX_RECIPIENTS {
 				list.check(idx, false);
 				let limit_msg = crate::i18n::tr_fmt(
-					"You can only send to {} chats at once. {} not selected.",
+					if is_mention {
+						"You can only mention {} contacts or groups at once. {} not selected."
+					} else {
+						"You can only send to {} chats at once. {} not selected."
+					},
 					&[&MAX_RECIPIENTS, &label],
 				);
 				crate::platform::announce::announce(announcer_toggle, &limit_msg);
@@ -209,11 +282,12 @@ fn show_picker(
 	list.on_key_down(escape_closes);
 
 	let text_required = files.is_empty();
+	let allow_empty = opts.allow_empty;
 	let state_send = state.clone();
 	let announcer_send = announcer;
 	send_btn.on_click(move |_| {
 		let s = state_send.borrow();
-		if s.checked.is_empty() {
+		if !allow_empty && s.checked.is_empty() {
 			crate::platform::announce::announce(
 				announcer_send,
 				crate::i18n::tr("Choose at least one chat to send to."),

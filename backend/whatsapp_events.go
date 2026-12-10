@@ -531,8 +531,10 @@ func describeOtherMessage(msg *waE2E.Message) string {
 		msg.GetPaymentInviteMessage() != nil, msg.GetDeclinePaymentRequestMessage() != nil,
 		msg.GetCancelPaymentRequestMessage() != nil:
 		return "[Payment] Open WhatsApp on your phone to see this payment."
-	case msg.GetStatusMentionMessage() != nil, msg.GetGroupStatusMentionMessage() != nil:
+	case msg.GetStatusMentionMessage() != nil:
 		return "[Mentioned you in a status update]"
+	case msg.GetGroupStatusMentionMessage() != nil:
+		return "[Mentioned this group in a status update]"
 	case msg.GetNewsletterFollowerInviteMessageV2() != nil:
 		invite := msg.GetNewsletterFollowerInviteMessageV2()
 		detail := invite.GetNewsletterName()
@@ -1508,6 +1510,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 								return
 							}
 							noteMessageExpiry(tx, msgID, msgTS, evtMsg.Message)
+							recordStatusMentionTx(tx, evtMsg.Message, msgJID, msgID, msgFromMe, msgTS)
 							if evtMsg.IsViewOnce {
 								markViewOnce(tx, msgID)
 							}
@@ -1950,6 +1953,7 @@ func (acc *Account) eventHandler(evt interface{}) {
 						acc.db.Exec(`UPDATE messages SET server_sts = ? WHERE id = ?`, v.Info.ServerStoreTime, v.Info.ID)
 					}
 					noteMessageExpiry(acc.db, v.Info.ID, ts, v.Message)
+					acc.noteIncomingStatusMention(v.Message, jid, v.Info.ID, v.Info.IsFromMe, ts)
 					acc.adoptChatDisappearing(chatJID, v.Message)
 					if v.IsViewOnce {
 						markViewOnce(acc.db, v.Info.ID)
@@ -3466,6 +3470,7 @@ func (acc *Account) handleIncomingStatus(v *events.Message) {
 		"id": v.Info.ID, "posterJid": posterJID.String(), "posterName": posterName, "fromMe": v.Info.IsFromMe,
 		"text": text, "mediaType": mediaType, "timestamp": ts,
 		"background": background, "textColor": textColor, "font": font,
+		"mentionKind": acc.statusMentionKind(v.Info.ID),
 	})
 }
 

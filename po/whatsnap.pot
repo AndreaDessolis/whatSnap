@@ -323,6 +323,12 @@ msgstr ""
 msgid "&Log Out..."
 msgstr ""
 
+msgid "&Mention ({})..."
+msgstr ""
+
+msgid "&Mention..."
+msgstr ""
+
 msgid "&Message"
 msgstr ""
 
@@ -990,6 +996,9 @@ msgid "Add to group"
 msgstr ""
 
 msgid "Add to l&ist..."
+msgstr ""
+
+msgid "Add v&oice status update..."
 msgstr ""
 
 msgid "Add whatSnap to the Windows Share Menu..."
@@ -4307,7 +4316,22 @@ msgstr ""
 msgid "Members who join after you schedule a message will not receive it."
 msgstr ""
 
+msgid "Mention contacts or groups (up to {})"
+msgstr ""
+
+msgid "Mention in Status Update"
+msgstr ""
+
 msgid "Mention suggestions. {}"
+msgstr ""
+
+msgid "Mentioned in a group"
+msgstr ""
+
+msgid "Mentioned privately"
+msgstr ""
+
+msgid "Mentioning privately: {}"
 msgstr ""
 
 msgid "Message"
@@ -4737,6 +4761,12 @@ msgid "No contacts excluded."
 msgstr ""
 
 msgid "No contacts found."
+msgstr ""
+
+msgid "No contacts or groups available to mention."
+msgstr ""
+
+msgid "No contacts or groups mentioned."
 msgstr ""
 
 msgid "No contacts selected."
@@ -5399,6 +5429,9 @@ msgstr ""
 msgid "Post &text status update..."
 msgstr ""
 
+msgid "Post &voice status update..."
+msgstr ""
+
 msgid "Post Photo Status"
 msgstr ""
 
@@ -5706,6 +5739,9 @@ msgid "Reconnected."
 msgstr ""
 
 msgid "Reconnecting..."
+msgstr ""
+
+msgid "Record a voice note to post as status"
 msgstr ""
 
 msgid "Record something first."
@@ -8105,6 +8141,9 @@ msgstr ""
 msgid "You can only forward to channels you run."
 msgstr ""
 
+msgid "You can only mention {} contacts or groups at once. {} not selected."
+msgstr ""
+
 msgid "You can only send to {} chats at once. {} not selected."
 msgstr ""
 
@@ -8445,6 +8484,9 @@ msgid "[Group Invite]"
 msgstr ""
 
 msgid "[Group Invite] {}"
+msgstr ""
+
+msgid "[Mentioned this group in a status update]"
 msgstr ""
 
 msgid "[Mentioned you in a status update]"

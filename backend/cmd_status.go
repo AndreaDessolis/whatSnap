@@ -23,20 +23,22 @@ import (
 const whatsappTeal = 0xFF075E54
 
 type PostStatusData struct {
-	Text           string `json:"text"`
-	BackgroundArgb uint32 `json:"background_argb"`
-	TextArgb       uint32 `json:"text_argb"`
-	Font           int32  `json:"font"`
+	Text           string   `json:"text"`
+	BackgroundArgb uint32   `json:"background_argb"`
+	TextArgb       uint32   `json:"text_argb"`
+	Font           int32    `json:"font"`
+	Mentions       []string `json:"mentions,omitempty"`
 }
 
 type PostMediaStatusData struct {
-	Type      string `json:"type"`
-	Path      string `json:"path"`
-	Data      string `json:"data"`
-	Mimetype  string `json:"mimetype"`
-	Filename  string `json:"filename"`
-	Caption   string `json:"caption"`
-	Thumbnail string `json:"thumbnail"`
+	Type      string   `json:"type"`
+	Path      string   `json:"path"`
+	Data      string   `json:"data"`
+	Mimetype  string   `json:"mimetype"`
+	Filename  string   `json:"filename"`
+	Caption   string   `json:"caption"`
+	Thumbnail string   `json:"thumbnail"`
+	Mentions  []string `json:"mentions,omitempty"`
 }
 
 type MarkStatusViewedData struct {
@@ -53,7 +55,12 @@ func (acc *Account) handleGetStatuses(conn net.Conn) {
 				timestamp, COALESCE(viewed, 0),
 				(SELECT COUNT(*) FROM status_viewers v WHERE v.status_id = messages.id AND v.viewer != 'me'),
 				COALESCE((SELECT reaction FROM status_viewers v WHERE v.status_id = messages.id AND v.viewer = 'me'), ''),
-				CASE WHEN COALESCE(media_type, '') = '' THEN raw END
+				CASE WHEN COALESCE(media_type, '') = '' THEN raw END,
+				CASE
+					WHEN EXISTS(SELECT 1 FROM status_mentions sm WHERE sm.status_id = messages.id AND sm.is_group = 0) THEN 'private'
+					WHEN EXISTS(SELECT 1 FROM status_mentions sm WHERE sm.status_id = messages.id AND sm.is_group = 1) THEN 'group'
+					ELSE ''
+				END
 			FROM messages WHERE jid = 'status@broadcast' AND COALESCE(is_deleted, 0) = 0 ORDER BY timestamp ASC`)
 		muted := acc.statusMuted()
 
@@ -72,9 +79,9 @@ func (acc *Account) handleGetStatuses(conn net.Conn) {
 				var ts int64
 				var fromMe bool
 				var viewed, viewers int
-				var myReaction string
+				var myReaction, mentionKind string
 				var raw []byte
-				if scanErr := rows.Scan(&id, &senderJID, &fromMe, &text, &mediaType, &mediaMimetype, &mediaFilename, &mediaPath, &ts, &viewed, &viewers, &myReaction, &raw); scanErr != nil {
+				if scanErr := rows.Scan(&id, &senderJID, &fromMe, &text, &mediaType, &mediaMimetype, &mediaFilename, &mediaPath, &ts, &viewed, &viewers, &myReaction, &raw, &mentionKind); scanErr != nil {
 					continue
 				}
 				background, textColor, font := textStatusColors(raw)
@@ -98,7 +105,7 @@ func (acc *Account) handleGetStatuses(conn net.Conn) {
 					"id": id, "text": text, "mediaType": mediaType, "mediaMimetype": mediaMimetype,
 					"mediaFilename": mediaFilename, "mediaPath": mediaPath, "timestamp": ts, "viewed": viewed == 1 || fromMe,
 					"viewers": viewers, "myReaction": myReaction, "background": background, "textColor": textColor,
-					"font": font,
+					"font": font, "mentionKind": mentionKind,
 				})
 			}
 			rows.Close()
@@ -212,13 +219,17 @@ func (acc *Account) handlePostStatus(raw json.RawMessage) {
 		msg := &waE2E.Message{
 			ExtendedTextMessage: ext,
 		}
-		recipients := acc.statusRecipients(context.Background())
-		resp, err := acc.sendMessage(context.Background(), types.StatusBroadcastJID, msg, whatsmeow.SendRequestExtra{ID: acc.wa().GenerateMessageID(), StatusRecipients: recipients, StatusSetting: acc.statusSetting(context.Background())})
+		mentions := acc.normalizeStatusMentions(data.Mentions)
+		ctx := context.Background()
+		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
+		extra := buildStatusSendExtra(acc.wa().GenerateMessageID(), recipients, "", acc.statusSetting(ctx), mentions)
+		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Failed to post status: " + err.Error()})
 			return
 		}
 		acc.rememberStatusRecipients(resp.ID, recipients)
+		acc.sendStatusMentionNotices(ctx, resp.ID, mentions)
 		ownJID := ""
 		if acc.wa().Store.ID != nil {
 			ownJID = acc.wa().Store.ID.ToNonAD().String()
@@ -383,13 +394,17 @@ func (acc *Account) handlePostMediaStatus(raw json.RawMessage) {
 			msg = &waE2E.Message{VideoMessage: vidMsg}
 		}
 
-		recipients := acc.statusRecipients(context.Background())
-		resp, err := acc.sendMessage(context.Background(), types.StatusBroadcastJID, msg, whatsmeow.SendRequestExtra{ID: id, StatusRecipients: recipients, StatusSetting: acc.statusSetting(context.Background())})
+		mentions := acc.normalizeStatusMentions(data.Mentions)
+		ctx := context.Background()
+		recipients := acc.statusMentionRecipients(ctx, acc.statusRecipients(ctx), mentions)
+		extra := buildStatusSendExtra(id, recipients, "", acc.statusSetting(ctx), mentions)
+		resp, err := acc.sendMessage(ctx, types.StatusBroadcastJID, msg, extra)
 		if err != nil {
 			acc.broadcastEvent("error", map[string]string{"message": "Failed to post status: " + err.Error()})
 			return
 		}
 		acc.rememberStatusRecipients(resp.ID, recipients)
+		acc.sendStatusMentionNotices(ctx, resp.ID, mentions)
 
 		ownJID := ""
 		if acc.wa().Store.ID != nil {

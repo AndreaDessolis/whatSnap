@@ -74,7 +74,7 @@ static NAMED_TEXTS: [&str; 4] =
 	["{} added you", "{} is now a group admin", "{} changed their phone number", "{} is no longer a group admin"];
 
 /// Special messages said exactly like this.
-static RICH_TEXTS: [&str; 20] = [
+static RICH_TEXTS: [&str; 21] = [
 	"[Event]",
 	"[Event cancelled]",
 	"[Scheduled Call]",
@@ -85,6 +85,7 @@ static RICH_TEXTS: [&str; 20] = [
 	"[Asked for your phone number]",
 	"[Payment] Open WhatsApp on your phone to see this payment.",
 	"[Mentioned you in a status update]",
+	"[Mentioned this group in a status update]",
 	"[Channel Invite]",
 	"[Group Invite]",
 	"[Channel Admin Invite]",
