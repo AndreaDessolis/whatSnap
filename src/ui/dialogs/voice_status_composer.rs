@@ -344,7 +344,7 @@ pub fn show_voice_status_composer(parent: &impl WxWidget, state: &Rc<RefCell<App
 		crate::i18n::tr("Post voice status. Press Record to start, then Stop, then Post Status or Ctrl+Enter."),
 	);
 	record_btn.set_focus();
-	dialog.show_modal();
+	super::status_composer::show_composer_modal(&dialog);
 	timer.stop();
 	recorder.borrow_mut().discard();
 	dialog.destroy();

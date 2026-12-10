@@ -509,10 +509,16 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 		})
 		.unwrap_or_default();
 	let labels: Vec<&str> = MODES.iter().map(|(_, label)| crate::i18n::tr(label)).collect();
-	let settings_shown = parts.settings_dialog.dialog.is_shown();
-	let dialog = if settings_shown {
+	// Over whichever window asked: Settings, or an open status composer (a
+	// dialog owned by the main window would open behind that modal one).
+	let owner = if parts.settings_dialog.dialog.is_shown() {
+		Some(parts.settings_dialog.dialog)
+	} else {
+		crate::ui::dialogs::status_composer::open_composer()
+	};
+	let dialog = if let Some(owner) = &owner {
 		SingleChoiceDialog::builder(
-			&parts.settings_dialog.dialog,
+			owner,
 			crate::i18n::tr("Who can see your status updates:"),
 			crate::i18n::tr("Status Privacy"),
 			&labels,
@@ -562,25 +568,17 @@ fn choose_privacy(state: &Rc<RefCell<AppState>>, parts: &Rc<WindowParts>, data: 
 				crate::i18n::tr("Only checked contacts will see your status updates"),
 			)
 		};
-		let picked = match (mode, parts.settings_dialog.dialog.is_shown()) {
-			("except", true) => crate::ui::dialogs::privacy_list_picker::pick_contacts(
-				&parts.settings_dialog.dialog,
-				title,
-				hint,
-				&contacts,
-				preset,
-			),
-			("except", false) => {
+		let picked = match (mode, &owner) {
+			("except", Some(owner)) => {
+				crate::ui::dialogs::privacy_list_picker::pick_contacts(owner, title, hint, &contacts, preset)
+			}
+			("except", None) => {
 				crate::ui::dialogs::privacy_list_picker::pick_contacts(&parts.frame, title, hint, &contacts, preset)
 			}
-			(_, true) => crate::ui::dialogs::privacy_list_picker::pick_share_contacts(
-				&parts.settings_dialog.dialog,
-				title,
-				hint,
-				&contacts,
-				preset,
-			),
-			(_, false) => crate::ui::dialogs::privacy_list_picker::pick_share_contacts(
+			(_, Some(owner)) => {
+				crate::ui::dialogs::privacy_list_picker::pick_share_contacts(owner, title, hint, &contacts, preset)
+			}
+			(_, None) => crate::ui::dialogs::privacy_list_picker::pick_share_contacts(
 				&parts.frame,
 				title,
 				hint,

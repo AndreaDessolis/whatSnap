@@ -92,6 +92,24 @@ fn char_count_text(len: usize) -> String {
 	crate::i18n::tr_fmt("{} / 700 characters", &[&len])
 }
 
+thread_local! {
+	static OPEN_COMPOSER: std::cell::Cell<Option<Dialog>> = const { std::cell::Cell::new(None) };
+}
+
+/// The status composer that is open now, if any: dialogs it asks for (status
+/// privacy) must open over it, not behind it.
+pub(crate) fn open_composer() -> Option<Dialog> {
+	OPEN_COMPOSER.with(|c| c.get())
+}
+
+/// Shows a composer modally and remembers it while it is open.
+pub(crate) fn show_composer_modal(dialog: &Dialog) -> i32 {
+	OPEN_COMPOSER.with(|c| c.set(Some(*dialog)));
+	let result = dialog.show_modal();
+	OPEN_COMPOSER.with(|c| c.set(None));
+	result
+}
+
 pub fn show_status_composer_choice(
 	parent: &impl WxWidget,
 	state: &Rc<std::cell::RefCell<AppState>>,
@@ -550,7 +568,7 @@ pub fn show_text_status_composer(
 	);
 
 	text_field.set_focus();
-	dialog.show_modal();
+	show_composer_modal(&dialog);
 	dialog.destroy();
 }
 
@@ -742,6 +760,6 @@ fn build_media_status_dialog(
 	crate::platform::announce::announce(announcer, &announce_msg);
 
 	caption_field.set_focus();
-	dialog.show_modal();
+	show_composer_modal(&dialog);
 	dialog.destroy();
 }
