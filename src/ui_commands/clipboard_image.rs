@@ -9,14 +9,30 @@ use wxdragon::prelude::*;
 /// Whether Ctrl+V should paste an attachment: files, or a picture that comes
 /// without text. Copying from Word or a web page puts a picture of the text
 /// next to the text itself, and that must stay a text paste.
+///
+/// Only asks which formats are there, which needs no OpenClipboard: a screen
+/// reader reads the clipboard on the same Ctrl+V, and while one program has it
+/// open the other's open fails (NVDA then shows an error).
 pub(crate) fn clipboard_has_attachment() -> bool {
-	let clipboard = Clipboard::get();
-	let Some(_locker) = clipboard.locker() else { return false };
-	let fdo = FileDataObject::new();
-	if clipboard.is_format_supported(DataFormat::FILENAME) && clipboard.get_data(&fdo) && fdo.get_file_count() > 0 {
-		return true;
+	#[cfg(windows)]
+	{
+		use windows::Win32::System::DataExchange::IsClipboardFormatAvailable;
+		const CF_TEXT: u32 = 1;
+		const CF_BITMAP: u32 = 2;
+		const CF_DIB: u32 = 8;
+		const CF_UNICODETEXT: u32 = 13;
+		const CF_HDROP: u32 = 15;
+		const CF_DIBV5: u32 = 17;
+		let has = |format: u32| unsafe { IsClipboardFormatAvailable(format).is_ok() };
+		if has(CF_HDROP) {
+			return true;
+		}
+		(has(CF_BITMAP) || has(CF_DIB) || has(CF_DIBV5)) && !has(CF_TEXT) && !has(CF_UNICODETEXT)
 	}
-	has_image_only(&clipboard)
+	#[cfg(not(windows))]
+	{
+		false
+	}
 }
 
 fn has_image_only(clipboard: &Clipboard) -> bool {
