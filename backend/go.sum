@@ -8,8 +8,8 @@ github.com/agnivade/levenshtein v1.2.1 h1:EHBY3UOn1gwdy/VbFwgo4cxecRznFk7fKWN1KO
 github.com/agnivade/levenshtein v1.2.1/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
 github.com/aryanchoudharypro/meowcaller v0.0.0-20261209045411-539e2695d773 h1:dTiKGfGVRV6M1VXMSZMnGkd63sBz1qOuCAM61+AhphM=
 github.com/aryanchoudharypro/meowcaller v0.0.0-20261209045411-539e2695d773/go.mod h1:ckbriHhgWuLs0lrDdv7OwWkq3W0ChINyuTwI2JxbXCg=
-github.com/aryanchoudharypro/whatsmeow v0.0.0-20261209084757-ec78ddd8d6c6 h1:ExeDalMO+4RjZe0lJauFQvfKXQJVfFrVk2pDXeM+3a4=
-github.com/aryanchoudharypro/whatsmeow v0.0.0-20261209084757-ec78ddd8d6c6/go.mod h1:UKPKm+xfnWFYwiLWl+P23/D7gJhTdhmu4JxN21nV9vA=
+github.com/aryanchoudharypro/whatsmeow v0.0.0-20261210084746-d2ad12c09ff9 h1:ruY78bAWOEK2+JfM/CKXC1s2ZxNBSRpZoqvQAV7kyvA=
+github.com/aryanchoudharypro/whatsmeow v0.0.0-20261210084746-d2ad12c09ff9/go.mod h1:UKPKm+xfnWFYwiLWl+P23/D7gJhTdhmu4JxN21nV9vA=
 github.com/beeper/argo-go v1.1.2 h1:UQI2G8F+NLfGTOmTUI0254pGKx/HUU/etbUGTJv91Fs=
 github.com/beeper/argo-go v1.1.2/go.mod h1:M+LJAnyowKVQ6Rdj6XYGEn+qcVFkb3R/MUpqkGR0hM4=
 github.com/coder/websocket v1.8.15 h1:6B2JPeOGlpff2Uz6vOEH1Vzpi0iUz20A+lPVhPHtNUA=
