@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log"
 	"time"
 
 	"github.com/purpshell/meowcaller"
@@ -17,7 +18,7 @@ func (acc *Account) issueCallTCTokens(call *meowcaller.Call, peer types.JID) {
 		return
 	}
 	targets := []types.JID{peer}
-	if state, ok := call.GroupState(); ok {
+	if state, ok := call.GroupState(); ok && len(state.Participants) > 0 {
 		targets = targets[:0]
 		for _, p := range state.Participants {
 			if acc.isOwnJID(p.JID) || acc.isOwnJID(p.PN) {
@@ -50,6 +51,9 @@ func (acc *Account) hasChatWith(jid types.JID) bool {
 	}
 	pn := acc.preferPN(jid)
 	var n int
-	_ = acc.db.QueryRow(`SELECT COUNT(*) FROM chats WHERE jid = ? OR jid = ?`, jid.String(), pn.String()).Scan(&n)
+	if err := acc.db.QueryRow(`SELECT COUNT(*) FROM chats WHERE jid = ? OR jid = ?`, jid.String(), pn.String()).Scan(&n); err != nil {
+		log.Printf("call tc token: chat lookup for %s failed: %v", jid, err)
+		return false
+	}
 	return n > 0
 }
