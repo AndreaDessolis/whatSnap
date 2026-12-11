@@ -974,7 +974,7 @@ msgid "Copy text"
 msgstr "Copia testo"
 
 msgid "Post &Status"
-msgstr "Pubblica &stato"
+msgstr "Pubblica s&tato"
 
 msgid "Selected &file:"
 msgstr "&File selezionato:"
@@ -998,7 +998,7 @@ msgid "Font:"
 msgstr "Carattere:"
 
 msgid "Next &Font"
-msgstr "Carattere succ&essivo"
+msgstr "Carattere s&uccessivo"
 
 msgid "Visible to your configured status audience."
 msgstr "Visibile al pubblico che hai impostato per lo stato."
@@ -6275,7 +6275,7 @@ msgid "Adding {}..."
 msgstr "Aggiunta di {}..."
 
 msgid "Background &colour:"
-msgstr "&Colore di sfondo:"
+msgstr "Colore di sfo&ndo:"
 
 msgid "Choose a phone number"
 msgstr "Scegli un numero di telefono"
@@ -10070,7 +10070,7 @@ msgid "Make sure your computer has an active Internet connection."
 msgstr "Assicurati che il computer abbia una connessione a Internet attiva."
 
 msgid "WhatsApp doesn't let this account create a username yet. When it does, you can create one on your phone."
-msgstr ""
+msgstr "WhatsApp non permette ancora a questo account di creare un nome utente. Quando lo permetterà, potrai crearlo dal telefono."
 
 msgid " (Community admin)"
 msgstr " (Amministratore della community)"
@@ -10082,68 +10082,113 @@ msgid " (Group admin)"
 msgstr " (Amministratore del gruppo)"
 
 msgid "Learn more"
-msgstr ""
+msgstr "Ulteriori informazioni"
 
 msgid "To send and receive new messages in this chat, use your primary phone."
-msgstr ""
+msgstr "Per inviare e ricevere nuovi messaggi in questa chat, usa il telefono principale."
 
 msgid "Couldn't copy to clipboard: {}"
-msgstr ""
+msgstr "Impossibile copiare negli appunti: {}"
 
 msgid "This file has expired. Asking the sender's phone for it..."
-msgstr ""
+msgstr "Questo file è scaduto. Lo chiedo al telefono del mittente..."
 
 msgid "{} couldn't be downloaded."
-msgstr ""
+msgstr "Impossibile scaricare {}."
 
 msgid "&Mention ({})..."
-msgstr ""
+msgstr "&Menziona ({})..."
 
 msgid "&Mention..."
-msgstr ""
+msgstr "&Menziona..."
 
 msgid "Add v&oice status update..."
-msgstr ""
+msgstr "Aggiungi aggiornamento di stato &vocale..."
 
 msgid "Mention contacts or groups (up to {})"
-msgstr ""
+msgstr "Menziona contatti o gruppi (fino a {})"
 
 msgid "Mention in Status Update"
-msgstr ""
+msgstr "Menziona nell'aggiornamento di stato"
 
 msgid "Mentioned in a group"
-msgstr ""
+msgstr "Menzionato in un gruppo"
 
 msgid "Mentioned privately"
-msgstr ""
+msgstr "Menzionato in privato"
 
 msgid "Mentioning privately: {}"
-msgstr ""
+msgstr "Menzioni in privato: {}"
 
 msgid "No contacts or groups available to mention."
-msgstr ""
+msgstr "Nessun contatto o gruppo da menzionare."
 
 msgid "No contacts or groups mentioned."
-msgstr ""
+msgstr "Nessun contatto o gruppo menzionato."
 
 msgid "Post &voice status update..."
-msgstr ""
+msgstr "Pubblica aggiornamento di stato &vocale..."
 
 msgid "Record a voice note to post as status"
-msgstr ""
+msgstr "Registra un messaggio vocale da pubblicare come stato"
 
 msgid "You can only mention {} contacts or groups at once. {} not selected."
-msgstr ""
+msgstr "Puoi menzionare solo {} contatti o gruppi alla volta. {} non selezionato."
 
 msgid "[Mentioned this group in a status update]"
-msgstr ""
+msgstr "Ha menzionato questo gruppo in un aggiornamento di stato"
 
 msgid "Mentioned you"
-msgstr ""
+msgstr "Ti ha menzionato"
 
 msgid "[You mentioned them in a status update]"
-msgstr ""
+msgstr "Lo hai menzionato in un aggiornamento di stato"
 
 msgid "[You mentioned this group in a status update]"
-msgstr ""
+msgstr "Hai menzionato questo gruppo in un aggiornamento di stato"
+
+msgid "Couldn't connect. Please try again later."
+msgstr "Impossibile connettersi. Riprova più tardi."
+
+msgid "Couldn't join this call."
+msgstr "Impossibile partecipare a questa chiamata."
+
+msgid "Each group can only have one ongoing call at a time."
+msgstr "Ogni gruppo può avere una sola chiamata in corso alla volta."
+
+msgid "Empty"
+msgstr "Vuoto"
+
+msgid "Invalid call link"
+msgstr "Link di chiamata non valido"
+
+msgid "Move &up"
+msgstr "Sposta &su"
+
+msgid "Move do&wn"
+msgstr "Sposta &giù"
+
+msgid "Open whatSnap to install it."
+msgstr "Apri whatSnap per installarlo."
+
+msgid "Please update WhatsApp to join this call."
+msgstr "Aggiorna WhatsApp per partecipare a questa chiamata."
+
+msgid "This call is full."
+msgstr "Questa chiamata è al completo."
+
+msgid "This person's version of WhatsApp doesn't support group calls. Ask them to update WhatsApp and try again."
+msgstr "La versione di WhatsApp di questa persona non supporta le chiamate di gruppo. Chiedile di aggiornare WhatsApp e riprova."
+
+msgid "View the channel's status updates"
+msgstr "Visualizza gli aggiornamenti di stato del canale"
+
+msgid "whatSnap update available"
+msgstr "Aggiornamento di whatSnap disponibile"
+
+msgid "{} can't join WhatsApp group calls right now."
+msgstr "{} al momento non può partecipare alle chiamate di gruppo di WhatsApp."
+
+msgid "{} moved to Ctrl+{}."
+msgstr "{} spostato su Ctrl+{}."
 

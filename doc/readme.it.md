@@ -377,7 +377,7 @@ Info contatto (`Alt+I` in una chat con una persona) e Info gruppo si aprono tutt
 
 - `Dettagli contatto...` (solo con una persona): apre una finestra con il nome, il numero di telefono, il testo delle info e i pulsanti `Chiamata vocale`, `Videochiamata`, `Modifica contatto` ed `Elimina contatto`.
 - `Blocca questa chat`: un interruttore per bloccare la chat.
-- `Chat con restrizioni (modificata sul telefono)`: compare solo quando la chat ha delle restrizioni. Come in WhatsApp Web è sempre disattivata, perché solo il telefono può cambiarla.
+- `Chat con restrizioni (modificata sul telefono)`: compare solo quando la chat ha delle restrizioni. Come in WhatsApp Web è sempre disattivata, perché solo il telefono può cambiarla. Finché una chat ha delle restrizioni, i suoi nuovi messaggi restano sul telefono, come in WhatsApp Web: whatSnap non li mostra e non invia nulla alla chat, e al posto della casella del messaggio c'è il pulsante `Per inviare e ricevere nuovi messaggi in questa chat, usa il telefono principale. Ulteriori informazioni`, che apre la pagina di aiuto di WhatsApp.
 - `Impostazioni notifiche...`, `Messaggi effimeri...` (non nei canali) e `Privacy avanzata della chat...` (non nei canali né nelle liste broadcast).
 - `Messaggi importanti`: va all'elenco Messaggi importanti.
 - `Esporta chat...`, `Svuota chat...`, `Blocca contatto...` o `Sblocca contatto` (solo con una persona), `Segnala...` ed `Elimina chat...`.

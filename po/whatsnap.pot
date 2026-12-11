@@ -2369,6 +2369,9 @@ msgstr ""
 msgid "Couldn't connect to WhatsApp."
 msgstr ""
 
+msgid "Couldn't connect. Please try again later."
+msgstr ""
+
 msgid "Couldn't copy the code."
 msgstr ""
 
@@ -2427,6 +2430,9 @@ msgid "Couldn't get the security code with {}. {}"
 msgstr ""
 
 msgid "Couldn't join the call: {}"
+msgstr ""
+
+msgid "Couldn't join this call."
 msgstr ""
 
 msgid "Couldn't join this group: its community isn't known. Open the community's groups list and try again."
@@ -3041,6 +3047,9 @@ msgstr ""
 msgid "E&xit whatSnap"
 msgstr ""
 
+msgid "Each group can only have one ongoing call at a time."
+msgstr ""
+
 msgid "Earls Green"
 msgstr ""
 
@@ -3117,6 +3126,9 @@ msgid "Emoji and stickers"
 msgstr ""
 
 msgid "Emoji suggestions. {}"
+msgstr ""
+
+msgid "Empty"
 msgstr ""
 
 msgid "Enabling this will keep the Locked Chats button permanently visible in the sidebar on this PC, even when hidden on your phone.\n\nAnyone who can see this screen will know you have locked chats (though opening them will still require your Secret Code or Windows Hello).\n\nDo you want to show the button on this PC?"
@@ -3765,6 +3777,9 @@ msgid "Invalid JSON"
 msgstr ""
 
 msgid "Invalid Settings File"
+msgstr ""
+
+msgid "Invalid call link"
 msgstr ""
 
 msgid "Invite admins"
@@ -4520,6 +4535,12 @@ msgstr ""
 msgid "Morocco"
 msgstr ""
 
+msgid "Move &up"
+msgstr ""
+
+msgid "Move do&wn"
+msgstr ""
+
 msgid "Moved"
 msgstr ""
 
@@ -5096,6 +5117,9 @@ msgstr ""
 msgid "Open this location in Google Maps"
 msgstr ""
 
+msgid "Open whatSnap to install it."
+msgstr ""
+
 msgid "Open whatSnap's GitHub repository in your browser"
 msgstr ""
 
@@ -5393,6 +5417,9 @@ msgstr ""
 msgid "Playing voice preview."
 msgstr ""
 
+msgid "Please update WhatsApp to join this call."
+msgstr ""
+
 msgid "Please wait"
 msgstr ""
 
@@ -5628,9 +5655,6 @@ msgid "Reacted {}"
 msgstr ""
 
 msgid "Reacted {} to \"{}\""
-msgstr ""
-
-msgid "Reacted {}."
 msgstr ""
 
 msgid "Reaction notifications: show notifications for reactions to your messages"
@@ -7232,6 +7256,9 @@ msgstr ""
 msgid "This button only works in WhatsApp on your phone."
 msgstr ""
 
+msgid "This call is full."
+msgstr ""
+
 msgid "This channel is suspended"
 msgstr ""
 
@@ -7335,6 +7362,9 @@ msgid "This pack has no stickers."
 msgstr ""
 
 msgid "This person won't be able to message or call you. They won't know you blocked or reported them."
+msgstr ""
+
+msgid "This person's version of WhatsApp doesn't support group calls. Ask them to update WhatsApp and try again."
 msgstr ""
 
 msgid "This phone number is already linked in whatSnap as {}, so the new link is being removed."
@@ -7818,6 +7848,9 @@ msgid "View once voice message sent."
 msgstr ""
 
 msgid "View reactions"
+msgstr ""
+
+msgid "View the channel's status updates"
 msgstr ""
 
 msgid "View their status updates"
@@ -8861,6 +8894,9 @@ msgstr ""
 msgid "whatSnap is now in the Windows Share menu."
 msgstr ""
 
+msgid "whatSnap update available"
+msgstr ""
+
 msgid "whatSnap v{} ({}-{})\n\nA fast, lightweight, and accessible WhatsApp companion client for Windows.\n\nRepository:\nhttps://github.com/aryanchoudharypro/whatsnap\n\nIssue Tracker:\nhttps://github.com/aryanchoudharypro/whatsnap/issues\n\nPress F1 to read the user manual."
 msgstr ""
 
@@ -8925,6 +8961,9 @@ msgid "{} blocked."
 msgstr ""
 
 msgid "{} bytes"
+msgstr ""
+
+msgid "{} can't join WhatsApp group calls right now."
 msgstr ""
 
 msgid "{} changed the chat theme"
@@ -9144,6 +9183,9 @@ msgid "{} minutes"
 msgstr ""
 
 msgid "{} more channels."
+msgstr ""
+
+msgid "{} moved to Ctrl+{}."
 msgstr ""
 
 msgid "{} muted you."

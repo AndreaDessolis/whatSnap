@@ -10147,3 +10147,48 @@ msgstr ""
 msgid "[You mentioned this group in a status update]"
 msgstr ""
 
+msgid "Couldn't connect. Please try again later."
+msgstr ""
+
+msgid "Couldn't join this call."
+msgstr ""
+
+msgid "Each group can only have one ongoing call at a time."
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Invalid call link"
+msgstr ""
+
+msgid "Move &up"
+msgstr ""
+
+msgid "Move do&wn"
+msgstr ""
+
+msgid "Open whatSnap to install it."
+msgstr ""
+
+msgid "Please update WhatsApp to join this call."
+msgstr ""
+
+msgid "This call is full."
+msgstr ""
+
+msgid "This person's version of WhatsApp doesn't support group calls. Ask them to update WhatsApp and try again."
+msgstr ""
+
+msgid "View the channel's status updates"
+msgstr ""
+
+msgid "whatSnap update available"
+msgstr ""
+
+msgid "{} can't join WhatsApp group calls right now."
+msgstr ""
+
+msgid "{} moved to Ctrl+{}."
+msgstr ""
+
